@@ -231,6 +231,7 @@ function build(p: Parameters) {
 }
 export const workbench: Design<Parameters, ReturnType<typeof build>> = {
   defaults,
+  id: "garage-workbench",
   name: "Garage Workbench",
   build,
 }

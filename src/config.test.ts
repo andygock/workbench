@@ -1,0 +1,76 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+import {
+  type Configuration,
+  canonicalBase,
+  readConfiguration,
+  repositoryUrl,
+  shareUrl,
+} from "./config.ts"
+import { report } from "./report.ts"
+import { workbench } from "./workbench.ts"
+
+const defaults = readConfiguration(canonicalBase)
+const custom: Configuration = {
+  p: {
+    length: 4800,
+    depth: 1500,
+    height: 1300,
+    pairs: 4,
+    shelf: false,
+    braces: false,
+    section: "70 × 35",
+    front: 20,
+    rear: 40,
+    end: 30,
+    shelfTop: 300,
+    topSpacing: 150,
+    shelfSpacing: 200,
+  },
+  stock: { kerf: 2.4, lengths: [2700, 5400, 6000] },
+  prices: { "0148884": 0, "8030953": 1100 },
+  payload: 0,
+  page: "Cutting plan",
+  view: { exploded: true, dims: false, showSheets: false },
+}
+test("default design uses a stable address and unknown designs cannot silently change", () => {
+  assert.deepEqual(defaults.p, workbench.defaults)
+  assert.equal(
+    shareUrl(canonicalBase, defaults),
+    "https://workbench.gock.net/?design=garage-workbench",
+  )
+  assert.throws(() => readConfiguration(`${canonicalBase}?design=other`), /Unknown design/)
+})
+test("configuration links round trip zero values, visibility and purchasing options", () => {
+  for (const config of [custom, { ...custom, stock: { kerf: 0, lengths: [] } }, defaults]) {
+    const url = shareUrl(canonicalBase, config)
+    assert.deepEqual(readConfiguration(url), config)
+    assert.equal(shareUrl(canonicalBase, readConfiguration(url)), url)
+    assert.equal(new URL(shareUrl("http://localhost:5173/", config)).hostname, "localhost")
+  }
+})
+test("invalid URL values cannot generate unbounded or negative geometry", () => {
+  const { p, prices, stock } = readConfiguration(
+    `${canonicalBase}?depth=500&front=300&rear=285&height=650&shelfTop=1100&length=Infinity&section=bad&pairs=-1&topSpacing=0&kerf=-2&price-abc=12&price-0148884=-1`,
+  )
+  assert.ok(p.depth - p.front - p.rear >= 400)
+  assert.ok(p.shelfTop <= p.height - 310)
+  assert.equal(p.length, 3000)
+  assert.equal(p.pairs, 2)
+  assert.equal(p.section, "90 × 35")
+  assert.equal(p.topSpacing, 600)
+  assert.equal(stock.kerf, 3)
+  assert.deepEqual(prices, {})
+})
+test("PDF exports the canonical URL and repository link on each A4 page", () => {
+  const link = shareUrl(canonicalBase, custom)
+  const pdf = report(custom, link)
+  const bytes = Buffer.from(pdf.output("arraybuffer"))
+  assert.equal(bytes.subarray(0, 5).toString(), "%PDF-")
+  assert.ok(pdf.getNumberOfPages() >= 7)
+  assert.equal((bytes.toString("latin1").match(/\/Subtype \/Image/g) ?? []).length, 4)
+  const raw = bytes.toString("latin1")
+  for (const url of [link, repositoryUrl])
+    assert.equal(raw.split(url).length - 1, pdf.getNumberOfPages())
+  assert.doesNotMatch(raw, /localhost/)
+})

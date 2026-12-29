@@ -37,6 +37,12 @@ const timber: Record<Section, [number, number][]> = {
 }
 const sheet = { length: 3600, width: 800 }
 export const defaultStock = { lengths: [2400, 3000, 3600, 4800], kerf: 3 }
+export const productIds = new Set([
+  ...Object.values(timber)
+    .flat()
+    .map(([id]) => String(id)),
+  "0148884",
+])
 const base = "https://www.bunnings.com.au/"
 type Blank = { name: string; length: number; width: number }
 type Product = { id: string; name: string; url: string; length: number; cents: number }

@@ -1,0 +1,280 @@
+import { jsPDF } from "jspdf"
+import { type Configuration, repositoryUrl } from "./config.ts"
+import { type DrawingView, illustration } from "./illustration.ts"
+import { colours, patterns, size } from "./patterns.ts"
+import { estimate, type Rect } from "./stock.ts"
+import { analyse, workbench } from "./workbench.ts"
+
+const ink = "#202a32",
+  muted = "#50606b",
+  accent = "#136157"
+const money = (n: number) => `$${n.toFixed(2)}`
+const pct = (n: number) => `${n.toFixed(2)}%`
+const mm = (n: number) => String(+n.toFixed(2))
+
+/** Generate a self-contained, paginated A4 report from a configuration snapshot.
+ * No UI state, screen dimensions or current camera position are required. */
+export function report(config: Configuration, url: string) {
+  const { p, stock, prices, payload } = config
+  const model = workbench.build(p)
+  const result = estimate(model.cuts, p.section, prices, stock)
+  const rail = analyse(model, payload)
+  const doc = new jsPDF({ unit: "mm", format: "a4", compress: true, putOnlyUsedFonts: true })
+  doc.setProperties({ title: workbench.name, subject: "Workshop drawings and material schedule" })
+  let y = 0
+  function text(
+    value: string,
+    x: number,
+    top: number,
+    pt = 10,
+    bold = false,
+    colour = ink,
+    align: "left" | "right" | "center" = "left",
+  ) {
+    doc
+      .setFont("helvetica", bold ? "bold" : "normal")
+      .setFontSize(pt)
+      .setTextColor(colour)
+      .text(value, x, top, { align })
+  }
+  function line(at: number) {
+    doc.setDrawColor("#d4dce0").setLineWidth(0.25).line(16, at, 194, at)
+  }
+  function page(title: string) {
+    if (y) doc.addPage()
+    text("workbench", 16, 14, 12, true)
+    text(workbench.name, 194, 14, 10, false, muted, "right")
+    line(18)
+    text(title, 16, 31, 21, true)
+    y = 41
+  }
+  function paragraph(value: string, colour = muted) {
+    doc.setFont("helvetica", "normal").setFontSize(10)
+    const lines: string[] = doc.splitTextToSize(value, 177)
+    for (const row of lines) {
+      text(row, 16, y, 10, false, colour)
+      y += 4.8
+    }
+    y += 2
+  }
+  function heading(value: string) {
+    text(value, 16, y, 13, true, accent)
+    y += 8
+  }
+  function pair(label: string, value: string) {
+    text(label, 16, y, 10, false, muted)
+    text(value, 194, y, 10, true, ink, "right")
+    line(y + 2.5)
+    y += 8.5
+  }
+  function drawing(view: DrawingView, height: number) {
+    const image = illustration(model.parts, view)
+    const scale = Math.min(178 / image.width, height / image.height)
+    const w = scale * image.width,
+      h = scale * image.height
+    doc.addImage(image.bytes, "PNG", 105 - w / 2, y + (height - h) / 2, w, h, undefined, "FAST")
+    y += height + 9
+  }
+  page(workbench.name)
+  paragraph(
+    `${p.length} × ${p.depth} × ${p.height} mm    /    ${p.section} mm MGP10 H2 Blue Pine    /    19 mm Yellow Tongue`,
+  )
+  drawing("assembled", 93)
+  heading("Assembled dimensions and components")
+  pair("Length × depth × height", `${p.length} × ${p.depth} × ${p.height} mm`)
+  pair("Overhangs, front / rear / each end", `${p.front} / ${p.rear} / ${p.end} mm`)
+  pair("Centre leg pairs", String(p.pairs))
+  pair("Lower shelf", p.shelf ? `Fitted at ${p.shelfTop} mm` : "Omitted")
+  pair("Diagonal braces", p.braces ? "Fitted" : "Omitted")
+  pair(
+    "Maximum joist spacing, top / shelf",
+    `${p.topSpacing} / ${p.shelf ? p.shelfSpacing : "n/a"} mm`,
+  )
+  pair("Parts and cut timber", `${model.parts.length} parts   /   ${result.pine.toFixed(2)} m`)
+  pair("Estimated mass", `${model.mass.toFixed(2)} kg`)
+  pair("Materials (AUD)", result.total === null ? "Unavailable" : money(result.total))
+  y += 3
+  if (model.braceClash)
+    paragraph(
+      "Insufficient brace clearance. Increase frame depth or leg spacing, or reduce the brace rise before cutting.",
+      "#a13220",
+    )
+  if (result.error) paragraph(result.error, "#a13220")
+
+  page("Assembled frame")
+  paragraph(
+    "Sheet material hidden. The frame and all fitted supports remain in their assembled positions.",
+  )
+  heading("Front right · Joist layout")
+  drawing("frameFront", 99)
+  heading("Rear left · Rail and leg joints")
+  drawing("frameRear", 91)
+
+  page("Exploded assembly")
+  paragraph(`${model.parts.length} parts. Spacing is illustrative. Use the cutting list for sizes.`)
+  drawing("exploded", 218)
+
+  page("Cutting list")
+  paragraph(
+    "Blank sizes in millimetres. The timber section is shown upright. Allow for machining after cutting the blanks.",
+  )
+  const columns = [16, 51, 65, 109]
+  for (const [i, label] of ["Part", "Qty", "L × W × T", "Machining"].entries())
+    text(label, columns[i], y, 9, true, muted)
+  y += 6
+  for (const c of model.cuts) {
+    line(y - 4)
+    text(c.name, 16, y, 9, true)
+    text(String(c.quantity), 51, y, 9)
+    text(`${mm(c.length)} × ${c.width} × ${c.thickness}`, 65, y, 9)
+    const lines: string[] = doc.splitTextToSize(c.detail, 84)
+    for (const row of lines) {
+      text(row, 109, y, 9)
+      y += 4
+    }
+    y += 5
+  }
+  paragraph(
+    `Leg centres ${mm(model.pitch)} mm apart. Top joist pitch ${mm(model.topPitch)} mm${model.shelfPitch ? `, shelf pitch ${mm(model.shelfPitch)} mm` : ""}. The final joist is inset inside the end leg.`,
+  )
+  if (result.joins)
+    paragraph(
+      "Panels exceed 3600 × 800 mm. Check support and joint positions before using the sheet layout.",
+      "#a13220",
+    )
+  y += 4
+  heading("Rail load calculation")
+  pair("Evenly distributed payload", `${payload} kg`)
+  pair("Upper frame mass", `${model.upperMass.toFixed(2)} kg`)
+  pair("Rail section and span", `${p.section} mm   /   ${mm(model.pitch)} mm`)
+  pair("Midspan deflection", `${rail.sag.toFixed(3)} mm`)
+  pair("Bending stress", `${rail.bending.toFixed(2)} MPa`)
+  pair("Payload at assumed 6 MPa", `${rail.comparison.toFixed(1)} kg`)
+  if (rail.bending > 6) paragraph("The applied load exceeds the assumed bending stress.", "#a13220")
+  paragraph(
+    "Two simply supported rails equally share the payload and upper frame weight. Elastic modulus 10,000 MPa. Pine density 480 kg/m³ and flooring density 680 kg/m³.",
+  )
+  paragraph(
+    "This comparison cannot establish a safe working load. It excludes joints, sheet strength, joists, bearing, stability, impact and creep.",
+    "#92341e",
+  )
+
+  for (const board of [false, true]) {
+    const layouts = board ? result.sheetPlan : result.timberPlan
+    const loss = board ? result.loss.sheets : result.loss.timber
+    const quantity = (v: number) => (board ? `${+(v / 1e6).toFixed(4)} m²` : `${mm(v)} mm`)
+    function planHeader() {
+      page(board ? "Sheet cutting plan" : "Timber cutting plan")
+      paragraph(
+        `Dimensions in mm. Black lines show ${stock.kerf} mm kerf. Grey areas are offcuts. Repeat patterns as indicated.`,
+      )
+      if (board)
+        paragraph(
+          "Crosscut first, then rip to width. Check support before joining oversize panels.",
+        )
+    }
+    planHeader()
+    if (!layouts.length) {
+      paragraph(result.error ?? "No cuts required.")
+      continue
+    }
+    paragraph(
+      `${layouts.length} ${board ? "sheets" : "lengths"}   /   ${pct(loss.percent)} loss   /   Kerf ${quantity(loss.saw)}   /   Offcuts ${quantity(loss.offcuts)}`,
+    )
+    for (const [, { layout, count }] of patterns(layouts)) {
+      const { stock: piece, cuts, saw, offcuts } = layout
+      const height = board ? 39.55 : 12
+      const labels = cuts.map((c, i) => `${i + 1}. ${c.name} ${size(c, board)}`).join("    ")
+      const rest = offcuts.length
+        ? `Offcuts   ${offcuts.map((c) => size(c, board)).join(", ")}`
+        : "No offcut"
+      doc.setFont("helvetica", "normal").setFontSize(10)
+      const lines: string[] = doc.splitTextToSize(labels, 176)
+      const remaining: string[] = doc.splitTextToSize(rest, 176)
+      if (y + height + 18 + 5 * (lines.length + remaining.length) > 277) planHeader()
+      text(`${count} × ${size(piece, board)} mm`, 16, y, 11, true)
+      const used = cuts.reduce((sum, c) => sum + c.length * c.width, 0)
+      text(
+        `${pct(100 * (1 - used / (piece.length * piece.width)))} loss`,
+        194,
+        y,
+        9,
+        false,
+        muted,
+        "right",
+      )
+      y += 3
+      function rect(r: Rect, fill: string) {
+        const x = 16 + (178 * r.x) / piece.length,
+          top = y + (height * r.y) / piece.width
+        const w = (178 * r.length) / piece.length,
+          h = (height * r.width) / piece.width
+        doc.setFillColor(fill).rect(x, top, Math.max(0.18, w), Math.max(0.18, h), "F")
+        return { x, top, w, h }
+      }
+      rect(piece, "#e3e6ea")
+      for (const [i, c] of cuts.entries()) {
+        const { x, top, w, h } = rect(c, colours[c.name])
+        if (w > 6 && h > 5) text(String(i + 1), x + w / 2, top + h / 2 + 1, 9, true, ink, "center")
+      }
+      for (const r of saw) rect(r, ink)
+      y += height + 5
+      for (const row of lines) {
+        text(row, 16, y, 9)
+        y += 4.5
+      }
+      for (const row of remaining) {
+        text(row, 16, y, 9, false, muted)
+        y += 4.5
+      }
+      y += 6
+    }
+  }
+  page("Cost estimate")
+  paragraph(
+    "Bunnings Australia   /   AUD   /   Catalogue checked 30 December 2026. Local prices and availability may vary. Select a product to open its listing. * indicates an edited price.",
+  )
+  paragraph(
+    `Selected lengths (m)   ${stock.lengths.map((n) => (n / 1000).toFixed(1)).join(", ") || "None"}     /     Saw kerf ${stock.kerf} mm`,
+  )
+  if (result.error) paragraph(result.error, "#a13220")
+  for (const [x, label] of [
+    [16, "Product"],
+    [94, "Item"],
+    [124, "Qty"],
+    [144, "Each"],
+    [171, "Amount"],
+  ] as const)
+    text(label, x, y, 9, true, muted)
+  y += 8
+  for (const row of result.rows) {
+    line(y - 5)
+    text(row.name, 16, y, 9, !!row.quantity, accent)
+    doc.link(16, y - 4, 76, 6, { url: row.url })
+    text(row.id, 94, y, 9)
+    text(String(row.quantity), 124, y, 9)
+    text(money(row.cents / 100) + (row.id in prices ? " *" : ""), 144, y, 9)
+    text(money((row.quantity * row.cents) / 100), 171, y, 9, true)
+    y += 9
+  }
+  pair("Estimated materials", result.total === null ? "Unavailable" : money(result.total))
+  paragraph("Excludes end trimming, fasteners, finishes, labour and delivery.")
+  y += 5
+  heading("Material loss")
+  if (result.loss.overall !== null) {
+    pair("Timber by length", pct(result.loss.timber.percent))
+    pair("Sheets by area", pct(result.loss.sheets.percent))
+    pair("Combined by volume", pct(result.loss.overall))
+    paragraph("Loss includes kerf and offcuts. Notches, rebates and angled ends are excluded.")
+  } else paragraph("Select suitable timber lengths to calculate total loss.")
+  for (let i = 1; i <= doc.getNumberOfPages(); i++) {
+    doc.setPage(i)
+    line(280)
+    text("Open this configuration", 16, 287, 9, true, accent)
+    doc.link(16, 282, 50, 7, { url })
+    text("GitHub", 105, 287, 9, false, muted, "center")
+    doc.link(98, 282, 14, 7, { url: repositoryUrl })
+    text(`${i} / ${doc.getNumberOfPages()}`, 194, 287, 9, false, muted, "right")
+  }
+  return doc
+}

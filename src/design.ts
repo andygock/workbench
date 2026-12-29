@@ -27,6 +27,7 @@ export interface Assembly {
 }
 /** Each design owns its inputs, feature generation and any design-specific analyses. */
 export interface Design<P, A extends Assembly> {
+  id: string
   name: string
   defaults: P
   build: (parameters: P) => A

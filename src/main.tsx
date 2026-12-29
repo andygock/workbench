@@ -3,12 +3,14 @@ import {
   Boxes,
   Braces,
   ChevronDown,
+  CodeXml,
   Download,
   Eye,
   EyeOff,
   Focus,
   Hand,
   Layers,
+  Link2,
   Maximize2,
   Minimize2,
   Minus,
@@ -31,20 +33,22 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { createRoot } from "react-dom/client"
 import s from "./App.module.css"
 import { CuttingPlan } from "./CuttingPlan.tsx"
+import {
+  type Configuration,
+  canonicalBase,
+  pages,
+  readConfiguration,
+  repositoryUrl,
+  shareUrl,
+  type ViewSettings,
+} from "./config.ts"
 import { materials } from "./design.ts"
 import { mount, type View } from "./scene.ts"
-import { defaultStock, estimate, lengths, type Prices } from "./stock.ts"
+import { estimate, lengths } from "./stock.ts"
 import { analyse, type Parameters, type Section, sections, workbench } from "./workbench.ts"
 
 type Model = ReturnType<typeof workbench.build>
-const pages = [
-  "3D view",
-  "Cutting list",
-  "Cutting plan",
-  "Cost estimate",
-  "Load calculator",
-] as const
-type Page = (typeof pages)[number]
+
 const icons = [Box, TableProperties, Scissors, Wallet, Scale]
 const money = (n: number) => n.toLocaleString("en-AU", { style: "currency", currency: "AUD" })
 
@@ -211,14 +215,20 @@ function Settings({ p, set }: { p: Parameters; set: (next: Parameters) => void }
   )
 }
 
-function Viewer({ model }: { model: Model }) {
+function Viewer({
+  model,
+  view,
+  update,
+}: {
+  model: Model
+  view: ViewSettings
+  update: (v: ViewSettings) => void
+}) {
   const canvas = useRef<HTMLCanvasElement>(null),
     overlay = useRef<SVGSVGElement>(null)
   const controls = useRef<ReturnType<typeof mount> | null>(null)
-  const [exploded, explode] = useState(false),
-    [showSheets, setShowSheets] = useState(true),
-    [dims, dimensions] = useState(true),
-    [full, expand] = useState(false),
+  const { exploded, showSheets, dims } = view
+  const [full, expand] = useState(false),
     [failed, fail] = useState(false)
   useEffect(() => {
     if (!canvas.current || !overlay.current) return
@@ -253,11 +263,19 @@ function Viewer({ model }: { model: Model }) {
         </div>
       )}
       <div className={s.modes}>
-        <button type="button" aria-pressed={!exploded} onClick={() => explode(false)}>
+        <button
+          type="button"
+          aria-pressed={!exploded}
+          onClick={() => update({ ...view, exploded: false })}
+        >
           <Box />
           Assembled
         </button>
-        <button type="button" aria-pressed={exploded} onClick={() => explode(true)}>
+        <button
+          type="button"
+          aria-pressed={exploded}
+          onClick={() => update({ ...view, exploded: true })}
+        >
           <Boxes />
           Exploded
         </button>
@@ -266,7 +284,7 @@ function Viewer({ model }: { model: Model }) {
         <button
           type="button"
           title={showSheets ? "Hide sheets" : "Show sheets"}
-          onClick={() => setShowSheets(!showSheets)}
+          onClick={() => update({ ...view, showSheets: !showSheets })}
         >
           {showSheets ? <EyeOff /> : <Eye />}
           <span>{showSheets ? "Hide sheets" : "Show sheets"}</span>
@@ -276,7 +294,7 @@ function Viewer({ model }: { model: Model }) {
           disabled={exploded}
           aria-pressed={!exploded && dims}
           title="Show dimensions"
-          onClick={() => dimensions(!dims)}
+          onClick={() => update({ ...view, dims: !dims })}
         >
           {dims ? <Ruler /> : <EyeOff />}
           <span>Dimensions</span>
@@ -343,12 +361,52 @@ function csv(rows: (string | number)[][], name: string) {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
+const requestedDesign = new URLSearchParams(location.search).get("design")
+const supported = requestedDesign === null || requestedDesign === workbench.id
+const initial = readConfiguration(supported ? location.href : canonicalBase)
+
 function App() {
-  const [p, set] = useState(workbench.defaults),
-    [page, show] = useState<Page>("3D view")
-  const [prices, setPrices] = useState<Prices>({}),
-    [stock, setStock] = useState(defaultStock),
-    [payload, load] = useState(200)
+  const [p, set] = useState(initial.p),
+    [page, show] = useState(initial.page)
+  const [prices, setPrices] = useState(initial.prices),
+    [stock, setStock] = useState(initial.stock),
+    [payload, load] = useState(initial.payload)
+  const [view, setView] = useState(initial.view)
+  const config: Configuration = { p, page, prices, stock, payload, view }
+  const link = shareUrl(canonicalBase, config)
+  const localUrl = shareUrl(location.href, config)
+  useEffect(() => {
+    if (location.href !== localUrl) history.replaceState(history.state, "", localUrl)
+  }, [localUrl])
+
+  const [notice, setNotice] = useState("")
+  useEffect(() => {
+    if (!notice) return
+    const timeout = setTimeout(() => setNotice(""), 3500)
+    return () => clearTimeout(timeout)
+  }, [notice])
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(link)
+      setNotice("Link copied")
+    } catch {
+      window.prompt("Copy this configuration link", link)
+    }
+  }
+  const [creating, setCreating] = useState(false)
+  async function exportReport() {
+    if (creating) return
+    setCreating(true)
+    try {
+      const { report } = await import("./report.ts")
+      report(config, link).save(`${workbench.id}.pdf`)
+    } catch (error) {
+      console.error(error)
+      setNotice("PDF export failed. Please try again.")
+    } finally {
+      setCreating(false)
+    }
+  }
   const model = useMemo(() => workbench.build(p), [p])
   const cost = useMemo(
       () => estimate(model.cuts, model.section, prices, stock),
@@ -375,6 +433,15 @@ function App() {
         workbench
         <b />
         <h1>{workbench.name}</h1>
+        <button type="button" className={s.share} title="Copy link" onClick={copyLink}>
+          <Link2 />
+          <span>Copy link</span>
+        </button>
+        {(creating || notice) && (
+          <div role="status" className={s.notice}>
+            {creating ? "Creating PDF…" : notice}
+          </div>
+        )}
         <details
           className={s.export}
           onBlur={(e) => {
@@ -387,6 +454,9 @@ function App() {
             <ChevronDown />
           </summary>
           <div onClickCapture={(e) => e.currentTarget.closest("details")?.removeAttribute("open")}>
+            <button type="button" onClick={exportReport} disabled={creating}>
+              Full report · PDF
+            </button>
             <button
               type="button"
               onClick={() =>
@@ -469,7 +539,7 @@ function App() {
             </div>
           )}
           {page === "3D view" ? (
-            <Viewer model={model} />
+            <Viewer model={model} view={view} update={setView} />
           ) : (
             <div key={page} className={s.report}>
               <h2>{page}</h2>
@@ -694,6 +764,16 @@ function App() {
                 <strong>{value}</strong>
               </div>
             ))}
+            <a
+              className={s.repo}
+              href={repositoryUrl}
+              target="_blank"
+              rel="noreferrer"
+              title="View workbench on GitHub"
+            >
+              <CodeXml />
+              <span>GitHub</span>
+            </a>
           </footer>
         </article>
       </main>
@@ -702,4 +782,14 @@ function App() {
 }
 const root = document.getElementById("root")
 if (!root) throw new Error("Missing application root")
-createRoot(root).render(<App />)
+createRoot(root).render(
+  supported ? (
+    <App />
+  ) : (
+    <div className={s.report}>
+      <h1>Design unavailable</h1>
+      <p>This version of workbench cannot open that design.</p>
+      <a href={`?design=${workbench.id}`}>Open {workbench.name}</a>
+    </div>
+  ),
+)
