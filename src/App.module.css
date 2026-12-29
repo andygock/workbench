@@ -823,3 +823,50 @@ footer {
     font-size: 10px;
   }
 }
+.markout {
+  max-width: 850px;
+  margin: 24px 0 32px;
+}
+.markout h3 {
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+.diagram {
+  overflow-x: auto;
+  padding: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.diagram svg {
+  display: block;
+  width: 100%;
+  min-width: 550px;
+  height: auto;
+  font-family: Arial, sans-serif;
+}
+.marks {
+  max-width: 650px;
+  margin-top: 12px;
+}
+.marks td,
+.marks th {
+  text-align: right;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.marks :is(td, th):nth-child(2) {
+  color: #00675b;
+  font-weight: 600;
+}
+@media (max-width: 1330px) {
+  nav {
+    gap: 14px;
+    padding: 0 15px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 1110px) {
+  nav svg {
+    display: none;
+  }
+}

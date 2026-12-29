@@ -105,8 +105,21 @@ function build(p: Parameters) {
     )
   }
   function frame(name: string, z: number, max: number, explodedZ: number) {
-    const divisions = Math.ceil(pitch / max),
-      count = bays * divisions + 1
+    const divisions = Math.ceil(pitch / max)
+    const positions: number[] = []
+    for (let bay = 0; bay < bays; bay++) {
+      // In short bays the end inset can consume more than one joist spacing.
+      // Redistribute only that bay and keep the preceding joists clear of the legs.
+      const tightEnd = bay === bays - 1 && pitch / divisions < 3 * t
+      const run = tightEnd ? pitch - 2 * t : pitch
+      const intervals = Math.ceil(run / max)
+      for (let j = 0; j < intervals; j++) {
+        positions.push(stations[bay] + t + Math.min((j * run) / intervals, pitch - 2 * t))
+      }
+    }
+    // The last joist is inset on the opposite side of the end leg.
+    positions.push(fl - 2 * t)
+    const count = positions.length
     timber(`${name} rail`, fl, 2)
     timber(`${name} joist`, joist, count)
     for (const side of [-1, 1])
@@ -116,13 +129,12 @@ function build(p: Parameters) {
         explodedZ - z + side * railLift,
       ])
     const spreadPitch = Math.max((fl + 320 - t) / (count - 1), t + gap)
-    for (let i = 0; i < count; i++) {
-      // The last joist is inset on the opposite side of the end leg.
-      const x = i === count - 1 ? fl - 2 * t : t + (i * pitch) / divisions
+    for (const [i, x] of positions.entries()) {
       const spreadX = (fl - t) / 2 + (i - (count - 1) / 2) * spreadPitch
       add(rectangle(t, z, joist, w), 0, x, [spreadX - x, 0, explodedZ - z])
     }
-    return { mass: (2 * fl + count * joist) * area * pine, spacing: pitch / divisions }
+    const spacing = Math.max(...positions.slice(1).map((x, i) => x - positions[i]))
+    return { mass: (2 * fl + count * joist) * area * pine, spacing, positions }
   }
   const upper = frame("Top", topZ, p.topSpacing, upperZ)
   const lower = shelf ? frame("Shelf", shelfZ, p.shelfSpacing, lowerZ) : null
@@ -219,6 +231,22 @@ function build(p: Parameters) {
   const assembly: Assembly = { parts, cuts, size: [length, depth, height], mass }
   return {
     ...assembly,
+    layout: {
+      t,
+      w,
+      fd,
+      leg,
+      topZ,
+      shelfZ,
+      stations,
+      braces,
+      low,
+      high,
+      rearHalf,
+      sideHalf: (w * Math.hypot(fd, rise)) / (2 * fd),
+      top: upper.positions,
+      shelf: lower?.positions,
+    },
     section: p.section,
     centre: [fl / 2, (fd + rear - front) / 2, height / 2] as XYZ,
     upperMass,

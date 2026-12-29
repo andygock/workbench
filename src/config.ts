@@ -5,6 +5,7 @@ export const repositoryUrl = "https://github.com/andygock/workbench"
 export const canonicalBase = "https://workbench.gock.net/"
 export const pages = [
   "3D view",
+  "Mark-out",
   "Cutting list",
   "Cutting plan",
   "Cost estimate",

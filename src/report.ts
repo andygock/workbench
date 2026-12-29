@@ -1,6 +1,17 @@
 import { jsPDF } from "jspdf"
 import { type Configuration, repositoryUrl } from "./config.ts"
 import { type DrawingView, illustration } from "./illustration.ts"
+import {
+  type Drawing,
+  datum,
+  frontView,
+  joistPlans,
+  positionColumns,
+  positionRows,
+  sideView,
+  spanNote,
+  topView,
+} from "./markout.ts"
 import { colours, patterns, size } from "./patterns.ts"
 import { estimate, type Rect } from "./stock.ts"
 import { analyse, workbench } from "./workbench.ts"
@@ -110,6 +121,82 @@ export function report(config: Configuration, url: string) {
   heading("Rear left · Rail and leg joints")
   drawing("frameRear", 91)
 
+  function dimensioned(view: Drawing) {
+    for (const e of view.elements) {
+      if (e.kind === "line") {
+        doc
+          .setDrawColor(e.colour)
+          .setLineWidth(0.2)
+          .line(16 + e.from[0], y + e.from[1], 16 + e.to[0], y + e.to[1])
+      } else if (e.kind === "shape") {
+        const [first, ...rest] = e.points
+        doc.setDrawColor(ink).setFillColor(e.fill).setLineWidth(0.23)
+        doc.lines(
+          rest.map(([x, z], i) => [x - e.points[i][0], z - e.points[i][1]]),
+          16 + first[0],
+          y + first[1],
+          [1, 1],
+          "FD",
+          true,
+        )
+      } else {
+        doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(e.colour)
+        const shift =
+          doc.getTextWidth(e.value) * (e.align === "left" ? 0 : e.align === "center" ? 0.5 : 1)
+        const [x, z] = e.at
+        if (e.vertical) doc.text(e.value, 16 + x, y + z + shift, { angle: 90 })
+        else doc.text(e.value, 16 + x - shift, y + z)
+      }
+    }
+    y += view.height
+  }
+  function marks(positions: number[], maxRows = 12) {
+    const rows = positionRows(positions, model.layout.t)
+    const cols = Math.ceil(rows.length / maxRows)
+    const count = Math.ceil(rows.length / cols)
+    const width = 182 / cols - 4
+    for (let i = 0; i < cols; i++) {
+      const x = 16 + i * (width + 4)
+      const group = [positionColumns, ...rows.slice(i * count, (i + 1) * count)]
+      for (const [j, row] of group.entries()) {
+        const top = y + j * 6
+        if (j % 2 === 0) doc.setFillColor(j ? "#f5f7f8" : "#e4eeec").rect(x, top, width, 6, "F")
+        for (const [k, cell] of row.entries()) {
+          text(
+            cell,
+            x + width * [0.1, 0.38, 0.65, 0.97][k],
+            top + 4.1,
+            cols === 3 ? 7.6 : 9,
+            !j || k === 1,
+            k === 1 ? accent : ink,
+            "right",
+          )
+        }
+      }
+    }
+    y += (count + 1) * 6 + 4
+  }
+  page("Frame mark-out · Elevations")
+  paragraph(datum)
+  heading("Front · Leg pairs")
+  dimensioned(frontView(model))
+  paragraph(spanNote(model))
+  marks(model.layout.stations, 4)
+  y += 3
+  heading("Right side · Rail heights from the foot")
+  dimensioned(sideView(model))
+
+  for (const plan of joistPlans(model)) {
+    page(`Frame mark-out · ${plan.title.toLowerCase()} joists`)
+    paragraph(datum)
+    heading(`Plan view · ${plan.positions.length} joists per level`)
+    dimensioned(topView(model, plan.positions))
+    paragraph(
+      `Mark each left edge, then measure ${model.layout.t} mm to the right. The last joist sits against the inside of the right leg. Green blocks show the legs.`,
+    )
+    marks(plan.positions)
+  }
+
   page("Exploded assembly")
   paragraph(`${model.parts.length} parts. Spacing is illustrative. Use the cutting list for sizes.`)
   drawing("exploded", 218)
@@ -135,7 +222,7 @@ export function report(config: Configuration, url: string) {
     y += 5
   }
   paragraph(
-    `Leg centres ${mm(model.pitch)} mm apart. Top joist pitch ${mm(model.topPitch)} mm${model.shelfPitch ? `, shelf pitch ${mm(model.shelfPitch)} mm` : ""}. The final joist is inset inside the end leg.`,
+    `Leg centres ${mm(model.pitch)} mm apart. Maximum joist spacing on top ${mm(model.topPitch)} mm${model.shelfPitch ? `, shelf ${mm(model.shelfPitch)} mm` : ""}. The final joist is inset inside the end leg.`,
   )
   if (result.joins)
     paragraph(

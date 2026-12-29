@@ -6,6 +6,10 @@ The initial design reproduces the open SolidCraft **Garage Workbench - Joinery**
 
 Choose **Export → Full report · PDF** from any tab for the full A4 workshop report. The assembled and exploded illustrations include all fitted parts. The frame page hides sheets and shows the joists and rail joints from opposite corners. The report includes click-through configuration, repository and supplier links. The CSV options export the cutting list and purchases separately.
 
+## Frame mark-out
+
+Use **Mark-out** or the dimensioned PDF views. Face the front and measure from the left frame end, excluding any worktop overhang. Mark the front and rear rails from the same physical end. Tables show left edges, centres and right edges in millimetres, rounded to 0.1 mm. Measure each position from zero to avoid accumulating rounding errors. The load calculator uses the unrounded distance between adjacent leg centres. Rail heights are measured up from the foot. Separate plan views appear when top and shelf joists differ.
+
 ## Quantities and limits
 
 - Timber length includes full brace blanks. Mass deducts rebates, angle cuts and shelf notches. The estimate compares cutting plans for fixed Bunnings MGP10 H2 Blue Pine lengths from 2.4 to 6.0 m. It prices whole 3600 × 800 × 19 mm Yellow Tongue sheets, reuses rectangular offcuts and allows for saw kerf, including cuts that leave offcuts. Cutting plan and Cost estimate share the selected lengths (2.4, 3.0, 3.6 and 4.8 m by default) and blade kerf (3 mm by default). The packing heuristic can leave spare material. Oversize boards assume joins for costing only. Check support, trim and stock availability before ordering.

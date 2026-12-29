@@ -43,13 +43,14 @@ import {
   type ViewSettings,
 } from "./config.ts"
 import { materials } from "./design.ts"
+import { LegPositions, MarkOutViews } from "./MarkOutViews.tsx"
 import { mount, type View } from "./scene.ts"
 import { estimate, lengths } from "./stock.ts"
 import { analyse, type Parameters, type Section, sections, workbench } from "./workbench.ts"
 
 type Model = ReturnType<typeof workbench.build>
 
-const icons = [Box, TableProperties, Scissors, Wallet, Scale]
+const icons = [Box, Ruler, TableProperties, Scissors, Wallet, Scale]
 const money = (n: number) => n.toLocaleString("en-AU", { style: "currency", currency: "AUD" })
 
 function Field({
@@ -597,6 +598,7 @@ function App() {
                   <CuttingPlan result={cost} kerf={stock.kerf} />
                 </>
               )}
+              {page === "Mark-out" && <MarkOutViews model={model} />}
               {page === "Cutting list" && (
                 <>
                   {cost.joins && <p className={s.warning}>{joinWarning}</p>}
@@ -638,7 +640,7 @@ function App() {
                     </table>
                   </div>
                   <p>
-                    Leg centres {model.pitch.toFixed(1)} mm apart. Top joist pattern{" "}
+                    Leg centres {model.pitch.toFixed(1)} mm apart. Maximum joist spacing on top{" "}
                     {model.topPitch.toFixed(1)} mm
                     {model.shelfPitch && `, shelf ${model.shelfPitch.toFixed(1)} mm`}. The last
                     joist sits inside the end leg.
@@ -728,7 +730,7 @@ function App() {
                     <Field label="Distributed payload" unit="kg" value={payload} onChange={load} />
                     {Object.entries({
                       "Upper frame mass": `${model.upperMass.toFixed(2)} kg`,
-                      "Rail span": `${model.pitch.toFixed(1)} mm`,
+                      "Rail span (leg centres)": `${model.pitch.toFixed(1)} mm`,
                       "Midspan deflection": `${rail.sag.toFixed(3)} mm`,
                       "Bending stress": `${rail.bending.toFixed(2)} MPa`,
                       "Payload at assumed 6 MPa": `${rail.comparison.toFixed(1)} kg`,
@@ -745,6 +747,11 @@ function App() {
                     {model.section} mm rails. It assumes an elastic modulus of 10,000 MPa and
                     densities of 480 kg/m³ for pine and 680 kg/m³ for flooring.
                   </p>
+                  <LegPositions model={model} />
+                  <button className={s.planLink} type="button" onClick={() => show("Mark-out")}>
+                    <Ruler />
+                    View all frame dimensions
+                  </button>
                 </>
               )}
             </div>
