@@ -531,8 +531,12 @@ td:last-child {
     padding: 0 16px;
   }
 }
+@media (max-width: 1020px) {
+  .rightTools span {
+    display: none;
+  }
+}
 @media (max-width: 940px) {
-  .rightTools span,
   footer svg {
     display: none;
   }
@@ -626,6 +630,11 @@ td:last-child {
     padding: 0 6px;
   }
 }
+@media (max-width: 370px) {
+  .modes svg {
+    display: none;
+  }
+}
 .clash {
   grid-row: 2;
   background: #fff5dc;
@@ -638,4 +647,109 @@ td:last-child {
 }
 footer {
   grid-row: 4;
+}
+.row select {
+  font: inherit;
+  background: white;
+  color: inherit;
+  border: 1px solid #d6d8db;
+  border-radius: 6px;
+  width: 116px;
+  height: 36px;
+  padding: 0 6px;
+}
+.report a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.breakdown {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.breakdown summary {
+  justify-content: space-between;
+  font-weight: 600;
+}
+.breakdown[open] summary svg {
+  transform: rotate(180deg);
+}
+.breakdown li {
+  padding: 5px 0;
+  line-height: 1.5;
+}
+.stockControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 18px 0;
+  padding: 16px;
+  background: var(--soft);
+  border-radius: 6px;
+}
+.stockControls fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 420px;
+}
+.stockControls legend {
+  font-weight: 600;
+  margin-bottom: 10px;
+  padding: 0;
+}
+.stockControls fieldset div {
+  display: flex;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+.stockControls fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.stockControls input[type="checkbox"] {
+  accent-color: var(--ink);
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+.stockControls .field span {
+  background: white;
+  width: 86px;
+}
+.planLink {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  margin: 14px 0;
+  white-space: normal;
+}
+@media (max-width: 1130px) {
+  nav {
+    gap: 13px;
+    font-size: 13px;
+    padding: 0 14px;
+  }
+  nav button {
+    gap: 5px;
+  }
+}
+@media (max-width: 990px) {
+  nav svg {
+    display: none;
+  }
+}
+.lossSummary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 14px;
+}
+.lossSummary span {
+  color: var(--muted);
 }

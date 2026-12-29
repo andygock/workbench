@@ -102,13 +102,15 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
     }
   }
   // Reuse the WebGL context, textures and camera as dimensions change.
-  function update(model: Model, separate: boolean) {
+  function update(model: Model, separate: boolean, showSheets: boolean) {
     group.traverse(release)
     group.clear()
     exploded = separate
     ;[l, d, h] = model.size.map((n) => n / 2)
+    floor.visible = !exploded
     floor.position.z = -h - 1
     for (const part of model.parts) {
+      if (!showSheets && part.material === "board") continue
       const geo = geometry(part)
       const mesh = new T.Mesh(
         geo,
@@ -117,7 +119,7 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
       mesh.position.setComponent(part.axis, part.start)
       mesh.position.sub(new T.Vector3(...model.centre))
       if (exploded) mesh.position.add(new T.Vector3(...part.offset))
-      mesh.castShadow = mesh.receiveShadow = true
+      mesh.castShadow = mesh.receiveShadow = !exploded
       mesh.add(new T.LineSegments(new T.EdgesGeometry(geo), edge))
       group.add(mesh)
     }
@@ -200,15 +202,42 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
   }
 
   function resize() {
+    if (bounds.isEmpty()) return
     width = canvas.clientWidth || 1
     height = canvas.clientHeight || 1
     renderer.setSize(width, height, false)
     const size = bounds.getSize(new T.Vector3())
     const vertical = Math.max(size.z + 0.48 * size.y + 0.24 * size.x, size.y)
-    const world = Math.max(
+    let world = Math.max(
       vertical * 1.36,
       ((Math.hypot(size.x, size.y) * height) / width) * (width < 600 ? 1.37 : 1.25),
     )
+    if (exploded) {
+      // The corners of the combined bounds are mostly empty between layers.
+      // Fit the individual profiles in camera space to keep small parts legible.
+      camera.updateMatrixWorld()
+      const projected = new T.Box3()
+      const point = new T.Vector3()
+      for (const mesh of group.children) {
+        if (!(mesh instanceof T.Mesh)) continue
+        const vertices = mesh.geometry.attributes.position
+        for (let i = 0; i < vertices.count; i++) {
+          point
+            .fromBufferAttribute(vertices, i)
+            .add(mesh.position)
+            .applyMatrix4(camera.matrixWorldInverse)
+          projected.expandByPoint(point)
+        }
+      }
+      const extent = projected.getSize(new T.Vector3())
+      const availableHeight = Math.max(height * 0.55, height - 200)
+      world = Math.max((extent.y * height) / availableHeight, ((extent.x * height) / width) * 1.12)
+      const centre = projected.getCenter(new T.Vector3())
+      centre.z = 0
+      centre.applyQuaternion(camera.quaternion)
+      camera.position.add(centre)
+      orbit.target.add(centre)
+    }
     camera.top = world / 2
     camera.bottom = -world / 2
     camera.right = (world * width) / height / 2
@@ -232,7 +261,7 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
     camera.zoom = 1
     camera.updateProjectionMatrix()
     orbit.update()
-    draw()
+    resize()
   }
   view("Isometric")
   orbit.addEventListener("change", draw)

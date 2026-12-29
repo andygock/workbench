@@ -6,7 +6,9 @@ The initial design reproduces the open SolidCraft **Garage Workbench - Joinery**
 
 ## Quantities and limits
 
-- Timber length includes full brace blanks. Mass deducts rebates, angle cuts and shelf notches. The price uses cut stock at editable example rates of $5/m and $25/m² plus 10% waste. Check available sheet sizes, kerf, stock lengths and currency before ordering.
+- Timber length includes full brace blanks. Mass deducts rebates, angle cuts and shelf notches. The estimate compares cutting plans for fixed Bunnings MGP10 H2 Blue Pine lengths from 2.4 to 6.0 m. It prices whole 3600 × 800 × 19 mm Yellow Tongue sheets, reuses rectangular offcuts and allows for saw kerf, including cuts that leave offcuts. Cutting plan and Cost estimate share the selected lengths (2.4, 3.0, 3.6 and 4.8 m by default) and blade kerf (3 mm by default). The packing heuristic can leave spare material. Oversize boards assume joins for costing only. Check support, trim and stock availability before ordering.
+- Cutting plan groups identical patterns. Hatched areas show remaining offcuts. Loss includes those offcuts and saw kerf before rebates, notches and mitres. Timber uses length, flooring uses area and total loss uses purchased volume.
+- The bundled AUD prices are a 30 December 2026 snapshot. Follow the product links in Cost estimate to check your store. Overrides apply per item for this session. Select 90 × 35, 90 × 45 or 70 × 35 mm in Frame to change the model and the upright rail section used in the calculations.
 - The calculator reproduces the model's two simply supported rails with a uniformly distributed load. See the [University of Michigan beam analysis notes](https://wood.tcaup.umich.edu/lectures/2021/Lec5-Notes_BeamAnalysis.pdf#page=35). The model supplies the assumed comparison stress of 6 MPa and elastic modulus of 10,000 MPa. The calculation excludes joint, floor, sheet and joist failure, racking, impact and creep. It cannot determine a safe working load.
 - The brace warning checks vertical clearance at plumb cuts. Changes to dimensions and spacing require a separate joinery and interference check before fabrication.
 

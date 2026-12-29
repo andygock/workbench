@@ -4,6 +4,7 @@ import {
   Braces,
   ChevronDown,
   Download,
+  Eye,
   EyeOff,
   Focus,
   Hand,
@@ -19,6 +20,7 @@ import {
   Ruler,
   Scale,
   ScanLine,
+  Scissors,
   SlidersHorizontal,
   TableProperties,
   TriangleAlert,
@@ -28,16 +30,23 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createRoot } from "react-dom/client"
 import s from "./App.module.css"
-import { estimate, materials } from "./design.ts"
+import { CuttingPlan } from "./CuttingPlan.tsx"
+import { materials } from "./design.ts"
 import { mount, type View } from "./scene.ts"
-import { analyse, type Parameters, workbench } from "./workbench.ts"
+import { defaultStock, estimate, lengths, type Prices } from "./stock.ts"
+import { analyse, type Parameters, type Section, sections, workbench } from "./workbench.ts"
 
 type Model = ReturnType<typeof workbench.build>
-const pages = ["3D view", "Cutting list", "Cost estimate", "Load calculator"] as const
+const pages = [
+  "3D view",
+  "Cutting list",
+  "Cutting plan",
+  "Cost estimate",
+  "Load calculator",
+] as const
 type Page = (typeof pages)[number]
-const icons = [Box, TableProperties, Wallet, Scale]
+const icons = [Box, TableProperties, Scissors, Wallet, Scale]
 const money = (n: number) => n.toLocaleString("en-AU", { style: "currency", currency: "AUD" })
-const initialRates = { pine: 5, board: 25, waste: 10 }
 
 function Field({
   label,
@@ -147,9 +156,19 @@ function Settings({ p, set }: { p: Parameters; set: (next: Parameters) => void }
             </button>
           </div>
         </div>
-        <div className={s.row}>
-          Timber section<span>90 × 35 mm</span>
-        </div>
+        <label className={s.row}>
+          Timber section
+          <select
+            value={p.section}
+            onChange={(e) => set({ ...p, section: e.target.value as Section })}
+          >
+            {Object.keys(sections).map((size) => (
+              <option key={size} value={size}>
+                {size} mm
+              </option>
+            ))}
+          </select>
+        </label>
         <div className={s.row}>
           Sheet thickness<span>19 mm</span>
         </div>
@@ -197,6 +216,7 @@ function Viewer({ model }: { model: Model }) {
     overlay = useRef<SVGSVGElement>(null)
   const controls = useRef<ReturnType<typeof mount> | null>(null)
   const [exploded, explode] = useState(false),
+    [showSheets, setShowSheets] = useState(true),
     [dims, dimensions] = useState(true),
     [full, expand] = useState(false),
     [failed, fail] = useState(false)
@@ -211,8 +231,8 @@ function Viewer({ model }: { model: Model }) {
     return () => controls.current?.dispose()
   }, [])
   useEffect(() => {
-    controls.current?.update(model, exploded)
-  }, [model, exploded])
+    controls.current?.update(model, exploded, showSheets)
+  }, [model, exploded, showSheets])
   useEffect(() => {
     function handleEscape(e: KeyboardEvent) {
       if (e.key === "Escape") expand(false)
@@ -243,6 +263,14 @@ function Viewer({ model }: { model: Model }) {
         </button>
       </div>
       <div className={s.rightTools}>
+        <button
+          type="button"
+          title={showSheets ? "Hide sheets" : "Show sheets"}
+          onClick={() => setShowSheets(!showSheets)}
+        >
+          {showSheets ? <EyeOff /> : <Eye />}
+          <span>{showSheets ? "Hide sheets" : "Show sheets"}</span>
+        </button>
         <button
           type="button"
           disabled={exploded}
@@ -318,10 +346,14 @@ function csv(rows: (string | number)[][], name: string) {
 function App() {
   const [p, set] = useState(workbench.defaults),
     [page, show] = useState<Page>("3D view")
-  const [rates, price] = useState(initialRates),
+  const [prices, setPrices] = useState<Prices>({}),
+    [stock, setStock] = useState(defaultStock),
     [payload, load] = useState(200)
   const model = useMemo(() => workbench.build(p), [p])
-  const cost = estimate(model.cuts, rates),
+  const cost = useMemo(
+      () => estimate(model.cuts, model.section, prices, stock),
+      [model, prices, stock],
+    ),
     rail = analyse(model, payload)
   const cutRows = model.cuts.map((c) => [
     c.name,
@@ -332,10 +364,10 @@ function App() {
     c.thickness,
     c.detail,
   ])
-  const costs = [
-    ["MGP10 pine", cost.pine, "m", rates.pine],
-    ["Yellow Tongue", cost.board, "m²", rates.board],
-  ] as const
+  const total = cost.total === null ? "Unavailable" : money(cost.total)
+  const purchases = cost.rows.filter((row) => row.quantity > 0)
+  const joinWarning =
+    "A panel exceeds 3600 × 800 mm. The estimate allows for joined sheets. Check joint locations and support before cutting."
   return (
     <>
       <header>
@@ -379,13 +411,28 @@ function App() {
             </button>
             <button
               type="button"
+              disabled={!!cost.error}
               onClick={() =>
                 csv(
                   [
-                    ["Material", "Quantity", "Unit", "AUD per unit", "Amount (AUD)"],
-                    ...costs.map(([name, q, u, r]) => [name, q, u, r, (q * r).toFixed(2)]),
-                    ["Waste", rates.waste, "%", "", (cost.total - cost.subtotal).toFixed(2)],
-                    ["Total", "", "", "", cost.total.toFixed(2)],
+                    [
+                      "Bunnings item",
+                      "Material",
+                      "Quantity",
+                      "AUD each",
+                      "Amount (AUD)",
+                      "Product",
+                    ],
+                    ...purchases.map((row) => [
+                      row.id,
+                      row.name,
+                      row.quantity,
+                      (row.cents / 100).toFixed(2),
+                      ((row.quantity * row.cents) / 100).toFixed(2),
+                      row.url,
+                    ]),
+                    ["", "Total", "", "", cost.total?.toFixed(2) ?? ""],
+                    ...(cost.joins ? [[joinWarning]] : []),
                   ],
                   "workbench-cost",
                 )
@@ -424,11 +471,66 @@ function App() {
           {page === "3D view" ? (
             <Viewer model={model} />
           ) : (
-            <div className={s.report}>
+            <div key={page} className={s.report}>
               <h2>{page}</h2>
+              {(page === "Cutting plan" || page === "Cost estimate") && (
+                <>
+                  <div className={s.stockControls}>
+                    <fieldset>
+                      <legend>Available timber lengths</legend>
+                      <div>
+                        {lengths.map((length) => (
+                          <label key={length}>
+                            <input
+                              type="checkbox"
+                              checked={stock.lengths.includes(length)}
+                              onChange={(e) =>
+                                setStock({
+                                  ...stock,
+                                  lengths: e.target.checked
+                                    ? [...stock.lengths, length]
+                                    : stock.lengths.filter((l) => l !== length),
+                                })
+                              }
+                            />
+                            {(length / 1000).toFixed(1)} m
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <Field
+                      label="Saw kerf"
+                      value={stock.kerf}
+                      min={0}
+                      max={10}
+                      step={0.1}
+                      onChange={(kerf) => setStock({ ...stock, kerf })}
+                    />
+                  </div>
+                  {cost.loss.overall !== null && (
+                    <div className={s.lossSummary}>
+                      <strong>{cost.loss.overall.toFixed(2)}% total loss by volume</strong>
+                      <span>Timber {cost.loss.timber.percent.toFixed(2)}%</span>
+                      <span>Sheets {cost.loss.sheets.percent.toFixed(2)}%</span>
+                    </div>
+                  )}
+                  {cost.error && (
+                    <p role="alert" className={s.warning}>
+                      {cost.error}
+                    </p>
+                  )}
+                </>
+              )}
+              {page === "Cutting plan" && (
+                <>
+                  {cost.joins && <p className={s.warning}>{joinWarning}</p>}
+                  <CuttingPlan result={cost} kerf={stock.kerf} />
+                </>
+              )}
               {page === "Cutting list" && (
                 <>
-                  <p>Blank sizes in millimetres. Allow for saw kerf and trim when buying stock.</p>
+                  {cost.joins && <p className={s.warning}>{joinWarning}</p>}
+                  <p>Blank sizes in millimetres. See Cutting plan for stock layouts and offcuts.</p>
                   <div className={s.scroll}>
                     <table>
                       <thead>
@@ -475,42 +577,73 @@ function App() {
               )}
               {page === "Cost estimate" && (
                 <>
-                  <p>Illustrative AUD rates. Enter supplier prices for your materials.</p>
-                  <div className={s.inputs}>
-                    {costs.map(([name, q, u, r], i) => (
-                      <Field
-                        key={name}
-                        label={`${name} · ${q.toFixed(2)} ${u}`}
-                        value={r}
-                        step={0.01}
-                        unit={`$/${u}`}
-                        onChange={(n) => price({ ...rates, [i ? "board" : "pine"]: n })}
-                      />
-                    ))}
-                    <Field
-                      label="Waste allowance"
-                      value={rates.waste}
-                      max={100}
-                      unit="%"
-                      onChange={(waste) => price({ ...rates, waste })}
-                    />
-                    {costs.map(([name, q, , r]) => (
-                      <div key={name} className={s.row}>
-                        {name}
-                        <strong>{money(q * r)}</strong>
-                      </div>
-                    ))}
-                    <div className={s.row}>
-                      Waste<strong>{money(cost.total - cost.subtotal)}</strong>
-                    </div>
-                    <h3 className={s.row}>
-                      Estimated materials<strong>{money(cost.total)}</strong>
-                    </h3>
+                  <p>
+                    Bunnings Australia · MGP10 H2 Blue Pine and 19 mm Yellow Tongue. Prices in AUD
+                    checked 30 December 2026. Local prices and availability may vary.
+                  </p>
+                  {cost.joins && <p className={s.warning}>{joinWarning}</p>}
+                  <div className={s.scroll}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Stock</th>
+                          <th>Qty</th>
+                          <th>Each</th>
+                          <th>Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {purchases.map((row) => (
+                          <tr key={row.id}>
+                            <td>
+                              <a href={row.url} target="_blank" rel="noreferrer">
+                                {row.name}
+                              </a>
+                            </td>
+                            <td>{row.quantity}</td>
+                            <td>{money(row.cents / 100)}</td>
+                            <td>{money((row.quantity * row.cents) / 100)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <th colSpan={3}>Estimated materials</th>
+                          <th>{total}</th>
+                        </tr>
+                      </tfoot>
+                    </table>
                   </div>
                   <p>
-                    Based on cut lengths and blank areas. Excludes whole-stock rounding, fasteners,
-                    finishes, labour and delivery.
+                    Includes {stock.kerf} mm saw kerf. Excludes end trimming, fasteners, finishes,
+                    labour and delivery.
                   </p>
+                  <button className={s.planLink} type="button" onClick={() => show("Cutting plan")}>
+                    <Scissors />
+                    View cutting plan and material loss
+                  </button>
+                  <details className={s.breakdown}>
+                    <summary>
+                      Edit Bunnings prices
+                      <ChevronDown />
+                    </summary>
+                    <div className={s.inputs}>
+                      {cost.rows.map((row) => (
+                        <Field
+                          key={row.id}
+                          label={row.name}
+                          value={row.cents / 100}
+                          unit="$/ea"
+                          step={0.01}
+                          onChange={(n) => setPrices({ ...prices, [row.id]: Math.round(n * 100) })}
+                        />
+                      ))}
+                    </div>
+                    <button type="button" onClick={() => setPrices({})}>
+                      <RotateCcw />
+                      Reset all prices
+                    </button>
+                  </details>
                 </>
               )}
               {page === "Load calculator" && (
@@ -539,8 +672,8 @@ function App() {
                   <p>
                     {rail.bending > 6 && "The applied load exceeds the assumed bending stress. "}The
                     model splits the payload and upper frame weight equally between simply supported
-                    90 × 35 mm rails. It assumes an elastic modulus of 10,000 MPa and densities of
-                    480 kg/m³ for pine and 680 kg/m³ for flooring.
+                    {model.section} mm rails. It assumes an elastic modulus of 10,000 MPa and
+                    densities of 480 kg/m³ for pine and 680 kg/m³ for flooring.
                   </p>
                 </>
               )}
@@ -552,7 +685,7 @@ function App() {
                 [Layers, "Parts", model.parts.length],
                 [Ruler, "Timber length", `${cost.pine.toFixed(2)} m`],
                 [Weight, "Est. mass", `${model.mass.toFixed(1)} kg`],
-                [Wallet, "Est. cost", money(cost.total)],
+                [Wallet, "Est. cost", total],
               ] as const
             ).map(([Icon, label, value]) => (
               <div key={label}>

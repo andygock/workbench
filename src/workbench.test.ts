@@ -1,19 +1,18 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { Vector3 } from "three"
-import { estimate } from "./design.ts"
 import { geometry } from "./scene.ts"
+import { estimate } from "./stock.ts"
 import { analyse, workbench } from "./workbench.ts"
 
 const model = workbench.build(workbench.defaults)
-const rates = { pine: 5, board: 25, waste: 10 }
 function close(value: number, expected: number, tolerance = 1e-6) {
   assert.ok(Math.abs(value - expected) < tolerance, `${value} differs from ${expected}`)
 }
 test("SolidCraft default mass, blank length and 200 kg rail results", () => {
   close(model.mass, 102.439762135)
   close(model.upperMass, 46.21872)
-  close(estimate(model.cuts, rates).pine, 31.5672806593)
+  close(estimate(model.cuts, model.section).pine, 31.5672806593)
   const result = analyse(model, 200)
   close(result.comparison, 1373.87957912)
   close(result.sag, 0.235221519705)
@@ -98,9 +97,9 @@ test("optional parts and maximum joist pitch stay consistent across leg counts",
           braces ? Math.min(2, pairs + 1) : 0,
         )
         assert.ok(m.topPitch <= 450 && (!shelf || Number(m.shelfPitch) <= 300))
-        const cost = estimate(m.cuts, rates)
+        const cost = estimate(m.cuts, m.section)
         close(cost.board, shelf ? 4.35 : 2.4)
-        close(cost.total, (cost.pine * 5 + cost.board * 25) * 1.1)
+        assert.equal(cost.rows.at(-1)?.quantity, shelf ? 2 : 1)
       }
 })
 test("overhangs shorten frame stock and longer spans increase sag", () => {
@@ -114,4 +113,85 @@ test("warn on steep braces that cannot clear the upper frame", () => {
   const narrow = { ...workbench.defaults, length: 1200, pairs: 4 }
   assert.equal(workbench.build(narrow).braceClash, true)
   assert.equal(workbench.build({ ...narrow, braces: false }).braceClash, false)
+})
+
+test("exploded parts have disjoint bounds across frame sizes and component options", () => {
+  for (const dimensions of [
+    {},
+    { length: 1200, depth: 500, height: 650, end: 200, front: 50, rear: 50, shelfTop: 130 },
+    { length: 4800, depth: 1500, height: 1300, shelfTop: 990, topSpacing: 150, shelfSpacing: 150 },
+  ]) {
+    for (const pairs of [0, 1, 2, 3, 4]) {
+      for (const shelf of [true, false]) {
+        for (const braces of [true, false]) {
+          const config = { ...workbench.defaults, ...dimensions, pairs, shelf, braces }
+          const boxes = workbench.build(config).parts.map((part) => {
+            const geo = geometry(part)
+            const translation = new Vector3()
+              .setComponent(part.axis, part.start)
+              .add(new Vector3(...part.offset))
+            assert.ok(geo.boundingBox)
+            const box = geo.boundingBox.translate(translation)
+            geo.dispose()
+            return box
+          })
+          for (const [i, box] of boxes.entries()) {
+            for (let j = 0; j < i; j++) {
+              assert.ok(
+                !box.intersectsBox(boxes[j]),
+                `Parts ${i} and ${j} overlap in ${JSON.stringify(config)}`,
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+})
+
+test("section drives the joinery, purchased timber and upper rail calculation", () => {
+  for (const [section, w, t, sag, stress, comparison, price] of [
+    ["90 × 35", 90, 35, 0.23522152, 1.04028878, 1373.879579, 1397],
+    ["90 × 45", 90, 45, 0.18348073, 0.8169618, 1787.926736, 2095],
+    ["70 × 35", 70, 35, 0.49306825, 1.69605304, 816.233251, 1433],
+  ] as const) {
+    const m = workbench.build({ ...workbench.defaults, section })
+    const result = analyse(m, 200)
+    close(result.sag, sag)
+    close(result.bending, stress)
+    close(result.comparison, comparison)
+    assert.ok(m.parts.filter((p) => p.material === "pine").every((p) => p.depth === t))
+    assert.ok(
+      m.cuts.filter((c) => c.material === "pine").every((c) => c.width === w && c.thickness === t),
+    )
+    assert.equal(m.cuts.find((c) => c.name === "Top joist")?.length, 650 - 2 * t)
+    assert.ok(m.cuts.find((c) => c.name === "Shelf")?.detail.includes(`${t + 2} × ${w + 1}`))
+    const cost = estimate(m.cuts, section)
+    assert.equal(cost.rows.find((row) => row.length === 3600)?.cents, price)
+    const stock = cost.plan.filter((item) => item.product.id !== "0148884")
+    assert.equal(stock.flatMap((item) => item.cuts).length, m.parts.length - 2)
+    for (const { cuts, product } of stock) {
+      const needed = cuts.reduce((sum, c) => sum + c.length, 0) + 3 * (cuts.length - 1)
+      assert.ok(needed <= product.length)
+    }
+  }
+})
+test("stock costs use full prices, including sheet offcuts, kerf and local overrides", () => {
+  const cost = estimate(model.cuts, model.section)
+  assert.ok(cost.total !== null)
+  close(cost.total, 6 * 18.62 + 13.97 + 2 * 53.8)
+  const local = estimate(model.cuts, model.section, { "0148884": 6000 })
+  assert.ok(local.total !== null)
+  close(local.total, cost.total + 12.4)
+  for (const [length, count, joins] of [
+    [1798, 1, false],
+    [1800, 2, false],
+    [3600, 2, false],
+    [3700, 3, true],
+  ] as const) {
+    const m = workbench.build({ ...workbench.defaults, length })
+    const result = estimate(m.cuts, m.section)
+    assert.equal(result.rows.at(-1)?.quantity, count)
+    assert.equal(result.joins, joins)
+  }
 })

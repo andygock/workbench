@@ -1,6 +1,13 @@
 import type { Assembly, Cut, Design, Part, XYZ } from "./design.ts"
 
+export const sections = {
+  "90 × 35": { w: 90, t: 35 },
+  "90 × 45": { w: 90, t: 45 },
+  "70 × 35": { w: 70, t: 35 },
+}
+export type Section = keyof typeof sections
 const defaults = {
+  section: "90 × 35" as Section,
   length: 3000,
   depth: 800,
   height: 950,
@@ -15,10 +22,7 @@ const defaults = {
   shelfSpacing: 600,
 }
 export type Parameters = typeof defaults
-const t = 35,
-  w = 90,
-  deck = 19
-const area = t * w
+const deck = 19
 const pine = 480 / 1e9,
   board = 680 / 1e9
 type Point = [number, number]
@@ -33,6 +37,8 @@ function rectangle(x: number, y: number, a: number, b: number): Point[] {
 
 /** Reproduce the Garage Workbench joinery timeline, including pattern end exceptions. */
 function build(p: Parameters) {
+  const { w, t } = sections[p.section]
+  const area = t * w
   const { length, depth, height, pairs, shelf, braces, front, rear, end, shelfTop } = p
   const fl = length - 2 * end,
     fd = depth - front - rear,
@@ -45,6 +51,19 @@ function build(p: Parameters) {
   const high = topZ - w / 2 - 30,
     low = shelf ? shelfTop + w / 2 + 30 : topZ - 3.5 * w
   const rise = high - low
+  // Leave a clear band between layers even when the back edge projects above
+  // the front edge in the default oblique view.
+  const gap = 110
+  const railSpread = 150
+  const railLift = w + gap / 2
+  const rearHalf = (w / 2) * Math.hypot(1, rise / (pitch + t))
+  const rearLift = leg + gap - low + rearHalf
+  const rearSpread = 260
+  const topBase = braces ? high + rearLift + rearHalf : leg
+  const frameGap = gap + (fd + railSpread) / 2 + railLift
+  const upperZ = topBase + frameGap + (braces ? rearSpread / 2 : 0)
+  const shelfSheetZ = -gap - fd / 2 - deck
+  const lowerZ = shelfSheetZ - frameGap - w
   const parts: Part[] = [],
     cuts: Cut[] = []
   function timber(name: string, length: number, quantity: number, detail = "Square ends") {
@@ -64,7 +83,7 @@ function build(p: Parameters) {
     "Leg",
     leg,
     stations.length * 2,
-    `35 × 90 mm top rebate${shelf ? `, 35 × 90 mm housing at ${shelfZ} mm from foot` : ""}`,
+    `${t} × ${w} mm top rebate${shelf ? `, ${t} × ${w} mm housing at ${shelfZ} mm from foot` : ""}`,
   )
   const legShape: Point[] = [
     [0, 0],
@@ -85,22 +104,28 @@ function build(p: Parameters) {
       [dx, 0, 0],
     )
   }
-  function frame(name: string, z: number, max: number, direction: number) {
+  function frame(name: string, z: number, max: number, explodedZ: number) {
     const divisions = Math.ceil(pitch / max),
       count = bays * divisions + 1
     timber(`${name} rail`, fl, 2)
     timber(`${name} joist`, joist, count)
     for (const side of [-1, 1])
-      add(rectangle(0, z, fl, w), 1, side < 0 ? 0 : fd - t, [0, side * 270, direction * 135])
+      add(rectangle(0, z, fl, w), 1, side < 0 ? 0 : fd - t, [
+        0,
+        side * railSpread,
+        explodedZ - z + side * railLift,
+      ])
+    const spreadPitch = Math.max((fl + 320 - t) / (count - 1), t + gap)
     for (let i = 0; i < count; i++) {
       // The last joist is inset on the opposite side of the end leg.
       const x = i === count - 1 ? fl - 2 * t : t + (i * pitch) / divisions
-      add(rectangle(t, z, joist, w), 0, x, [(x / fl - 0.5) * 320, 0, direction * 235])
+      const spreadX = (fl - t) / 2 + (i - (count - 1) / 2) * spreadPitch
+      add(rectangle(t, z, joist, w), 0, x, [spreadX - x, 0, explodedZ - z])
     }
     return { mass: (2 * fl + count * joist) * area * pine, spacing: pitch / divisions }
   }
-  const upper = frame("Top", topZ, p.topSpacing, 1)
-  const lower = shelf ? frame("Shelf", shelfZ, p.shelfSpacing, -1) : null
+  const upper = frame("Top", topZ, p.topSpacing, upperZ)
+  const lower = shelf ? frame("Shelf", shelfZ, p.shelfSpacing, lowerZ) : null
   cuts.push({
     name: "Worktop",
     material: "board",
@@ -110,7 +135,13 @@ function build(p: Parameters) {
     quantity: 1,
     detail: "Square edges",
   })
-  add(rectangle(-end, -front, length, depth), 2, leg, [0, 0, 545], "board")
+  add(
+    rectangle(-end, -front, length, depth),
+    2,
+    leg,
+    [0, 0, upperZ + w + frameGap + front / 2 - leg],
+    "board",
+  )
   const upperMass = upper.mass + length * depth * deck * board
   let mass = upperMass + stations.length * 2 * (leg - t * (shelf ? 2 : 1)) * area * pine
   if (lower) {
@@ -128,7 +159,7 @@ function build(p: Parameters) {
       [...edge, ...edge.reverse().map<Point>(([x, y]) => [x, fd - y])],
       2,
       shelfZ + w,
-      [0, -180, 100],
+      [0, 0, shelfSheetZ - shelfZ - w],
       "board",
     )
     cuts.push({
@@ -138,9 +169,9 @@ function build(p: Parameters) {
       width: fd,
       thickness: deck,
       quantity: 1,
-      detail: `Both edges, 36 × 91 mm corners${
+      detail: `Both edges, ${t + 1} × ${w + 1} mm corners${
         pairs
-          ? `, 37 × 91 mm internal notches centred at ${stations
+          ? `, ${t + 2} × ${w + 1} mm internal notches centred at ${stations
               .slice(1, -1)
               .map((x) => (x + t / 2).toFixed(1))
               .join(", ")} mm from left`
@@ -175,7 +206,9 @@ function build(p: Parameters) {
         ],
         back ? 1 : 0,
         back ? fd - w - t : i ? fl - 2 * t : t,
-        back ? [0, 520, 0] : [i ? 430 : -430, 0, 0],
+        back
+          ? [count === 1 ? 0 : i ? gap : -gap, rearSpread + w + t, rearLift]
+          : [(i ? 1 : -1) * (320 + fd * 0.6), 0, leg / 2 - (high + low) / 2],
       )
     }
   }
@@ -186,6 +219,7 @@ function build(p: Parameters) {
   const assembly: Assembly = { parts, cuts, size: [length, depth, height], mass }
   return {
     ...assembly,
+    section: p.section,
     centre: [fl / 2, (fd + rear - front) / 2, height / 2] as XYZ,
     upperMass,
     braceClash,
@@ -203,7 +237,11 @@ export const workbench: Design<Parameters, ReturnType<typeof build>> = {
 /** CAD RailSag and RailPayload use two simply supported rails under uniform load.
  * This bending comparison does not establish a safe working load.
  */
-export function analyse({ upperMass, pitch, fl }: ReturnType<typeof build>, payload: number) {
+export function analyse(
+  { upperMass, pitch, fl, section: size }: ReturnType<typeof build>,
+  payload: number,
+) {
+  const { w, t } = sections[size]
   const modulus = 10000,
     stress = 6
   const inertia = (t * w ** 3) / 12,

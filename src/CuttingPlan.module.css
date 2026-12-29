@@ -1,0 +1,104 @@
+.key,
+.labels,
+.pattern figcaption,
+.group h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 16px;
+}
+.key,
+.labels,
+.totals,
+.pattern figcaption span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.key {
+  margin: 20px 0;
+}
+.key span,
+.labels span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.key i,
+.labels i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #0002;
+  border-radius: 2px;
+}
+.key i:first-child:not(.scrap) {
+  width: 3px;
+  background: #343942;
+}
+.group {
+  margin: 22px 0 32px;
+}
+.group h3,
+.pattern figcaption {
+  justify-content: space-between;
+}
+.group h3 {
+  font-size: 16px;
+}
+.totals {
+  margin: 7px 0 16px;
+  line-height: 1.5;
+}
+.pattern {
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.stock,
+.scrap {
+  background: #f4f5f7
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M0 7 7 0' stroke='%23c5cad1'/%3E%3C/svg%3E");
+}
+.stock {
+  position: relative;
+  height: 40px;
+  outline: 1px solid #a6aeb7;
+  overflow: hidden;
+  border-radius: 3px;
+  margin: 10px 1px;
+}
+.stock[data-board="true"] {
+  height: auto;
+  aspect-ratio: 4.5;
+}
+.blank,
+.saw {
+  position: absolute;
+}
+.blank {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  color: #172334;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 0.5px #0002;
+}
+.blank span {
+  white-space: nowrap;
+}
+@container (width < 60px) or (height < 20px) {
+  .blank span {
+    display: none;
+  }
+}
+@container (width < 100px) {
+  .stock[data-board="true"] .blank span {
+    display: none;
+  }
+}
+.saw {
+  background: #343942;
+  min-width: 1px;
+  min-height: 1px;
+}

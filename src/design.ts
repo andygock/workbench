@@ -31,19 +31,4 @@ export interface Design<P, A extends Assembly> {
   defaults: P
   build: (parameters: P) => A
 }
-export const materials = { pine: "MGP10 pine", board: "Yellow Tongue" }
-/** Estimate from blank dimensions, before notching and trimming. */
-export function estimate(cuts: Cut[], rates: { pine: number; board: number; waste: number }) {
-  const quantity = (material: Material) =>
-    cuts
-      .filter((c) => c.material === material)
-      .reduce(
-        (sum, c) =>
-          sum + ((c.quantity * c.length) / 1000) * (material === "board" ? c.width / 1000 : 1),
-        0,
-      )
-  const pine = quantity("pine"),
-    board = quantity("board")
-  const subtotal = pine * rates.pine + board * rates.board
-  return { pine, board, subtotal, total: subtotal * (1 + rates.waste / 100) }
-}
+export const materials = { pine: "MGP10 H2 Blue Pine", board: "Yellow Tongue" }
