@@ -1,26 +1,77 @@
 # workbench
 
-Run `pnpm install --frozen-lockfile` and `pnpm dev` with Node 22.23 or later and pnpm 12. The viewer uses WebGL 2. Drag to orbit, right-drag to pan and scroll to zoom. Use the camera menu for orthographic views. Press Escape to exit the expanded viewer.
+[Open Garage Workbench](https://workbench.gock.net/?design=garage-workbench) to design a timber workbench in your browser. Set the dimensions to fit your space, inspect the frame in 3D and get a cutting list, stock layouts and an estimated materials cost in AUD. The model, workshop drawings and calculations all use the same settings.
 
-The initial design is **Garage Workbench**. The default URL is `?design=garage-workbench`. Edits update the query string in place. Reloading or sharing restores dimensions, section, options, selected lengths, kerf, payload, price overrides, tab and visibility settings. Camera position and zoom are local. Copy link uses `https://workbench.gock.net/` even in development. Anyone with the link can read the included price overrides.
+## Plan a bench
 
-Choose **Export → Full report · PDF** from any tab for the full A4 workshop report. The assembled and exploded illustrations include all fitted parts. The frame page uses vector line drawings from opposite corners. Choose Hide sheets in the assembled viewer to inspect the joinery without textures or shadows. The report includes click-through configuration, repository and supplier links. The CSV options export the cutting list and purchases separately.
+The default bench is 3000 mm long, 800 mm deep and 950 mm high. It has a 90 × 35 mm pine frame, two centre leg pairs, diagonal braces and a lower shelf. The worktop and shelf use 19 mm sheet material.
 
-## Frame mark-out
+Adjust the overall dimensions, worktop overhangs and maximum joist spacing. You can choose 90 × 35, 90 × 45 or 70 × 35 mm timber, set zero to four centre leg pairs, change the shelf height or remove the shelf or braces.
 
-Use **Mark-out** or the dimensioned PDF views. Face the front and measure from the left frame end, excluding any worktop overhang. Mark the front and rear rails from the same physical end. Tables show left edges, centres and right edges in millimetres, rounded to 0.1 mm. Measure each position from zero to avoid accumulating rounding errors. The load calculator uses the unrounded distance between adjacent leg centres. Rail heights are measured up from the foot. Separate plan views appear when top and shelf joists differ.
+| Tab             | What you can do                                                                                                                                    |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3D view         | Switch between assembled and exploded views, hide the sheets to inspect the joints and toggle dimensions.                                          |
+| Mark-out        | Read leg and joist positions from dimensioned plans, elevations and tables.                                                                        |
+| Cutting list    | Check part quantities, blank sizes and machining details such as rebates, housings and angled cuts.                                                |
+| Cutting plan    | Choose available stock lengths and saw kerf, then see how to cut each length and sheet. Identical patterns are grouped and hatching shows offcuts. |
+| Cost estimate   | Review the purchase quantities, follow Bunnings product links and enter local prices.                                                              |
+| Load calculator | Enter a uniformly distributed worktop payload in kilograms and see which part of the upper frame limits the estimate.                              |
 
-## Quantities and limits
+In the 3D view, drag to orbit, right-drag to pan and scroll to zoom. Use **Camera views** for orthographic views. Press **Escape** to leave full screen.
 
-- Timber length includes full brace blanks. Mass deducts rebates, angle cuts and shelf notches. The estimate compares cutting plans for fixed Bunnings MGP10 H2 Blue Pine lengths from 2.4 to 6.0 m. It prices whole 3600 × 800 × 19 mm Yellow Tongue sheets, reuses rectangular offcuts and allows for saw kerf, including cuts that leave offcuts. Cutting plan and Cost estimate share the selected lengths (2.4, 3.0, 3.6 and 4.8 m by default) and blade kerf (3 mm by default). The packing heuristic can leave spare material. Oversize boards assume joins for costing only. Check support, trim and stock availability before ordering.
-- Cutting plan groups identical patterns. Hatched areas show remaining offcuts. Loss includes those offcuts and saw kerf before rebates, notches and mitres. Timber uses length, flooring uses area and total loss uses purchased volume.
-- The bundled AUD prices are a 30 December 2026 snapshot. Follow the product links in Cost estimate to check your store. Overrides are stored per item in cents in the URL. Select 90 × 35, 90 × 45 or 70 × 35 mm in Frame to change the model and the upright rail section used in the calculations.
-- The upper frame analysis distributes the worktop load to the joists and solves the continuous rails at the actual leg centres using the [three-moment equation](https://bsa-iiith.vlabs.ac.in/exp/continuous-beams/docs/Exp-3%20Continuous%20Beams.pdf#page=2). It compares bending, shear, seat bearing and joist connection demands. The load analysis lists the assumed strengths and factors. Both payload estimates exclude sideways instability, leg buckling and sheet failure. Neither establishes a safe working load or predicts actual collapse.
-- The separate original comparison uses two simply supported rails, 10,000 MPa elastic modulus and an arbitrary 6 MPa reference stress. This reference has no effect on the upper frame estimates.
-- The brace warning checks vertical clearance at plumb cuts. Changes to dimensions and spacing require a separate joinery and interference check before fabrication.
+## Save, share and export
 
-## Adding designs
+Bookmark the current URL to save a design. Edits update the URL in place. Reopening it restores the design, stock lengths, kerf, prices, payload, active tab and display options. Camera position and zoom stay local.
 
-Implement `Design<P, A>` in a separate module alongside `src/workbench.ts`. Supply a unique URL identifier, register the design in the URL reader and app shell, and provide defaults, a builder and measured reference data. Convert CAD axes to millimetres with Z up. Each part has an extruded profile and an exploded offset. The viewer expects a centre point. Extend the part representation and renderer for curved or imported mesh bodies. Wire the design's controls and analysis into the React shell. The app has no live CAD connection or native SolidWorks parser.
+**Copy link** always points to [workbench.gock.net](https://workbench.gock.net/), even when running locally. Anyone with the link can read your price overrides.
 
-Run `pnpm check`, `pnpm test` and `pnpm build`. The reference tests compare every default mesh with the reference model’s bounding box and volume. The build writes static assets to `dist`.
+Open **Export** from any tab to download the current design.
+
+- **Full report · PDF** produces an A4 workshop report with assembled and exploded drawings, frame mark-out, cutting lists and layouts, costs and load calculations. It includes a link back to the configuration.
+- **Cutting list · CSV** lists the parts to make, their dimensions in millimetres and machining details.
+- **Cost estimate · CSV** lists the stock to buy, item numbers, quantities, unit prices, totals and product links.
+
+## Before cutting
+
+**Mark out from one end.** Face the front of the bench and use the left end of the frame as zero, excluding any worktop overhang. Measure both rails from that same physical end. Tables show edges and centres rounded to 0.1 mm. Measure each position from zero to avoid accumulating rounding errors. Measure rail heights from the foot. If the top and shelf joist layouts differ, use the separate plan for each.
+
+**Check the joints.** The brace warning checks vertical clearance at the plumb cuts only. Check joinery and possible clashes after changing dimensions or spacing.
+
+### Stock and costs
+
+The cutting plan and cost estimate share the same stock settings. The defaults are 2.4, 3.0, 3.6 and 4.8 m lengths of MGP10 H2 Blue Pine and a 3 mm saw kerf (the width removed by the blade). Available lengths range from 2.4 to 6.0 m.
+
+The planner prices whole lengths and 3600 × 800 × 19 mm Yellow Tongue sheets. It reuses rectangular offcuts where possible, but the layout may leave spare material. Oversized panels assume joins for costing only. Check joint positions and support before cutting.
+
+Material loss includes kerf and remaining offcuts before machining rebates, notches or angled ends. The app measures timber loss by length, sheet loss by area and overall loss by purchased volume. Timber length includes full brace blanks. Estimated mass accounts for material removed during machining.
+
+The bundled Bunnings Australia prices are a snapshot dated 30 December 2026. Check local availability and use **Edit Bunnings prices** to update the estimate. It excludes end trimming, fasteners, finishes, labour and delivery.
+
+### Load calculator limits
+
+**The estimates do not establish a safe working load or predict collapse.** The calculator models a level, freestanding bench with a uniform vertical load on the worktop. Enter the additional payload only. The calculation includes the weight of the worktop and upper frame.
+
+The model treats the joists as simply supported and the upper rails as continuous across the actual, unrounded leg centres. It checks bending, shear, bearing at the leg rebates and joist end connections. Each joist end assumes two 90 × 2.8 mm framing nails sharing shear equally. A negative support reaction means the assumed contact at a rebate is invalid.
+
+The calculator shows the assumptions behind the provisional working and failure estimates. Splitting, joint layout, leg buckling, sheet failure, sideways instability, creep and impact are outside the model. The separate **Original rail comparison** uses simply supported spans and an arbitrary 6 MPa reference stress. It does not affect either estimate.
+
+## Run locally
+
+Use Node.js 22.23 or later, pnpm 12 and a browser with WebGL 2 for the 3D view.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open the local URL printed by Vite. The app uses React, TypeScript and Three.js. It generates the geometry in the browser without a CAD installation.
+
+| Command      | Purpose                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| `pnpm check` | Check formatting and linting with Biome.                                                              |
+| `pnpm test`  | Run the tests, including comparisons of default part dimensions and volumes against CAD measurements. |
+| `pnpm build` | Type-check the app and build the static site in `dist/`.                                              |
+
+## Licence
+
+[MIT](LICENSE)
