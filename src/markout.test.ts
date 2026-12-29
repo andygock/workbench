@@ -9,11 +9,11 @@ test("default cumulative marks match the CAD stations including the inset final 
   const { stations, t, top } = model.layout
   assert.deepEqual(
     positionRows(stations, t).map((row) => row[1]),
-    ["0", "988.3", "1976.7", "2965"],
+    ["0.0", "988.3", "1976.7", "2965.0"],
   )
   assert.deepEqual(
     positionRows(top, t).map((row) => row[1]),
-    ["35", "529.2", "1023.3", "1517.5", "2011.7", "2505.8", "2930"],
+    ["35.0", "529.2", "1023.3", "1517.5", "2011.7", "2505.8", "2930.0"],
   )
   assert.equal(joistPlans(model).length, 1)
   const config = readConfiguration(`${canonicalBase}?tab=mark-out`)

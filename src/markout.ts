@@ -3,7 +3,7 @@ import type { workbench } from "./workbench.ts"
 export type Model = ReturnType<typeof workbench.build>
 type Point = [number, number]
 type Element =
-  | { kind: "shape"; points: Point[]; fill: string }
+  | { kind: "shape"; points: Point[] }
   | { kind: "line"; from: Point; to: Point; colour: string }
   | {
       kind: "label"
@@ -16,11 +16,7 @@ type Element =
 export type Drawing = { height: number; elements: Element[] }
 const ink = "#273841",
   green = "#00675b",
-  dim = "#647780",
-  legFill = "#b3ded2",
-  rail = "#e3e9ed",
-  joist = "#f4ce8c",
-  brace = "#ede4d7"
+  dim = "#647780"
 export const mark = (n: number) => String(+n.toFixed(1))
 export const datum =
   "All dimensions in mm. Face the front and measure from the left end of the frame, excluding worktop overhangs. Mark both rails from the same end."
@@ -47,7 +43,7 @@ function drawing() {
   function tick(x: number, y: number) {
     line(x - 1, y + 1, x + 1, y - 1)
   }
-  function box(x: number, y: number, width: number, height: number, fill: string) {
+  function box(x: number, y: number, width: number, height: number) {
     elements.push({
       kind: "shape",
       points: [
@@ -56,7 +52,6 @@ function drawing() {
         [x + width, y + height],
         [x, y + height],
       ],
-      fill,
     })
   }
   function diagonal(x: number, y: number, x2: number, y2: number, half: number) {
@@ -68,7 +63,6 @@ function drawing() {
         [x2, y2 + half],
         [x, y + half],
       ],
-      fill: brace,
     })
   }
   function overall(
@@ -114,9 +108,8 @@ export function frontView({ layout: l, fl, pitch }: Model): Drawing {
         l.rearHalf * s,
       )
     }
-  for (const offset of stations) d.box(x + offset * s, y, t * s, l.leg * s, legFill)
-  for (const z of l.shelf ? [l.topZ, l.shelfZ] : [l.topZ])
-    d.box(x, b - (z + w) * s, fl * s, w * s, rail)
+  for (const offset of stations) d.box(x + offset * s, y, t * s, l.leg * s)
+  for (const z of l.shelf ? [l.topZ, l.shelfZ] : [l.topZ]) d.box(x, b - (z + w) * s, fl * s, w * s)
   d.line(x, b + 5, x + (fl - t) * s, b + 5)
   for (const [i, offset] of stations.entries()) {
     const left = x + offset * s,
@@ -147,11 +140,11 @@ export function sideView({ layout: l }: Model): Drawing {
   const { fd, w, t } = l
   d.overall(x, y, width, l.leg * s, fd, l.leg)
   if (l.braces) d.diagonal(x, b - l.high * s, x + width, b - l.low * s, l.sideHalf * s)
-  for (const offset of [0, fd - w]) d.box(x + offset * s, y, w * s, l.leg * s, legFill)
+  for (const offset of [0, fd - w]) d.box(x + offset * s, y, w * s, l.leg * s)
   for (const z of l.shelf ? [l.topZ, l.shelfZ] : [l.topZ]) {
     const top = b - (z + w) * s
-    d.box(x + t * s, top, (fd - 2 * t) * s, w * s, joist)
-    for (const offset of [0, fd - t]) d.box(x + offset * s, top, t * s, w * s, rail)
+    d.box(x + t * s, top, (fd - 2 * t) * s, w * s)
+    for (const offset of [0, fd - t]) d.box(x + offset * s, top, t * s, w * s)
   }
   const right = x + width
   const marks: [number, string][] = [
@@ -193,15 +186,14 @@ export function topView({ layout: l, fl }: Model, positions: number[]): Drawing 
     b = y + l.fd * s
   const { t, w, fd } = l
   d.overall(x, y, width, fd * s, fl, fd)
-  for (const side of [0, fd - t]) d.box(x, y + side * s, width, t * s, rail)
+  for (const side of [0, fd - t]) d.box(x, y + side * s, width, t * s)
   for (const station of l.stations) {
-    for (const start of [t, fd - w])
-      d.box(x + station * s, y + start * s, t * s, (w - t) * s, legFill)
+    for (const start of [t, fd - w]) d.box(x + station * s, y + start * s, t * s, (w - t) * s)
   }
   const fanOut = positions.some((pos, i) => i > 0 && (pos - positions[i - 1]) * s < 4)
   for (const [i, offset] of positions.entries()) {
     const edge = x + offset * s
-    d.box(edge, y + t * s, t * s, (fd - 2 * t) * s, joist)
+    d.box(edge, y + t * s, t * s, (fd - 2 * t) * s)
     const target = fanOut ? 12 + (i * 158) / (positions.length - 1) : edge
     d.line(edge, b - t * s, edge, b + 2, green)
     d.line(edge, b + 2, target, b + 9, green)
@@ -214,5 +206,5 @@ export function topView({ layout: l, fl }: Model, positions: number[]): Drawing 
 }
 
 export const positionRows = (positions: number[], t: number) =>
-  positions.map((x, i) => [String(i + 1), mark(x), mark(x + t / 2), mark(x + t)])
+  positions.map((x, i) => [String(i + 1), x.toFixed(1), (x + t / 2).toFixed(1), (x + t).toFixed(1)])
 export const positionColumns = ["No.", "Left edge", "Centre", "Right edge"]

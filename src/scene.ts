@@ -107,19 +107,29 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
     group.clear()
     exploded = separate
     ;[l, d, h] = model.size.map((n) => n / 2)
-    floor.visible = !exploded
+    const linework = !exploded && !showSheets
+    floor.visible = !exploded && !linework
+    edge.color.set(linework ? 0x111111 : 0x482409)
+    edge.opacity = linework ? 1 : 0.36
     floor.position.z = -h - 1
     for (const part of model.parts) {
       if (!showSheets && part.material === "board") continue
       const geo = geometry(part)
       const mesh = new T.Mesh(
         geo,
-        new T.MeshStandardMaterial({ map: textures[part.material], roughness: 0.92 }),
+        linework
+          ? new T.MeshBasicMaterial({
+              color: 0xffffff,
+              polygonOffset: true,
+              polygonOffsetFactor: 1,
+              polygonOffsetUnits: 1,
+            })
+          : new T.MeshStandardMaterial({ map: textures[part.material], roughness: 0.92 }),
       )
       mesh.position.setComponent(part.axis, part.start)
       mesh.position.sub(new T.Vector3(...model.centre))
       if (exploded) mesh.position.add(new T.Vector3(...part.offset))
-      mesh.castShadow = mesh.receiveShadow = !exploded
+      mesh.castShadow = mesh.receiveShadow = !exploded && !linework
       mesh.add(new T.LineSegments(new T.EdgesGeometry(geo), edge))
       group.add(mesh)
     }

@@ -844,7 +844,23 @@ footer {
   height: auto;
   font-family: Arial, sans-serif;
 }
+.markout .diagram + h3 {
+  margin-top: 20px;
+}
+.proxies {
+  max-width: 760px;
+  font-variant-numeric: tabular-nums;
+}
+.proxies :is(th, td):not(:first-child) {
+  text-align: right;
+  min-width: 0;
+  white-space: nowrap;
+}
+.proxies strong {
+  color: #00675b;
+}
 .marks {
+  font-variant-numeric: tabular-nums;
   max-width: 650px;
   margin-top: 12px;
 }
@@ -869,4 +885,15 @@ footer {
   nav svg {
     display: none;
   }
+}
+.formulae {
+  max-width: 76ch;
+}
+.formulae math {
+  display: block math;
+  overflow-x: auto;
+  padding: 12px;
+  background: var(--soft);
+  font-size: 1.1rem;
+  margin: 8px 0;
 }

@@ -43,10 +43,28 @@ import {
   type ViewSettings,
 } from "./config.ts"
 import { materials } from "./design.ts"
+import {
+  assumptions,
+  basis,
+  distribution,
+  frameEstimates,
+  frameLoads,
+  liftWarning,
+  limits,
+} from "./frameLoads.ts"
+import { LoadFormulae } from "./LoadFormulae.tsx"
 import { LegPositions, MarkOutViews } from "./MarkOutViews.tsx"
 import { mount, type View } from "./scene.ts"
 import { estimate, lengths } from "./stock.ts"
-import { analyse, type Parameters, type Section, sections, workbench } from "./workbench.ts"
+import {
+  analyse,
+  type Parameters,
+  referenceStress,
+  type Section,
+  sections,
+  stressNote,
+  workbench,
+} from "./workbench.ts"
 
 type Model = ReturnType<typeof workbench.build>
 
@@ -413,7 +431,9 @@ function App() {
       () => estimate(model.cuts, model.section, prices, stock),
       [model, prices, stock],
     ),
-    rail = analyse(model, payload)
+    rail = analyse(model, payload),
+    loads = frameLoads(model, payload)
+  const estimates = useMemo(() => frameEstimates(model), [model])
   const cutRows = model.cuts.map((c) => [
     c.name,
     materials[c.material],
@@ -720,33 +740,134 @@ function App() {
               )}
               {page === "Load calculator" && (
                 <>
-                  <p>Short-term bending of the two upper rails under an evenly distributed load.</p>
+                  <p>Freestanding frame · Uniform worktop load · Vertical loads only</p>
                   <div className={s.warning}>
                     <TriangleAlert />
-                    This calculation cannot establish a safe working load. It excludes joints, sheet
-                    strength, joist capacity, bearing, stability, impact and creep.
+                    {limits}
                   </div>
+                  {loads.uplift && (
+                    <p role="alert" className={s.warning}>
+                      {liftWarning}
+                    </p>
+                  )}
                   <div className={s.inputs}>
                     <Field label="Distributed payload" unit="kg" value={payload} onChange={load} />
-                    {Object.entries({
-                      "Upper frame mass": `${model.upperMass.toFixed(2)} kg`,
-                      "Rail span (leg centres)": `${model.pitch.toFixed(1)} mm`,
-                      "Midspan deflection": `${rail.sag.toFixed(3)} mm`,
-                      "Bending stress": `${rail.bending.toFixed(2)} MPa`,
-                      "Payload at assumed 6 MPa": `${rail.comparison.toFixed(1)} kg`,
-                    }).map(([k, v]) => (
-                      <div key={k} className={s.row}>
-                        {k}
-                        <strong>{v}</strong>
+                    <div className={s.row}>
+                      Upper frame mass<strong>{model.upperMass.toFixed(2)} kg</strong>
+                    </div>
+                    <div className={s.row}>
+                      Rail span (leg centres)<strong>{model.pitch.toFixed(1)} mm</strong>
+                    </div>
+                  </div>
+                  <h3>Upper frame payload estimates</h3>
+                  <div className={s.inputs}>
+                    {Object.entries(estimates.values).map(([label, value]) => (
+                      <div className={s.row} key={label}>
+                        {label}
+                        <strong>{value}</strong>
                       </div>
                     ))}
                   </div>
+                  {estimates.working && payload > estimates.working.kg && (
+                    <p className={s.warning}>
+                      The entered load exceeds the provisional working estimate.
+                    </p>
+                  )}
+                  <h3>Payload by failure mode</h3>
+                  <div className={s.scroll}>
+                    <table className={s.proxies} aria-label="Payload estimates by failure mode">
+                      <thead>
+                        <tr>
+                          <th>Failure mode</th>
+                          <th>Characteristic limit</th>
+                          <th>Failure payload</th>
+                          <th>Working payload</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {estimates.rows.map((row) => (
+                          <tr key={row.name}>
+                            <td>{row.name}</td>
+                            <td>{row.limit}</td>
+                            <td>
+                              {row.governsFailure ? <strong>{row.failure}</strong> : row.failure}
+                            </td>
+                            <td>
+                              {row.governsWorking ? <strong>{row.working}</strong> : row.working}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p>{estimates.note}</p>
+                  <p>{basis[0]}</p>
+                  <LoadFormulae
+                    model={model}
+                    loads={loads}
+                    estimates={estimates}
+                    payload={payload}
+                  />
+                  <details className={s.breakdown}>
+                    <summary>
+                      Strength assumptions and sources
+                      <ChevronDown />
+                    </summary>
+                    {basis.slice(1).map((note) => (
+                      <p key={note}>{note}</p>
+                    ))}
+                  </details>
+                  <h3>Peak demands at {payload} kg · unfactored</h3>
+                  <div className={s.inputs}>
+                    {Object.entries(loads.values).map(([label, value]) => (
+                      <div className={s.row} key={label}>
+                        {label}
+                        <strong>{value}</strong>
+                      </div>
+                    ))}
+                  </div>
+                  <h3>Load model assumptions</h3>
+                  <p>{assumptions}</p>
+                  <p>{distribution}</p>
                   <p>
-                    {rail.bending > 6 && "The applied load exceeds the assumed bending stress. "}The
-                    model splits the payload and upper frame weight equally between simply supported
-                    {model.section} mm rails. It assumes an elastic modulus of 10,000 MPa and
-                    densities of 480 kg/m³ for pine and 680 kg/m³ for flooring.
+                    Elastic modulus 10,000 MPa. Pine density 480 kg/m³ and flooring density 680
+                    kg/m³. The calculation excludes loads on the shelf.
                   </p>
+                  <h3>Vertical reactions at the upper rail seats</h3>
+                  <table className={s.marks}>
+                    <thead>
+                      <tr>
+                        <th>Leg centre (mm)</th>
+                        <th>Front (N)</th>
+                        <th>Rear (N)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {loads.reactions.map((r) => (
+                        <tr key={r.centre}>
+                          <td>{r.centre}</td>
+                          <td>{r.front}</td>
+                          <td>{r.rear}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <details className={s.breakdown}>
+                    <summary>
+                      Original rail comparison · {referenceStress} MPa
+                      <ChevronDown />
+                    </summary>
+                    <p>{stressNote}</p>
+                    <p>
+                      This separate calculation treats each bay as simply supported, with the load
+                      spread equally along both upper rails. Under the entered payload the bending
+                      stress is {rail.bending.toFixed(2)} MPa and midspan deflection is{" "}
+                      {rail.sag.toFixed(3)} mm.{" "}
+                      {rail.comparison > 0
+                        ? `This model reaches ${referenceStress} MPa at ${rail.comparison.toFixed(1)} kg of distributed payload.`
+                        : "The upper frame alone reaches or exceeds the reference stress."}
+                    </p>
+                  </details>
                   <LegPositions model={model} />
                   <button className={s.planLink} type="button" onClick={() => show("Mark-out")}>
                     <Ruler />

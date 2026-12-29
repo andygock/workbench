@@ -154,7 +154,8 @@ function build(p: Parameters) {
     [0, 0, upperZ + w + frameGap + front / 2 - leg],
     "board",
   )
-  const upperMass = upper.mass + length * depth * deck * board
+  const deckMass = length * depth * deck * board
+  const upperMass = upper.mass + deckMass
   let mass = upperMass + stations.length * 2 * (leg - t * (shelf ? 2 : 1)) * area * pine
   if (lower) {
     const edge: Point[] = []
@@ -250,6 +251,9 @@ function build(p: Parameters) {
     section: p.section,
     centre: [fl / 2, (fd + rear - front) / 2, height / 2] as XYZ,
     upperMass,
+    deckMass,
+    joistMass: joist * area * pine,
+    railMass: fl * area * pine,
     braceClash,
     pitch,
     fl,
@@ -263,6 +267,9 @@ export const workbench: Design<Parameters, ReturnType<typeof build>> = {
   name: "Garage Workbench",
   build,
 }
+export const referenceStress = 6
+export const stressNote = `The original model chose ${referenceStress} MPa as a comparison point without a documented design basis. It only sets the comparison payload. It is neither an MGP10 allowable stress nor a failure load.`
+
 /** CAD RailSag and RailPayload use two simply supported rails under uniform load.
  * This bending comparison does not establish a safe working load.
  */
@@ -271,14 +278,16 @@ export function analyse(
   payload: number,
 ) {
   const { w, t } = sections[size]
-  const modulus = 10000,
-    stress = 6
+  const modulus = 10000
   const inertia = (t * w ** 3) / 12,
     section = (t * w ** 2) / 6
   const load = ((payload + upperMass) * 9.81) / (2 * fl)
   return {
     sag: (5 * load * pitch ** 4) / (384 * modulus * inertia),
     bending: (load * pitch ** 2) / (8 * section),
-    comparison: Math.max(0, (16 * stress * section * fl) / (9.81 * pitch ** 2) - upperMass),
+    comparison: Math.max(
+      0,
+      (16 * referenceStress * section * fl) / (9.81 * pitch ** 2) - upperMass,
+    ),
   }
 }

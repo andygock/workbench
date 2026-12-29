@@ -3,25 +3,17 @@ import { Box3, Vector3 } from "three"
 import type { Part } from "./design.ts"
 import { geometry } from "./scene.ts"
 
-export type DrawingView = "assembled" | "frameFront" | "frameRear" | "exploded"
+export type DrawingView = "assembled" | "exploded"
 
 /** Orthographic depth-buffer rendering for offline reports. It uses the same
  * triangulation as the viewer without requiring a mounted canvas or WebGL. */
 export function illustration(parts: Part[], view: DrawingView) {
-  const frame = view === "frameFront" || view === "frameRear"
-  const eye = (
-    view === "frameFront"
-      ? new Vector3(0.38, -1, 0.85)
-      : view === "frameRear"
-        ? new Vector3(-0.52, 1, 0.32)
-        : new Vector3(0.56, -1, 0.49)
-  ).normalize()
+  const eye = new Vector3(0.56, -1, 0.49).normalize()
   const right = new Vector3(0, 0, 1).cross(eye).normalize()
   const down = right.clone().cross(eye)
   const bounds = new Box3()
   const triangles = []
-  for (const [id, part] of parts.entries()) {
-    if (frame && part.material === "board") continue
+  for (const part of parts) {
     const mesh = geometry(part)
     const { position, normal } = mesh.attributes
     const offset = new Vector3().setComponent(part.axis, part.start)
@@ -39,7 +31,7 @@ export function illustration(parts: Part[], view: DrawingView) {
       const rgb = (part.material === "board" ? [226, 187, 137] : [243, 209, 161]).map((v) =>
         Math.round(v * brightness),
       )
-      triangles.push({ vertices: [project(i), project(i + 1), project(i + 2)], rgb, id })
+      triangles.push({ vertices: [project(i), project(i + 1), project(i + 2)], rgb })
     }
     mesh.dispose()
   }
@@ -49,9 +41,7 @@ export function illustration(parts: Part[], view: DrawingView) {
     height = Math.ceil(extent.y * scale) + 4
   const data = new Uint8Array(width * height * 3).fill(255)
   const depth = new Float32Array(width * height).fill(-Infinity)
-  // Flush joists and rails share a plane, so depth alone cannot show their joints.
-  const owners = frame ? new Uint16Array(width * height) : null
-  for (const { vertices, rgb, id } of triangles) {
+  for (const { vertices, rgb } of triangles) {
     const [a, b, c] = vertices.map((v) => v.sub(bounds.min).multiplyScalar(scale).addScalar(2))
     const determinant = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
     if (Math.abs(determinant) < 1e-6) continue
@@ -67,7 +57,6 @@ export function illustration(parts: Part[], view: DrawingView) {
           z = u * a.z + v * b.z + w * c.z
         if (z > depth[index]) {
           depth[index] = z
-          if (owners) owners[index] = id + 1
           data.set(rgb, index * 3)
         }
       }
@@ -77,7 +66,6 @@ export function illustration(parts: Part[], view: DrawingView) {
   for (let i = width; i < depth.length - width; i++) {
     if (!Number.isFinite(depth[i])) continue
     if (
-      (owners && (owners[i] !== owners[i - 1] || owners[i] !== owners[i - width])) ||
       Math.max(
         depth[i] - depth[i - 1],
         depth[i] - depth[i + 1],

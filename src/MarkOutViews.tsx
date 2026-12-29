@@ -1,4 +1,5 @@
 import s from "./App.module.css"
+import { frameDrawing } from "./frameDrawing.ts"
 import {
   type Drawing,
   datum,
@@ -23,7 +24,7 @@ function Diagram({ view, title }: { view: Drawing; title: string }) {
               <polygon
                 key={JSON.stringify(e.points)}
                 points={e.points.join(" ")}
-                fill={e.fill}
+                fill="white"
                 stroke="#273841"
                 strokeWidth={0.23}
               />
@@ -108,7 +109,7 @@ export function MarkOutViews({ model }: { model: Model }) {
           <h3>{plan.title} joists · Plan view</h3>
           <p>
             Measure from the left frame end. Mark each left edge, then measure {model.layout.t} mm
-            to the right. The final joist sits inside the right leg. Green blocks show the legs.
+            to the right. The final joist sits inside the right leg. Short blocks show the legs.
           </p>
           <Diagram
             title={`${plan.title} joist offsets from the left end`}
@@ -117,6 +118,12 @@ export function MarkOutViews({ model }: { model: Model }) {
           <Marks positions={plan.positions} t={model.layout.t} />
         </div>
       ))}
+      <div className={s.markout}>
+        <h3>Assembled frame · Front right</h3>
+        <Diagram title="Joist layout" view={frameDrawing(model.parts, false, 99)} />
+        <h3>Assembled frame · Rear left</h3>
+        <Diagram title="Rail and leg joints" view={frameDrawing(model.parts, true, 91)} />
+      </div>
     </>
   )
 }

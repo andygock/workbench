@@ -68,7 +68,7 @@ test("PDF exports the canonical URL and repository link on each A4 page", () => 
   const bytes = Buffer.from(pdf.output("arraybuffer"))
   assert.equal(bytes.subarray(0, 5).toString(), "%PDF-")
   assert.ok(pdf.getNumberOfPages() >= 7)
-  assert.equal((bytes.toString("latin1").match(/\/Subtype \/Image/g) ?? []).length, 4)
+  assert.equal((bytes.toString("latin1").match(/\/Subtype \/Image/g) ?? []).length, 2)
   const raw = bytes.toString("latin1")
   for (const url of [link, repositoryUrl])
     assert.equal(raw.split(url).length - 1, pdf.getNumberOfPages())
