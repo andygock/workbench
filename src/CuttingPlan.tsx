@@ -69,7 +69,7 @@ function Pattern({ layout, count, board }: { layout: Layout; count: number; boar
 }
 
 /** Report blank losses separately because lengths and sheet areas have different units. */
-export function CuttingPlan({ result, kerf }: { result: Result; kerf: number }) {
+export default function CuttingPlan({ result, kerf }: { result: Result; kerf: number }) {
   return (
     <>
       <div className={s.key}>

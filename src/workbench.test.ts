@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { Vector3 } from "three"
-import { geometry } from "./scene.ts"
+import { geometry } from "./geometry.ts"
 import { estimate } from "./stock.ts"
 import { analyse, workbench } from "./workbench.ts"
 

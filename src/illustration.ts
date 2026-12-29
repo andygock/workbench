@@ -1,7 +1,7 @@
 import { encode } from "fast-png"
 import { Box3, Vector3 } from "three"
 import type { Part } from "./design.ts"
-import { geometry } from "./scene.ts"
+import { geometry } from "./geometry.ts"
 
 export type DrawingView = "assembled" | "exploded"
 

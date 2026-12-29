@@ -1,99 +1,10 @@
 import s from "./App.module.css"
 import { frameDrawing } from "./frameDrawing.ts"
-import {
-  type Drawing,
-  datum,
-  frontView,
-  joistPlans,
-  type Model,
-  positionColumns,
-  positionRows,
-  sideView,
-  spanNote,
-  topView,
-} from "./markout.ts"
+import { Diagram, LegPositions, Marks } from "./LegPositions.tsx"
+import { joistPlans, type Model, sideView, topView } from "./markout.ts"
 
-function Diagram({ view, title }: { view: Drawing; title: string }) {
-  return (
-    <div className={s.diagram}>
-      <svg viewBox={`0 0 178 ${view.height}`} role="img" aria-label={title}>
-        <title>{title}</title>
-        {view.elements.map((e) => {
-          if (e.kind === "shape")
-            return (
-              <polygon
-                key={JSON.stringify(e.points)}
-                points={e.points.join(" ")}
-                fill="white"
-                stroke="#273841"
-                strokeWidth={0.23}
-              />
-            )
-          if (e.kind === "line")
-            return (
-              <line
-                key={`${e.from}-${e.to}`}
-                x1={e.from[0]}
-                y1={e.from[1]}
-                x2={e.to[0]}
-                y2={e.to[1]}
-                stroke={e.colour}
-                strokeWidth={0.2}
-              />
-            )
-          return (
-            <text
-              key={`${e.at}-${e.value}`}
-              transform={`translate(${e.at.join(" ")}) rotate(${e.vertical ? -90 : 0})`}
-              textAnchor={e.align === "center" ? "middle" : e.align === "left" ? "start" : "end"}
-              fontSize={2.85}
-              fontWeight="600"
-              fill={e.colour}
-            >
-              {e.value}
-            </text>
-          )
-        })}
-      </svg>
-    </div>
-  )
-}
-function Marks({ positions, t }: { positions: number[]; t: number }) {
-  return (
-    <table className={s.marks}>
-      <thead>
-        <tr>
-          {positionColumns.map((column) => (
-            <th key={column}>{column}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {positionRows(positions, t).map((row) => (
-          <tr key={row[0]}>
-            {row.map((cell, i) => (
-              <td key={positionColumns[i]}>{cell}</td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
-/** Display the load model's centre span beside actual leg face positions. */
-export function LegPositions({ model }: { model: Model }) {
-  return (
-    <div className={s.markout}>
-      <h3>Front · Leg pairs</h3>
-      <p>{datum}</p>
-      <Diagram title="Front elevation with leg marks and centre spans" view={frontView(model)} />
-      <p>{spanNote(model)}</p>
-      <Marks positions={model.layout.stations} t={model.layout.t} />
-    </div>
-  )
-}
-export function MarkOutViews({ model }: { model: Model }) {
+/** Combine the workshop elevations, joist plans and assembled frame drawings. */
+export default function MarkOutViews({ model }: { model: Model }) {
   return (
     <>
       <LegPositions model={model} />

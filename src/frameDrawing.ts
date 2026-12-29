@@ -1,7 +1,7 @@
 import { Box3, EdgesGeometry, Plane, Vector3 } from "three"
 import type { Part } from "./design.ts"
+import { geometry } from "./geometry.ts"
 import type { Drawing } from "./markout.ts"
-import { geometry } from "./scene.ts"
 
 type Edge = [Vector3, Vector3]
 type Face = { bounds: Box3; planes: Plane[] }
