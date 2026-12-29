@@ -63,6 +63,7 @@ export function readConfiguration(url: string): Configuration {
   }
   const depth = numeric("depth", d.depth, 500, 1500)
   const height = numeric("height", d.height, 650, 1300)
+  const shelf = q.get("shelf") !== "0"
   const front = numeric("front", Math.min(d.front, depth - 400), 0, Math.min(300, depth - 400))
   const section =
     (Object.keys(sections) as Parameters["section"][]).find(
@@ -89,9 +90,9 @@ export function readConfiguration(url: string): Configuration {
       ),
       end: numeric("end", d.end, 0, 200),
       pairs: numeric("pairs", d.pairs, 0, 4),
-      shelf: q.get("shelf") !== "0",
+      shelf,
       braces: q.get("braces") !== "0",
-      shelfTop: numeric("shelfTop", d.shelfTop, 130, height - 310),
+      shelfTop: numeric("shelfTop", d.shelfTop, 130, (shelf ? height : 1300) - 310),
       topSpacing: numeric("topSpacing", d.topSpacing, 150, 900),
       shelfSpacing: numeric("shelfSpacing", d.shelfSpacing, 150, 900),
     },

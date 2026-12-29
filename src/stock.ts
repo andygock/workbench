@@ -70,18 +70,24 @@ function catalogue(section: Section, prices: Prices) {
   return { pine, board }
 }
 
+// Fractional kerfs can leave a rounding residue on either side of an exact fit.
+function remainder(available: number, required: number) {
+  const difference = available - required
+  return Math.abs(difference) < 1e-9 ? 0 : difference
+}
+
 /** Compare best-fit decreasing plans for each stock length limit. Reprice each
  * packed group using the cheapest available length that accommodates its cuts.
  * This is a feasible estimate, not a guarantee of minimum waste. */
 function packTimber(blanks: Blank[], products: Product[], kerf: number) {
   const byPrice = [...products].sort((a, b) => a.cents - b.cents)
   const plans = products
-    .filter((p) => p.length >= blanks[0].length)
+    .filter((p) => remainder(p.length, blanks[0].length) >= 0)
     .map((limit) => {
       const groups: { used: number; cuts: Blank[] }[] = []
       for (const blank of blanks) {
         const fit = groups
-          .filter((g) => g.used + kerf + blank.length <= limit.length)
+          .filter((g) => remainder(limit.length, g.used + kerf + blank.length) >= 0)
           .sort((a, b) => b.used - a.used)[0]
         if (fit) {
           fit.used += kerf + blank.length
@@ -89,7 +95,7 @@ function packTimber(blanks: Blank[], products: Product[], kerf: number) {
         } else groups.push({ used: blank.length, cuts: [blank] })
       }
       const items = groups.map((group) => {
-        const product = byPrice.find((p) => p.length >= group.used) ?? limit
+        const product = byPrice.find((p) => remainder(p.length, group.used) >= 0) ?? limit
         const layout = createLayout(product, group.cuts[0].width)
         for (const blank of group.cuts) place(layout, 0, blank, kerf)
         return layout
@@ -113,19 +119,21 @@ function place(layout: Layout, index: number, blank: Blank, kerf: number) {
   const { x, y } = space
   const { name, length, width } = blank
   layout.cuts.push({ x, y, name, length, width })
-  const end = Math.min(kerf, space.length - length)
-  const side = Math.min(kerf, space.width - width)
+  const end = Math.min(kerf, remainder(space.length, length))
+  const side = Math.min(kerf, remainder(space.width, width))
   if (end > 0) layout.saw.push({ x: x + length, y, length: end, width: space.width })
   if (side > 0) layout.saw.push({ x, y: y + width, length, width: side })
-  if (space.length > length + end)
+  const remainingLength = remainder(space.length, length + end)
+  const remainingWidth = remainder(space.width, width + side)
+  if (remainingLength > 0)
     layout.offcuts.push({
       x: x + length + end,
       y,
-      length: space.length - length - end,
+      length: remainingLength,
       width: space.width,
     })
-  if (space.width > width + side)
-    layout.offcuts.push({ x, y: y + width + side, length, width: space.width - width - side })
+  if (remainingWidth > 0)
+    layout.offcuts.push({ x, y: y + width + side, length, width: remainingWidth })
 }
 
 /** Split oversize blanks for pricing only, then reuse rectangular offcuts
@@ -145,7 +153,8 @@ function packSheets(blanks: Blank[], product: Product, kerf: number) {
   }
   const groups: Layout[] = []
   for (const piece of pieces.sort((a, b) => b.length * b.width - a.length * a.width)) {
-    const fits = (r: Rect) => r.length >= piece.length && r.width >= piece.width
+    const fits = (r: Rect) =>
+      remainder(r.length, piece.length) >= 0 && remainder(r.width, piece.width) >= 0
     let layout = groups.find((item) => item.offcuts.some(fits))
     if (!layout) {
       layout = createLayout(product, sheet.width)
@@ -181,7 +190,7 @@ export function estimate(
   const error =
     available.length === 0
       ? "Select at least one timber length."
-      : longest && !available.some((p) => p.length >= longest.length)
+      : longest && !available.some((p) => remainder(p.length, longest.length) >= 0)
         ? `The ${longest.name.toLowerCase()} needs ${Math.ceil(longest.length)} mm. Select a longer stock length or shorten the design.`
         : null
   const sheets = packSheets(boards, products.board, options.kerf)

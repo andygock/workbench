@@ -22,6 +22,17 @@ const defaults = {
   shelfSpacing: 600,
 }
 export type Parameters = typeof defaults
+
+/** Only a fitted shelf needs clearance below the top frame. */
+export function minimumHeight(p: Parameters) {
+  return p.shelf ? Math.max(650, p.shelfTop + 310) : 650
+}
+
+/** Retain the previous shelf setting until refitting it to a shorter frame. */
+export function setShelf(p: Parameters, shelf: boolean) {
+  return { ...p, shelf, shelfTop: shelf ? Math.min(p.shelfTop, p.height - 310) : p.shelfTop }
+}
+
 const deck = 19
 const pine = 480 / 1e9,
   board = 680 / 1e9
@@ -56,7 +67,9 @@ function build(p: Parameters) {
   const gap = 110
   const railSpread = 150
   const railLift = w + gap / 2
-  const rearHalf = (w / 2) * Math.hypot(1, rise / (pitch + t))
+  const rearSpan = pitch + t
+  const rearHalf = (w / 2) * Math.hypot(1, rise / rearSpan)
+  const sideHalf = (w / 2) * Math.hypot(1, rise / fd)
   const rearLift = leg + gap - low + rearHalf
   const rearSpread = 260
   const topBase = braces ? high + rearLift + rearHalf : leg
@@ -194,11 +207,9 @@ function build(p: Parameters) {
     mass += lower.mass + (fl * fd - 2 * removed) * deck * board
   }
   // A plumb cut projects more than the stock width vertically on steep braces.
-  let braceClash = false
-  function brace(span: number, back: boolean) {
-    const edge = Math.hypot(span, rise),
-      half = (w * edge) / span / 2
-    if (high + half > topZ) braceClash = true
+  let braceWarning = ""
+  function brace(span: number, half: number, back: boolean) {
+    const edge = Math.hypot(span, rise)
     const count = back ? Math.min(2, bays) : 2
     timber(
       back ? "Rear brace" : "End brace",
@@ -226,8 +237,24 @@ function build(p: Parameters) {
     }
   }
   if (braces) {
-    brace(pitch + t, true)
-    brace(fd, false)
+    brace(rearSpan, rearHalf, true)
+    brace(fd, sideHalf, false)
+    // At the left crossing the end brace is lowest at y = fd - w - t and
+    // the rear brace highest at x = 2t. The right crossing is its mirror.
+    const crossingGap = rise * ((fd - w - t) / fd - (2 * t) / rearSpan)
+    // With two bays the parallel rear braces also share the centre leg width.
+    const rearOverlap = bays === 2 && (rise * pitch) / rearSpan < 2 * rearHalf
+    const overlap = crossingGap < rearHalf + sideHalf || rearOverlap
+    const frameClash = high + Math.max(rearHalf, sideHalf) > topZ
+    if (overlap && frameClash)
+      braceWarning =
+        "Diagonal braces overlap and clash with the frame. Increase leg spacing or omit the braces before cutting."
+    else if (overlap)
+      braceWarning =
+        "Diagonal braces overlap. Increase the brace rise or omit the braces before cutting."
+    else if (frameClash)
+      braceWarning =
+        "Insufficient brace clearance. Increase frame depth or leg spacing, or reduce the brace rise before cutting."
   }
   const assembly: Assembly = { parts, cuts, size: [length, depth, height], mass }
   return {
@@ -244,7 +271,7 @@ function build(p: Parameters) {
       low,
       high,
       rearHalf,
-      sideHalf: (w * Math.hypot(fd, rise)) / (2 * fd),
+      sideHalf,
       top: upper.positions,
       shelf: lower?.positions,
     },
@@ -254,7 +281,8 @@ function build(p: Parameters) {
     deckMass,
     joistMass: joist * area * pine,
     railMass: fl * area * pine,
-    braceClash,
+    braceClash: !!braceWarning,
+    braceWarning,
     pitch,
     fl,
     topPitch: upper.spacing,

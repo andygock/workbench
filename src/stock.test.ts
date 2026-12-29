@@ -56,6 +56,29 @@ test("kerf changes the number of sheets and timber lengths required at exact fit
   assert.equal(calculate(3).plan.length, 4)
 })
 
+test("six 598 mm joists fit a 3600 mm length with five 2.4 mm kerfs", () => {
+  const m = workbench.build({
+    ...workbench.defaults,
+    length: 3600,
+    depth: 818,
+    braces: false,
+    topSpacing: 150,
+    shelfSpacing: 150,
+  })
+  const calculate = (kerf: number) => estimate(m.cuts, m.section, {}, { lengths: [3600], kerf })
+  const result = calculate(2.4)
+  assert.equal(result.timberPlan.length, 15)
+  assert.equal(result.total, 317.15)
+  const full = result.timberPlan.filter((item) => item.cuts.length === 6)
+  assert.equal(full.length, 7)
+  for (const item of full) {
+    assert.ok(item.cuts.every((cut) => cut.length === 598))
+    assert.equal(item.saw.length, 5)
+    assert.equal(item.offcuts.length, 0)
+  }
+  assert.equal(calculate(2.5).timberPlan.length, 17)
+})
+
 test("diagram rectangles partition each stock item without gaps or overlap", () => {
   for (const length of [1400, 3000, 4600]) {
     const design = workbench.build({

@@ -8,7 +8,7 @@ import {
   shareUrl,
 } from "./config.ts"
 import { report } from "./report.ts"
-import { workbench } from "./workbench.ts"
+import { minimumHeight, setShelf, workbench } from "./workbench.ts"
 
 const defaults = readConfiguration(canonicalBase)
 const custom: Configuration = {
@@ -49,6 +49,20 @@ test("configuration links round trip zero values, visibility and purchasing opti
     assert.equal(new URL(shareUrl("http://localhost:5173/", config)).hostname, "localhost")
   }
 })
+test("a removed shelf allows a shorter bench and only clamps when refitted", () => {
+  const fitted = { ...defaults.p, shelfTop: 600 }
+  assert.equal(minimumHeight(fitted), 910)
+  const removed = setShelf(fitted, false)
+  assert.equal(minimumHeight(removed), 650)
+  assert.deepEqual(setShelf(removed, true), fitted)
+  const p = { ...removed, height: 800 }
+  const restored = readConfiguration(shareUrl(canonicalBase, { ...defaults, p })).p
+  assert.deepEqual(restored, p)
+  const refitted = setShelf(restored, true)
+  assert.equal(refitted.shelfTop, 490)
+  assert.equal(minimumHeight(refitted), 800)
+})
+
 test("invalid URL values cannot generate unbounded or negative geometry", () => {
   const { p, prices, stock } = readConfiguration(
     `${canonicalBase}?depth=500&front=300&rear=285&height=650&shelfTop=1100&length=Infinity&section=bad&pairs=-1&topSpacing=0&kerf=-2&price-abc=12&price-0148884=-1`,

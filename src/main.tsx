@@ -58,10 +58,12 @@ import { mount, type View } from "./scene.ts"
 import { estimate, lengths } from "./stock.ts"
 import {
   analyse,
+  minimumHeight,
   type Parameters,
   referenceStress,
   type Section,
   sections,
+  setShelf,
   stressNote,
   workbench,
 } from "./workbench.ts"
@@ -153,7 +155,7 @@ function Settings({ p, set }: { p: Parameters; set: (next: Parameters) => void }
         <h3>Dimensions</h3>
         {field("length", "Length", 1200, 4800)}
         {field("depth", "Depth", Math.max(500, p.front + p.rear + 400), 1500)}
-        {field("height", "Height", Math.max(650, p.shelfTop + 310), 1300)}
+        {field("height", "Height", minimumHeight(p), 1300)}
       </section>
       <section>
         <h3>Frame</h3>
@@ -207,7 +209,9 @@ function Settings({ p, set }: { p: Parameters; set: (next: Parameters) => void }
               role="switch"
               aria-checked={p[key]}
               checked={p[key]}
-              onChange={() => set({ ...p, [key]: !p[key] })}
+              onChange={() =>
+                set(key === "shelf" ? setShelf(p, !p.shelf) : { ...p, braces: !p.braces })
+              }
             />
           </label>
         ))}
@@ -555,8 +559,7 @@ function App() {
           </nav>
           {model.braceClash && (
             <div role="alert" className={s.clash}>
-              Brace clearance is insufficient. Increase the frame depth or leg spacing, or reduce
-              the brace rise before cutting.
+              {model.braceWarning}
             </div>
           )}
           {page === "3D view" ? (

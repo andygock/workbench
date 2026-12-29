@@ -35,7 +35,7 @@ Open **Export** from any tab to download the current design.
 
 **Mark out from one end.** Face the front of the bench and use the left end of the frame as zero, excluding any worktop overhang. Measure both rails from that same physical end. Tables show edges and centres rounded to 0.1 mm. Measure each position from zero to avoid accumulating rounding errors. Measure rail heights from the foot. If the top and shelf joist layouts differ, use the separate plan for each.
 
-**Check the joints.** The brace warning checks vertical clearance at the plumb cuts only. Check joinery and possible clashes after changing dimensions or spacing.
+**Check the joints.** The brace warning checks vertical clearance at the plumb cuts and overlap between diagonal braces. Check other joints and possible clashes after changing dimensions or spacing.
 
 ### Stock and costs
 

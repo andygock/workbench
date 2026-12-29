@@ -115,11 +115,7 @@ export function report(config: Configuration, url: string) {
   pair("Estimated mass", `${model.mass.toFixed(2)} kg`)
   pair("Materials (AUD)", result.total === null ? "Unavailable" : money(result.total))
   y += 3
-  if (model.braceClash)
-    paragraph(
-      "Insufficient brace clearance. Increase frame depth or leg spacing, or reduce the brace rise before cutting.",
-      "#a13220",
-    )
+  if (model.braceClash) paragraph(model.braceWarning, "#a13220")
   if (result.error) paragraph(result.error, "#a13220")
 
   page("Assembled frame")

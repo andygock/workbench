@@ -115,6 +115,27 @@ test("warn on steep braces that cannot clear the upper frame", () => {
   assert.equal(workbench.build({ ...narrow, braces: false }).braceClash, false)
 })
 
+test("raised shelves can make the rear and end braces intersect before the plumb cuts clash", () => {
+  const raised = { ...workbench.defaults, shelfTop: 640 }
+  for (const pairs of [0, 1, 2, 3, 4]) {
+    const model = workbench.build({ ...raised, pairs })
+    assert.equal(model.braceClash, true)
+    assert.match(model.braceWarning, /braces overlap/)
+  }
+  assert.equal(workbench.build({ ...raised, braces: false }).braceClash, false)
+  assert.equal(workbench.build({ ...raised, shelfTop: 567 }).braceClash, false)
+  assert.equal(workbench.build({ ...raised, shelfTop: 568 }).braceClash, true)
+  const compact = workbench.build({
+    ...workbench.defaults,
+    length: 1200,
+    end: 200,
+    pairs: 4,
+    depth: 550,
+    section: "90 × 45",
+  })
+  assert.match(compact.braceWarning, /overlap and clash with the frame/)
+})
+
 test("exploded parts have disjoint bounds across frame sizes and component options", () => {
   for (const dimensions of [
     {},
