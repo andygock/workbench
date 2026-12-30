@@ -1,0 +1,33 @@
+.field {
+  flex-wrap: wrap;
+}
+.field small {
+  width: 100%;
+  color: #a53124;
+  text-align: right;
+}
+.field span {
+  color: #71757a;
+  font-size: 13px;
+  padding: 0 10px;
+  gap: 4px;
+  white-space: nowrap;
+}
+.field span:focus-within {
+  outline: 2px solid #89919b;
+}
+.field input {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: var(--ink);
+  font-size: 14px;
+  background: none;
+  border: none;
+  outline: none;
+  appearance: textfield;
+}
+.field input::-webkit-inner-spin-button {
+  appearance: none;
+}

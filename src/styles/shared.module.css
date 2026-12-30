@@ -1,0 +1,267 @@
+:root {
+  --line: #e3e4e6;
+  --ink: #191a1c;
+  --muted: #60646b;
+  --soft: #f4f5f6;
+  font:
+    14px Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+button,
+summary,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary {
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  background: none;
+  border-radius: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 0;
+}
+button:hover,
+summary:hover {
+  background: var(--soft);
+}
+:focus-visible {
+  outline: 2px solid #627387;
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+  flex: none;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+}
+h1 {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+}
+.menu summary svg:last-child {
+  width: 14px;
+}
+.menu > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 7px;
+  padding: 4px;
+  z-index: 8;
+  box-shadow: 0 4px 16px #0001;
+}
+.menu > div button {
+  padding: 10px 14px;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  height: 58px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 24px;
+}
+h3,
+.sectionTitle {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.formRow,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+  font-size: 14px;
+}
+.control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #d6d8db;
+  border-radius: 6px;
+  height: 36px;
+  width: 116px;
+  box-shadow: 0 1px 2px #00000006;
+}
+.row span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.formRow + .formRow,
+.row + .row {
+  margin-top: 12px;
+}
+.report {
+  grid-row: 3;
+  overflow: auto;
+  padding: clamp(20px, 3vw, 50px);
+}
+.report p {
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 76ch;
+}
+.inputs {
+  max-width: 520px;
+  margin: 22px 0;
+}
+.inputs .row {
+  padding: 14px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.inputs label:last-of-type {
+  margin-bottom: 16px;
+}
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--soft);
+  padding: 16px;
+  max-width: 75ch;
+  line-height: 1.5;
+}
+.scroll {
+  overflow: auto;
+  margin: 24px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+td,
+th {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+th {
+  background: var(--soft);
+}
+td:last-child {
+  white-space: normal;
+  min-width: 180px;
+  line-height: 1.5;
+}
+.report a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.breakdown {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.breakdown summary {
+  justify-content: space-between;
+  font-weight: 600;
+}
+.breakdown[open] summary svg {
+  transform: rotate(180deg);
+}
+.breakdown li {
+  padding: 5px 0;
+  line-height: 1.5;
+}
+.planLink {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  margin: 14px 0;
+  white-space: normal;
+}
+.markout {
+  max-width: 850px;
+  margin: 24px 0 32px;
+}
+.markout h3 {
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+.marks {
+  font-variant-numeric: tabular-nums;
+  max-width: 650px;
+  margin-top: 12px;
+}
+.marks td,
+.marks th {
+  text-align: right;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.marks :is(td, th):nth-child(2) {
+  color: #00675b;
+  font-weight: 600;
+}
+
+.legend,
+.planHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 16px;
+}
+.legend,
+.planDetail {
+  font-size: 13px;
+  color: var(--muted);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #0002;
+  border-radius: 2px;
+}
+.planHeading {
+  justify-content: space-between;
+}
+.scrap {
+  background: #f4f5f7
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M0 7 7 0' stroke='%23c5cad1'/%3E%3C/svg%3E");
+}
+@media (max-width: 550px) {
+  h1 {
+    display: none;
+  }
+}

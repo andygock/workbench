@@ -1,0 +1,12 @@
+.proxies {
+  max-width: 760px;
+  font-variant-numeric: tabular-nums;
+}
+.proxies :is(th, td):not(:first-child) {
+  text-align: right;
+  min-width: 0;
+  white-space: nowrap;
+}
+.proxies strong {
+  color: #00675b;
+}

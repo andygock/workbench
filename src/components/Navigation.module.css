@@ -1,0 +1,39 @@
+.navigation {
+  gap: clamp(16px, 2.4vw, 40px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.navigation button {
+  height: 100%;
+  border-radius: 0;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  padding: 2px 2px 0;
+}
+.navigation button[aria-current] {
+  border-color: currentColor;
+  color: var(--ink);
+  font-weight: 600;
+}
+@media (max-width: 1330px) {
+  .navigation {
+    gap: 14px;
+    padding: 0 15px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 1130px) {
+  .navigation button {
+    gap: 5px;
+  }
+}
+@media (max-width: 1110px) {
+  .navigation svg {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .navigation {
+    scrollbar-width: none;
+  }
+}

@@ -1,0 +1,11 @@
+.formulae {
+  max-width: 76ch;
+}
+.formulae math {
+  display: block math;
+  overflow-x: auto;
+  padding: 12px;
+  background: var(--soft);
+  font-size: 1.1rem;
+  margin: 8px 0;
+}

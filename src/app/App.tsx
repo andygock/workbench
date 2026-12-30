@@ -1,0 +1,127 @@
+import { lazy, useEffect, useMemo, useState } from "react"
+import { CostEstimate } from "../components/CostEstimate.tsx"
+import { CuttingList } from "../components/CuttingList.tsx"
+import { Footer } from "../components/Footer.tsx"
+import { Header } from "../components/Header.tsx"
+import { Navigation } from "../components/Navigation.tsx"
+import { Settings } from "../components/Settings.tsx"
+import { StockControls } from "../components/StockControls.tsx"
+import { TabBoundary } from "../components/TabBoundary.tsx"
+import { estimate } from "../cutting/stock.ts"
+import { materials } from "../design/design.ts"
+import { workbench } from "../design/workbench.ts"
+import shared from "../styles/shared.module.css"
+import { money } from "../utils/money.ts"
+import s from "./App.module.css"
+import { type Configuration, canonicalBase, readConfiguration, shareUrl } from "./config.ts"
+
+const Viewer = lazy(() => import("../components/Viewer.tsx"))
+const MarkOutViews = lazy(() => import("../components/MarkOutViews.tsx"))
+const CuttingPlan = lazy(() => import("../components/CuttingPlan.tsx"))
+const LoadCalculator = lazy(() => import("../components/LoadCalculator.tsx"))
+const joinWarning =
+  "A panel exceeds 3600 × 800 mm. The estimate allows for joined sheets. Check joint locations and support before cutting."
+
+/** Keep the URL, model and estimates derived from one configuration. */
+export function App() {
+  const [config, setConfig] = useState(() => readConfiguration(location.href))
+  const { p, page, prices, stock, payload, view } = config
+  function update(changes: Partial<Configuration>) {
+    setConfig((current) => ({ ...current, ...changes }))
+  }
+  function show(page: Configuration["page"]) {
+    update({ page })
+  }
+  const localUrl = shareUrl(location.href, config)
+  useEffect(() => {
+    if (location.href !== localUrl) history.replaceState(history.state, "", localUrl)
+  }, [localUrl])
+
+  const model = useMemo(() => workbench.build(p), [p])
+  const cost = useMemo(
+    () => estimate(model.cuts, model.section, prices, stock),
+    [model, prices, stock],
+  )
+  const cutRows = model.cuts.map((c) => [
+    c.name,
+    materials[c.material],
+    c.quantity,
+    +c.length.toFixed(2),
+    c.width,
+    c.thickness,
+    c.detail,
+  ])
+  const total = cost.total === null ? "Unavailable" : money(cost.total)
+  return (
+    <>
+      <Header config={config} cost={cost} cutRows={cutRows} joinWarning={joinWarning} />
+      <main className={s.main}>
+        <Settings
+          opening={model.opening}
+          p={p}
+          set={(p) => update({ p })}
+          reset={() => setConfig(readConfiguration(canonicalBase))}
+        />
+        <article className={s.workspace}>
+          <Navigation page={page} show={show} />
+          {model.braceClash && (
+            <div role="alert" className={s.clash}>
+              {model.braceWarning}
+            </div>
+          )}
+          <TabBoundary key={page} page={page}>
+            {page === "3D view" ? (
+              <Viewer model={model} view={view} update={(view) => update({ view })} />
+            ) : (
+              <div className={shared.report}>
+                <h2>{page}</h2>
+                {(page === "Cutting plan" || page === "Cost estimate") && (
+                  <StockControls
+                    stock={stock}
+                    setStock={(stock) => update({ stock })}
+                    ownSheets={p.ownSheets}
+                    cost={cost}
+                  />
+                )}
+                {page === "Cutting plan" && (
+                  <>
+                    {cost.joins && <p className={shared.warning}>{joinWarning}</p>}
+                    <CuttingPlan result={cost} kerf={stock.kerf} />
+                  </>
+                )}
+                {page === "Mark-out" && <MarkOutViews model={model} />}
+                {page === "Cutting list" && (
+                  <>
+                    {cost.joins && <p className={shared.warning}>{joinWarning}</p>}
+
+                    <CuttingList model={model} cutRows={cutRows} openFront={p.openFront} />
+                  </>
+                )}
+                {page === "Cost estimate" && (
+                  <CostEstimate
+                    config={config}
+                    cost={cost}
+                    total={total}
+                    joinWarning={joinWarning}
+                    onPlan={() => show("Cutting plan")}
+                    setPrices={(prices) => update({ prices })}
+                  />
+                )}
+                {page === "Load calculator" && (
+                  <LoadCalculator
+                    model={model}
+                    payload={payload}
+                    load={(payload) => update({ payload })}
+                    onMarkOut={() => show("Mark-out")}
+                  />
+                )}
+              </div>
+            )}
+          </TabBoundary>
+
+          <Footer model={model} pine={cost.pine} total={total} />
+        </article>
+      </main>
+    </>
+  )
+}

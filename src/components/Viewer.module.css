@@ -1,0 +1,163 @@
+.stage {
+  grid-row: 3;
+  position: relative;
+  isolation: isolate;
+  background-color: #f7f8f9;
+  background-image: radial-gradient(#dfe1e4 0.85px, transparent 0.95px);
+  background-size: 20px 20px;
+  overflow: hidden;
+}
+.stage[data-full="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+.stage canvas,
+.stage > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.stage canvas:active {
+  cursor: grabbing;
+}
+.stage > svg {
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-weight: 500;
+  stroke-width: 1;
+}
+.stage > svg[data-dims="false"] > g:not(:first-child) {
+  display: none;
+}
+.modes,
+.rightTools,
+.tools,
+.hint {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  gap: 4px;
+}
+.modes,
+.tools,
+.rightTools button {
+  background: white;
+  border: 1px solid #dcdee1;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px #00000008;
+  padding: 4px;
+}
+.modes {
+  left: 22px;
+  top: 20px;
+}
+.modes button {
+  padding: 0 13px;
+  height: 32px;
+  color: var(--muted);
+}
+.tools details div button[aria-pressed="true"],
+.modes button[aria-pressed="true"] {
+  background: #202123;
+  color: white;
+  border-radius: 5px;
+}
+.rightTools {
+  right: 22px;
+  top: 20px;
+  gap: 9px;
+}
+.rightTools button {
+  height: 40px;
+  padding: 0 12px;
+}
+.rightTools button:hover {
+  background: var(--soft);
+}
+.rightTools button[aria-pressed="false"] {
+  color: var(--muted);
+}
+.tools {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px;
+  box-shadow: 0 2px 5px #0001;
+}
+.tools button,
+.tools summary {
+  height: 34px;
+  width: 36px;
+}
+.tools summary {
+  width: 52px;
+  gap: 4px;
+}
+.tools details {
+  border-left: 1px solid var(--line);
+  padding-left: 5px;
+}
+.tools details div {
+  top: auto;
+  bottom: calc(100% + 6px);
+  width: max-content;
+}
+.hint {
+  bottom: 36px;
+  right: 24px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.hint svg {
+  width: 15px;
+  margin-left: 10px;
+}
+.error {
+  position: absolute;
+  inset: 40% 10% auto;
+  text-align: center;
+}
+@media (max-width: 1100px) {
+  .hint {
+    display: none;
+  }
+}
+@media (max-width: 1020px) {
+  .rightTools span {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .modes {
+    top: 10px;
+    left: 10px;
+    gap: 0;
+    padding: 3px;
+  }
+  .modes button {
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .rightTools {
+    top: 10px;
+    right: 10px;
+    gap: 5px;
+  }
+  .rightTools button {
+    padding: 0 9px;
+  }
+  .tools {
+    bottom: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .modes svg {
+    display: none;
+  }
+}
