@@ -23,9 +23,9 @@ In the 3D view, drag to orbit, right-drag to pan and scroll to zoom. Use **Camer
 
 ## Save, share and export
 
-Bookmark the current URL to save a design. Edits update the URL in place. Reopening it restores the design, stock lengths, kerf, prices, payload, active tab and display options. Camera position and zoom stay local.
+The URL records the design, stock lengths, kerf, payload, active tab and display options on load and updates as you edit. Select **Reset** to restore the current defaults and clear local price edits. Camera position and zoom stay local.
 
-**Copy link** always points to [workbench.gock.net](https://workbench.gock.net/), even when running locally. Anyone with the link can read your price overrides.
+**Copy link** always points to [workbench.gock.net](https://workbench.gock.net/), even when running locally. Links exclude prices and costs. Reopening a bookmark or shared link recalculates the estimate using the app's current catalogue prices.
 
 Open **Export** from any tab to download the current design.
 

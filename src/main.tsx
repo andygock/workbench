@@ -84,7 +84,9 @@ function Settings({
   p,
   set,
   opening,
+  reset,
 }: {
+  reset: () => void
   opening: ReturnType<typeof workbench.build>["opening"]
   p: Parameters
   set: (next: Parameters) => void
@@ -105,7 +107,11 @@ function Settings({
       <div className={s.heading}>
         <SlidersHorizontal size={18} />
         Parameters
-        <button type="button" title="Reset parameters" onClick={() => set(workbench.defaults)}>
+        <button
+          type="button"
+          title="Reset all settings and prices to current defaults"
+          onClick={reset}
+        >
           <RotateCcw size={16} />
           Reset
         </button>
@@ -247,6 +253,15 @@ function App() {
     [stock, setStock] = useState(initial.stock),
     [payload, load] = useState(initial.payload)
   const [view, setView] = useState(initial.view)
+  function reset() {
+    const defaults = readConfiguration(canonicalBase)
+    set(defaults.p)
+    show(defaults.page)
+    setPrices(defaults.prices)
+    setStock(defaults.stock)
+    load(defaults.payload)
+    setView(defaults.view)
+  }
   const config: Configuration = { p, page, prices, stock, payload, view }
   const link = shareUrl(canonicalBase, config)
   const localUrl = shareUrl(location.href, config)
@@ -388,7 +403,7 @@ function App() {
         </details>
       </header>
       <main>
-        <Settings opening={model.opening} p={p} set={set} />
+        <Settings opening={model.opening} p={p} set={set} reset={reset} />
         <article>
           <nav>
             {pages.map((item, i) => {

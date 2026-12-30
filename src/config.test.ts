@@ -30,7 +30,7 @@ const custom: Configuration = {
     shelfSpacing: 200,
   },
   stock: { kerf: 2.4, lengths: [2700, 5400, 6000] },
-  prices: { "0148884": 0, "8030953": 1100 },
+  prices: {},
   payload: 0,
   page: "Cutting plan",
   view: { style: "hidden", exploded: true, dims: false, showSheets: false },
@@ -39,11 +39,29 @@ test("default design uses a stable address and unknown designs cannot silently c
   assert.equal(readConfiguration(`${canonicalBase}?style=invalid`).view.style, "wood")
   assert.equal(readConfiguration(`${canonicalBase}?style=lines`).view.style, "lines")
   assert.deepEqual(defaults.p, workbench.defaults)
-  assert.equal(
-    shareUrl(canonicalBase, defaults),
-    "https://workbench.gock.net/?design=garage-workbench",
-  )
+  const query = new URL(shareUrl(canonicalBase, defaults)).searchParams
+  assert.equal(query.get("design"), workbench.id)
+  for (const key of [
+    ...Object.keys(defaults.p),
+    "stock",
+    "kerf",
+    "payload",
+    "tab",
+    "exploded",
+    "sheets",
+    "style",
+    "dims",
+  ])
+    assert.ok(query.has(key), key)
   assert.throws(() => readConfiguration(`${canonicalBase}?design=other`), /Unknown design/)
+})
+test("links ignore legacy prices and omit local price edits and costs", () => {
+  const legacy = `${canonicalBase}?price-0148884=0&price-8030953=1100&cost=42`
+  assert.deepEqual(readConfiguration(legacy), defaults)
+  const edited = { ...defaults, prices: { "0148884": 0, "8030953": 1100 } }
+  const link = shareUrl(legacy, edited)
+  assert.equal(link, shareUrl(canonicalBase, defaults))
+  assert.doesNotMatch(link, /price|cost/i)
 })
 test("configuration links round trip zero values, visibility and purchasing options", () => {
   for (const config of [custom, { ...custom, stock: { kerf: 0, lengths: [] } }, defaults]) {
