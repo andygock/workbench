@@ -82,11 +82,10 @@ export const limits =
  * Spread rail dead weight and edge loads over the outer support centres. */
 export function frameLoads(model: ReturnType<typeof workbench.build>, payload: number) {
   const { t, w, fd, stations, top } = model.layout
-  const { fl, pitch } = model
+  const { fl } = model
   const [length, depth] = model.size
   const end = (length - fl) / 2
   const clear = fd - 2 * t
-  const bays = stations.length - 1
   const section = (t * w ** 2) / 6,
     ei = (10000 * t * w ** 3) / 12
   const gravity = 9.81
@@ -103,10 +102,11 @@ export function frameLoads(model: ReturnType<typeof workbench.build>, payload: n
   const joistMoment = (joint * clear) / 4
   const rearShare = (model.centre[1] - t / 2) / (fd - t)
   const shares = [1 - rearShare, rearShare]
-  const rails = shares.map((share) => {
+  const rails = shares.map((share, i) => {
     const strip = surface * (share - clear / (2 * depth))
     const uniform = (strip + model.railMass * gravity) / (fl - t)
-    return continuousRail(pitch, bays, uniform, points)
+    const legs = i === 0 ? model.layout.frontStations : stations
+    return continuousRail((fl - t) / (legs.length - 1), legs.length - 1, uniform, points)
   })
   const seats = rails.flatMap((r) => r.reactions)
   const seat = Math.max(...seats)
@@ -117,7 +117,7 @@ export function frameLoads(model: ReturnType<typeof workbench.build>, payload: n
   const bearing = seat / (t * t)
   const reactions = stations.map((x, i) => ({
     centre: (x + t / 2).toFixed(1),
-    front: rails[0].reactions[i].toFixed(0),
+    front: rails[0].reactions[model.layout.frontStations.indexOf(x)]?.toFixed(0) ?? "-",
     rear: rails[1].reactions[i].toFixed(0),
   }))
   const values = {

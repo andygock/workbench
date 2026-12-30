@@ -34,6 +34,10 @@ export default function LoadCalculator({
   return (
     <>
       <p>Freestanding frame · Uniform worktop load · Vertical loads only</p>
+      <p>
+        Calculations assume a fitted 19 mm worktop and include its weight even when you supply your
+        own sheets.
+      </p>
       <div className={s.warning}>
         <TriangleAlert />
         {limits}
@@ -49,7 +53,7 @@ export default function LoadCalculator({
           Upper frame mass<strong>{model.upperMass.toFixed(2)} kg</strong>
         </div>
         <div className={s.row}>
-          Rail span (leg centres)<strong>{model.pitch.toFixed(1)} mm</strong>
+          Longest rail span<strong>{model.frontSpan.toFixed(1)} mm</strong>
         </div>
       </div>
       <h3>Upper frame payload estimates</h3>

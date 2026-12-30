@@ -3,10 +3,37 @@ import test from "node:test"
 import { defaultStock, estimate, lengths } from "./stock.ts"
 import { workbench } from "./workbench.ts"
 
-const model = workbench.build(workbench.defaults)
+const model = workbench.build({ ...workbench.defaults, braces: true })
 function plan(stock: number[], kerf = 3) {
   return estimate(model.cuts, model.section, {}, { lengths: stock, kerf })
 }
+
+test("own sheets keep fitted parts and loads but exclude sheet purchases and cuts", () => {
+  for (const shelf of [false, true]) {
+    const p = { ...workbench.defaults, shelf, depth: 1100 }
+    const fitted = workbench.build(p)
+    const supplied = workbench.build({ ...p, ownSheets: true })
+    assert.deepEqual(supplied.parts, fitted.parts)
+    assert.equal(supplied.mass, fitted.mass)
+    assert.equal(supplied.upperMass, fitted.upperMass)
+    assert.deepEqual(
+      supplied.cuts,
+      fitted.cuts.filter((c) => c.material === "pine"),
+    )
+    const cost = estimate(supplied.cuts, p.section)
+    const all = estimate(fitted.cuts, p.section)
+    assert.deepEqual(cost.timberPlan, all.timberPlan)
+    assert.equal(cost.sheetPlan.length, 0)
+    assert.equal(cost.joins, false)
+    assert.ok(cost.rows.every((row) => row.id !== "0148884"))
+    assert.equal(
+      cost.total,
+      all.rows
+        .filter((row) => row.id !== "0148884")
+        .reduce((sum, row) => sum + row.cents * row.quantity, 0) / 100,
+    )
+  }
+})
 
 test("timber selection constrains both purchases and prices", () => {
   assert.deepEqual(defaultStock.lengths, [2400, 3000, 3600, 4800])

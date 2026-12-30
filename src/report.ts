@@ -100,12 +100,17 @@ export function report(config: Configuration, url: string) {
   paragraph(
     `${p.length} × ${p.depth} × ${p.height} mm    /    ${p.section} mm MGP10 H2 Blue Pine    /    19 mm Yellow Tongue`,
   )
-  drawing("assembled", 93)
+  drawing("assembled", 81)
   heading("Assembled dimensions and components")
   pair("Length × depth × height", `${p.length} × ${p.depth} × ${p.height} mm`)
   pair("Overhangs, front / rear / each end", `${p.front} / ${p.rear} / ${p.end} mm`)
-  pair("Centre leg pairs", String(p.pairs))
+  pair(p.openFront ? "Rear centre legs only" : "Centre leg pairs", String(p.pairs))
   pair("Lower shelf", p.shelf ? `Fitted at ${p.shelfTop} mm` : "Omitted")
+  pair(p.shelf ? "Shelf opening height" : "Floor opening height", `${model.opening.height} mm`)
+  pair(
+    model.opening.bays > 1 ? "Clear width per front bay" : "Clear front width",
+    `${mm(model.opening.width)} mm`,
+  )
   pair("Diagonal braces", p.braces ? "Fitted" : "Omitted")
   pair(
     "Maximum joist spacing, top / shelf",
@@ -185,7 +190,7 @@ export function report(config: Configuration, url: string) {
   }
   page("Frame mark-out · Elevations")
   paragraph(datum)
-  heading("Front · Leg pairs")
+  heading(model.frontSpan !== model.pitch ? "Rear legs viewed from front" : "Front · Leg pairs")
   dimensioned(frontView(model))
   paragraph(spanNote(model))
   marks(model.layout.stations, 4)
@@ -209,6 +214,8 @@ export function report(config: Configuration, url: string) {
   drawing("exploded", 218)
 
   page("Cutting list")
+  if (p.ownSheets)
+    paragraph("You supply the sheets. The cutting list and estimate cover timber only.")
   paragraph(
     "Blank sizes in millimetres. The timber section is shown upright. Allow for machining after cutting the blanks.",
   )
@@ -229,7 +236,7 @@ export function report(config: Configuration, url: string) {
     y += 5
   }
   paragraph(
-    `Leg centres ${mm(model.pitch)} mm apart. Maximum joist spacing on top ${mm(model.topPitch)} mm${model.shelfPitch ? `, shelf ${mm(model.shelfPitch)} mm` : ""}. The final joist is inset inside the end leg.`,
+    `${p.openFront ? "Rear leg" : "Leg"} centres ${mm(model.pitch)} mm apart. Maximum joist spacing on top ${mm(model.topPitch)} mm${model.shelfPitch ? `, shelf ${mm(model.shelfPitch)} mm` : ""}. The final joist is inset inside the end leg.`,
   )
   if (result.joins)
     paragraph(
@@ -240,7 +247,7 @@ export function report(config: Configuration, url: string) {
   heading("Upper rails only · Original comparison")
   pair("Evenly distributed payload", `${payload} kg`)
   pair("Upper frame mass", `${model.upperMass.toFixed(2)} kg`)
-  pair("Rail section and span", `${p.section} mm   /   ${mm(model.pitch)} mm`)
+  pair("Rail section and longest span", `${p.section} mm   /   ${mm(model.frontSpan)} mm`)
   pair("Midspan deflection", `${rail.sag.toFixed(3)} mm`)
   pair("Bending stress", `${rail.bending.toFixed(2)} MPa`)
   pair(
@@ -316,6 +323,7 @@ export function report(config: Configuration, url: string) {
     "Elastic modulus 10,000 MPa. No shelf load. The 6 MPa comparison on the cutting list does not enter these calculations.",
   )
   for (const board of [false, true]) {
+    if (board && p.ownSheets) continue
     const layouts = board ? result.sheetPlan : result.timberPlan
     const loss = board ? result.loss.sheets : result.loss.timber
     const quantity = (v: number) => (board ? `${+(v / 1e6).toFixed(4)} m²` : `${mm(v)} mm`)
@@ -387,6 +395,7 @@ export function report(config: Configuration, url: string) {
     }
   }
   page("Cost estimate")
+  if (p.ownSheets) paragraph("Sheet stock supplied by you is excluded.")
   paragraph(
     "Bunnings Australia   /   AUD   /   Catalogue checked 30 December 2026. Local prices and availability may vary. Select a product to open its listing. * indicates an edited price.",
   )
@@ -419,8 +428,8 @@ export function report(config: Configuration, url: string) {
   heading("Material loss")
   if (result.loss.overall !== null) {
     pair("Timber by length", pct(result.loss.timber.percent))
-    pair("Sheets by area", pct(result.loss.sheets.percent))
-    pair("Combined by volume", pct(result.loss.overall))
+    if (!p.ownSheets) pair("Sheets by area", pct(result.loss.sheets.percent))
+    if (!p.ownSheets) pair("Combined by volume", pct(result.loss.overall))
     paragraph("Loss includes kerf and offcuts. Notches, rebates and angled ends are excluded.")
   } else paragraph("Select suitable timber lengths to calculate total loss.")
   for (let i = 1; i <= doc.getNumberOfPages(); i++) {

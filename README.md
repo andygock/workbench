@@ -4,9 +4,11 @@
 
 ## Plan a bench
 
-The default bench is 3000 mm long, 800 mm deep and 950 mm high. It has a 90 × 35 mm pine frame, two centre leg pairs, diagonal braces and a lower shelf. The worktop and shelf use 19 mm sheet material.
+The default bench is 3000 mm long, 800 mm deep and 950 mm high. It has a 90 × 35 mm pine frame, two centre leg pairs and a lower shelf. Diagonal braces are off by default. The worktop and shelf use 19 mm sheet material.
 
-Adjust the overall dimensions, worktop overhangs and maximum joist spacing. You can choose 90 × 35, 90 × 45 or 70 × 35 mm timber, set zero to four centre leg pairs, change the shelf height or remove the shelf or braces.
+Adjust the overall dimensions, worktop overhangs and maximum joist spacing. You can choose 90 × 35, 90 × 45 or 70 × 35 mm timber, set zero to four centre leg pairs, omit the front centre legs for desk use and add diagonal braces. The shelf remains optional in either layout. Opening height runs from the shelf surface or floor to the underside of the upper frame. Clear width is measured between the inside faces of adjacent front legs.
+
+Select **Use own sheets** to exclude sheets from the cutting list, stock layouts and material costs. The model still includes the fitted sheets and the load calculator includes the weight of the 19 mm worktop.
 
 | Tab             | What you can do                                                                                                                                    |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

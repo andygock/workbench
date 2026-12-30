@@ -1,7 +1,8 @@
 import * as T from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
-import type { Assembly, XYZ } from "./design.ts"
+import type { XYZ } from "./design.ts"
 import { geometry } from "./geometry.ts"
+import type { Model } from "./markout.ts"
 
 /** Generate repeatable pine grain and pressed flakes without remote texture dependencies. */
 function surface(board: boolean) {
@@ -49,7 +50,7 @@ function surface(board: boolean) {
   texture.anisotropy = 8
   return texture
 }
-type Model = Assembly & { centre: XYZ }
+
 export type View = "Isometric" | "Front" | "Right" | "Top"
 /** Render on demand. Return controls and a teardown for React's effect lifecycle. */
 export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
@@ -67,6 +68,7 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
   const edge = new T.LineBasicMaterial({ color: 0x482409, transparent: true, opacity: 0.36 })
   const group = new T.Group()
   scene.add(group)
+  let opening: (Model["opening"] & { top: number; front: number; rear: number }) | null = null
   let exploded = false
   let l = 0,
     d = 0,
@@ -83,6 +85,13 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
     group.traverse(release)
     group.clear()
     exploded = separate
+    opening = {
+      ...model.opening,
+      left: model.opening.left - model.centre[0],
+      top: model.layout.topZ - model.centre[2],
+      front: -model.centre[1],
+      rear: model.layout.fd - model.centre[1],
+    }
     ;[l, d, h] = model.size.map((n) => n / 2)
     const linework = !exploded && !showSheets
     floor.visible = !exploded && !linework
@@ -184,6 +193,22 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
         dim(left, corner, l * 2) +
         dim(corner, project(l * sx, -d * sy, -h), d * 2) +
         dim(left, project(-l * sx, d * sy, h), h * 2)
+      if (opening) {
+        const y = sy < 0 ? opening.front : opening.rear
+        if (sy < 0) {
+          const z = opening.top - opening.height * 0.25
+          svg += dim(
+            project(opening.left, y, z),
+            project(opening.left + opening.width, y, z),
+            +opening.width.toFixed(1),
+          )
+        }
+        svg += dim(
+          project(-opening.left * 0.75, y, opening.top - opening.height),
+          project(-opening.left * 0.75, y, opening.top),
+          opening.height,
+        )
+      }
     }
     overlay.innerHTML = svg
   }

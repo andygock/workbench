@@ -8,6 +8,24 @@ function close(value: number, reference: number, tolerance = 1e-6) {
   assert.ok(Math.abs(value - reference) < tolerance, `${value} differs from ${reference}`)
 }
 
+test("open front spans both end legs while the rear keeps intermediate supports", () => {
+  const desk = workbench.build({ ...workbench.defaults, openFront: true })
+  const loads = frameLoads(desk, 200)
+  assert.equal(desk.frontSpan, 2965)
+  assert.deepEqual(
+    loads.rails.map((r) => r.reactions.length),
+    [2, 4],
+  )
+  assert.deepEqual(
+    loads.reactions.slice(1, -1).map((r) => r.front),
+    ["-", "-"],
+  )
+  close(
+    loads.rails.flatMap((r) => r.reactions).reduce((a, b) => a + b, 0),
+    (200 + desk.upperMass) * 9.81,
+  )
+})
+
 test("simple and continuous spans match classical beam solutions", () => {
   const l = 1000,
     q = 2,

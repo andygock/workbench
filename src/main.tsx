@@ -80,7 +80,15 @@ class TabBoundary extends Component<{ children: ReactNode; page: string }> {
 const icons = [Box, Ruler, TableProperties, Scissors, Wallet, Scale]
 const money = (n: number) => n.toLocaleString("en-AU", { style: "currency", currency: "AUD" })
 
-function Settings({ p, set }: { p: Parameters; set: (next: Parameters) => void }) {
+function Settings({
+  p,
+  set,
+  opening,
+}: {
+  opening: ReturnType<typeof workbench.build>["opening"]
+  p: Parameters
+  set: (next: Parameters) => void
+}) {
   function field(key: keyof Parameters, label: string, min: number, max: number) {
     return (
       <Field
@@ -107,15 +115,23 @@ function Settings({ p, set }: { p: Parameters; set: (next: Parameters) => void }
         {field("length", "Length", 1200, 4800)}
         {field("depth", "Depth", Math.max(500, p.front + p.rear + 400), 1500)}
         {field("height", "Height", minimumHeight(p), 1300)}
+        <div className={s.row}>
+          {p.shelf ? "Shelf opening height" : "Floor opening height"}
+          <span>{opening.height} mm</span>
+        </div>
+        <div className={s.row}>
+          {opening.bays > 1 ? "Clear width per front bay" : "Clear front width"}
+          <span>{+opening.width.toFixed(1)} mm</span>
+        </div>
       </section>
       <section>
         <h3>Frame</h3>
         <div className={s.row}>
-          Centre leg pairs
+          {p.openFront ? "Rear centre legs" : "Centre leg pairs"}
           <div className={s.counter}>
             <button
               type="button"
-              title="Remove leg pair"
+              title={p.openFront ? "Remove rear leg" : "Remove leg pair"}
               disabled={!p.pairs}
               onClick={() => set({ ...p, pairs: p.pairs - 1 })}
             >
@@ -124,7 +140,7 @@ function Settings({ p, set }: { p: Parameters; set: (next: Parameters) => void }
             {p.pairs}
             <button
               type="button"
-              title="Add leg pair"
+              title={p.openFront ? "Add rear leg" : "Add leg pair"}
               disabled={p.pairs >= 4}
               onClick={() => set({ ...p, pairs: p.pairs + 1 })}
             >
@@ -132,6 +148,16 @@ function Settings({ p, set }: { p: Parameters; set: (next: Parameters) => void }
             </button>
           </div>
         </div>
+        <label className={s.toggle}>
+          Omit front centre legs
+          <input
+            type="checkbox"
+            role="switch"
+            aria-checked={p.openFront}
+            checked={p.openFront}
+            onChange={() => set({ ...p, openFront: !p.openFront })}
+          />
+        </label>
         <label className={s.row}>
           Timber section
           <select
@@ -166,6 +192,17 @@ function Settings({ p, set }: { p: Parameters; set: (next: Parameters) => void }
             />
           </label>
         ))}
+        <label className={s.toggle}>
+          <Layers />
+          Use own sheets
+          <input
+            type="checkbox"
+            role="switch"
+            aria-checked={p.ownSheets}
+            checked={p.ownSheets}
+            onChange={() => set({ ...p, ownSheets: !p.ownSheets })}
+          />
+        </label>
         {p.shelf && field("shelfTop", "Shelf height", 130, p.height - 310)}
       </section>
       <details>
@@ -351,7 +388,7 @@ function App() {
         </details>
       </header>
       <main>
-        <Settings p={p} set={set} />
+        <Settings opening={model.opening} p={p} set={set} />
         <article>
           <nav>
             {pages.map((item, i) => {
@@ -418,7 +455,7 @@ function App() {
                       <div className={s.lossSummary}>
                         <strong>{cost.loss.overall.toFixed(2)}% total loss by volume</strong>
                         <span>Timber {cost.loss.timber.percent.toFixed(2)}%</span>
-                        <span>Sheets {cost.loss.sheets.percent.toFixed(2)}%</span>
+                        {!p.ownSheets && <span>Sheets {cost.loss.sheets.percent.toFixed(2)}%</span>}
                       </div>
                     )}
                     {cost.error && (
@@ -484,8 +521,8 @@ function App() {
                       </table>
                     </div>
                     <p>
-                      Leg centres {model.pitch.toFixed(1)} mm apart. Maximum joist spacing on top{" "}
-                      {model.topPitch.toFixed(1)} mm
+                      {p.openFront ? "Rear leg" : "Leg"} centres {model.pitch.toFixed(1)} mm apart.
+                      Maximum joist spacing on top {model.topPitch.toFixed(1)} mm
                       {model.shelfPitch && `, shelf ${model.shelfPitch.toFixed(1)} mm`}. The last
                       joist sits inside the end leg.
                     </p>
@@ -533,6 +570,7 @@ function App() {
                     <p>
                       Includes {stock.kerf} mm saw kerf. Excludes end trimming, fasteners, finishes,
                       labour and delivery.
+                      {p.ownSheets && " Sheet stock supplied by you is excluded."}
                     </p>
                     <button
                       className={s.planLink}

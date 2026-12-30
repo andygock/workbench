@@ -83,7 +83,9 @@ export function Marks({ positions, t }: { positions: number[]; t: number }) {
 export function LegPositions({ model }: { model: Model }) {
   return (
     <div className={s.markout}>
-      <h3>Front · Leg pairs</h3>
+      <h3>
+        {model.frontSpan !== model.pitch ? "Rear legs viewed from front" : "Front · Leg pairs"}
+      </h3>
       <p>{datum}</p>
       <Diagram title="Front elevation with leg marks and centre spans" view={frontView(model)} />
       <p>{spanNote(model)}</p>

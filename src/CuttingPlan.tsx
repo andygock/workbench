@@ -107,8 +107,8 @@ export default function CuttingPlan({ result, kerf }: { result: Result; kerf: nu
       })}
       <p>
         Loss includes saw kerf and remaining offcuts as a percentage of purchased length or area. It
-        excludes machining inside each blank, including notches and angled ends. Crosscut sheets
-        before ripping to width.
+        excludes machining inside each blank, including notches and angled ends.
+        {result.sheetPlan.length > 0 && " Crosscut sheets before ripping to width."}
       </p>
     </>
   )

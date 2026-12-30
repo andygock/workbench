@@ -196,10 +196,12 @@ export function estimate(
   const sheets = packSheets(boards, products.board, options.kerf)
   const timberPlan = error || !longest ? [] : packTimber(pine, available, options.kerf)
   const plan = [...timberPlan, ...sheets.groups]
-  const rows = [...products.pine, products.board].map((product) => ({
-    ...product,
-    quantity: plan.filter((item) => item.product.id === product.id).length,
-  }))
+  const rows = (boards.length ? [...products.pine, products.board] : products.pine).map(
+    (product) => ({
+      ...product,
+      quantity: plan.filter((item) => item.product.id === product.id).length,
+    }),
+  )
   const timberLoss = materialLoss(timberPlan, true)
   const sheetLoss = materialLoss(sheets.groups, false)
   // Weight the two loss rates by purchased volume to combine unlike units.

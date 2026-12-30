@@ -5,10 +5,32 @@ import { geometry } from "./geometry.ts"
 import { estimate } from "./stock.ts"
 import { analyse, workbench } from "./workbench.ts"
 
-const model = workbench.build(workbench.defaults)
+const model = workbench.build({ ...workbench.defaults, braces: true })
 function close(value: number, expected: number, tolerance = 1e-6) {
   assert.ok(Math.abs(value - expected) < tolerance, `${value} differs from ${expected}`)
 }
+test("open front removes only intermediate front legs and their shelf notches", () => {
+  assert.equal(workbench.defaults.braces, false)
+  for (const shelf of [true, false]) {
+    const p = { ...workbench.defaults, shelf }
+    const full = workbench.build(p)
+    const desk = workbench.build({ ...p, openFront: true })
+    assert.equal(desk.opening.height, shelf ? 591 : 841)
+    assert.equal(desk.opening.width, 2930)
+    close(full.opening.width, 2965 / 3 - 35)
+    assert.equal(desk.cuts.find((c) => c.name === "Leg")?.quantity, 6)
+    assert.equal(desk.parts.length, full.parts.length - 2)
+    assert.deepEqual(desk.layout.frontStations, [0, 2965])
+    const board = desk.parts.find((part) => part.material === "board" && part.start === 231)
+    assert.equal(!!board, shelf)
+    if (board) {
+      const internal = board.profile.filter(([x]) => x > 36 && x < 2964)
+      assert.equal(internal.length, 8)
+      assert.ok(internal.every(([, y]) => y >= 559))
+    }
+  }
+})
+
 test("SolidCraft default mass, blank length and 200 kg rail results", () => {
   close(model.mass, 102.439762135)
   close(model.upperMass, 46.21872)
@@ -110,13 +132,13 @@ test("overhangs shorten frame stock and longer spans increase sag", () => {
 })
 test("warn on steep braces that cannot clear the upper frame", () => {
   assert.equal(model.braceClash, false)
-  const narrow = { ...workbench.defaults, length: 1200, pairs: 4 }
+  const narrow = { ...workbench.defaults, braces: true, length: 1200, pairs: 4 }
   assert.equal(workbench.build(narrow).braceClash, true)
   assert.equal(workbench.build({ ...narrow, braces: false }).braceClash, false)
 })
 
 test("raised shelves can make the rear and end braces intersect before the plumb cuts clash", () => {
-  const raised = { ...workbench.defaults, shelfTop: 640 }
+  const raised = { ...workbench.defaults, braces: true, shelfTop: 640 }
   for (const pairs of [0, 1, 2, 3, 4]) {
     const model = workbench.build({ ...raised, pairs })
     assert.equal(model.braceClash, true)
@@ -127,6 +149,7 @@ test("raised shelves can make the rear and end braces intersect before the plumb
   assert.equal(workbench.build({ ...raised, shelfTop: 568 }).braceClash, true)
   const compact = workbench.build({
     ...workbench.defaults,
+    braces: true,
     length: 1200,
     end: 200,
     pairs: 4,

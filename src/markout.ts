@@ -21,7 +21,9 @@ export const mark = (n: number) => String(+n.toFixed(1))
 export const datum =
   "All dimensions in mm. Face the front and measure from the left end of the frame, excluding worktop overhangs. Mark both rails from the same end."
 export const spanNote = (m: Model) =>
-  `The load calculation uses ${m.pitch.toFixed(1)} mm between leg centres. Measure each left edge from zero.`
+  m.frontSpan !== m.pitch
+    ? `Mark all rear legs as shown. Only fit the two end legs at the front, ${mark(m.frontSpan)} mm apart on centre.`
+    : `The load calculation uses ${m.pitch.toFixed(1)} mm between leg centres. Measure each left edge from zero.`
 
 /** Use paper millimetres for text and leaders, independently of the timber scale.
  * Both the browser SVG and the PDF consume the same drawing primitives. */
@@ -188,7 +190,9 @@ export function topView({ layout: l, fl }: Model, positions: number[]): Drawing 
   d.overall(x, y, width, fd * s, fl, fd)
   for (const side of [0, fd - t]) d.box(x, y + side * s, width, t * s)
   for (const station of l.stations) {
-    for (const start of [t, fd - w]) d.box(x + station * s, y + start * s, t * s, (w - t) * s)
+    d.box(x + station * s, y + t * s, t * s, (w - t) * s)
+    if (l.frontStations.includes(station))
+      d.box(x + station * s, y + (fd - w) * s, t * s, (w - t) * s)
   }
   const fanOut = positions.some((pos, i) => i > 0 && (pos - positions[i - 1]) * s < 4)
   for (const [i, offset] of positions.entries()) {

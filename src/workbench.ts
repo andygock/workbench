@@ -13,7 +13,9 @@ const defaults = {
   height: 950,
   pairs: 2,
   shelf: true,
-  braces: true,
+  braces: false,
+  openFront: false,
+  ownSheets: false,
   shelfTop: 250,
   front: 75,
   rear: 75,
@@ -92,10 +94,12 @@ function build(p: Parameters) {
     parts.push({ profile, axis, start, offset, depth: material === "pine" ? t : deck, material })
   }
   const stations = Array.from({ length: bays + 1 }, (_, i) => i * pitch)
+  const frontStations = p.openFront ? [stations[0], stations[bays]] : stations
+  const legCount = stations.length + frontStations.length
   timber(
     "Leg",
     leg,
-    stations.length * 2,
+    legCount,
     `${t} × ${w} mm top rebate${shelf ? `, ${t} × ${w} mm housing at ${shelfZ} mm from foot` : ""}`,
   )
   const legShape: Point[] = [
@@ -109,7 +113,7 @@ function build(p: Parameters) {
   if (shelf) legShape.push([0, shelfZ + w], [t, shelfZ + w], [t, shelfZ], [0, shelfZ])
   for (const x of stations) {
     const dx = (x / (fl - t) - 0.5) * 320
-    add(legShape, 0, x, [dx, 0, 0])
+    if (frontStations.includes(x)) add(legShape, 0, x, [dx, 0, 0])
     add(
       legShape.map(([y, z]) => [fd - y, z]),
       0,
@@ -169,20 +173,28 @@ function build(p: Parameters) {
   )
   const deckMass = length * depth * deck * board
   const upperMass = upper.mass + deckMass
-  let mass = upperMass + stations.length * 2 * (leg - t * (shelf ? 2 : 1)) * area * pine
+  let mass = upperMass + legCount * (leg - t * (shelf ? 2 : 1)) * area * pine
   if (lower) {
-    const edge: Point[] = []
     let removed = 0
-    for (const x of stations) {
-      const a = Math.max(0, x - 1),
-        b = Math.min(fl, x + t + 1)
-      if (a > 0) edge.push([a, 0])
-      edge.push([a, w + 1], [b, w + 1])
-      if (b < fl) edge.push([b, 0])
-      removed += (b - a) * (w + 1)
+    function shelfEdge(legs: number[]) {
+      const edge: Point[] = []
+      for (const x of legs) {
+        const a = Math.max(0, x - 1),
+          b = Math.min(fl, x + t + 1)
+        if (a > 0) edge.push([a, 0])
+        edge.push([a, w + 1], [b, w + 1])
+        if (b < fl) edge.push([b, 0])
+        removed += (b - a) * (w + 1)
+      }
+      return edge
     }
     add(
-      [...edge, ...edge.reverse().map<Point>(([x, y]) => [x, fd - y])],
+      [
+        ...shelfEdge(frontStations),
+        ...shelfEdge(stations)
+          .reverse()
+          .map<Point>(([x, y]) => [x, fd - y]),
+      ],
       2,
       shelfZ + w,
       [0, 0, shelfSheetZ - shelfZ - w],
@@ -200,11 +212,11 @@ function build(p: Parameters) {
           ? `, ${t + 2} × ${w + 1} mm internal notches centred at ${stations
               .slice(1, -1)
               .map((x) => (x + t / 2).toFixed(1))
-              .join(", ")} mm from left`
+              .join(", ")} mm from left${p.openFront ? ", rear edge only" : ""}`
           : ""
       }`,
     })
-    mass += lower.mass + (fl * fd - 2 * removed) * deck * board
+    mass += lower.mass + (fl * fd - removed) * deck * board
   }
   // A plumb cut projects more than the stock width vertically on steep braces.
   let braceWarning = ""
@@ -256,7 +268,14 @@ function build(p: Parameters) {
       braceWarning =
         "Insufficient brace clearance. Increase frame depth or leg spacing, or reduce the brace rise before cutting."
   }
-  const assembly: Assembly = { parts, cuts, size: [length, depth, height], mass }
+  const frontSpan = (fl - t) / (frontStations.length - 1)
+  // Supplied sheets remain fitted, including their mass and load contribution.
+  const assembly: Assembly = {
+    parts,
+    cuts: p.ownSheets ? cuts.filter((c) => c.material !== "board") : cuts,
+    size: [length, depth, height],
+    mass,
+  }
   return {
     ...assembly,
     layout: {
@@ -267,6 +286,7 @@ function build(p: Parameters) {
       topZ,
       shelfZ,
       stations,
+      frontStations,
       braces,
       low,
       high,
@@ -284,6 +304,13 @@ function build(p: Parameters) {
     braceClash: !!braceWarning,
     braceWarning,
     pitch,
+    frontSpan,
+    opening: {
+      height: topZ - (shelf ? shelfTop : 0),
+      width: frontSpan - t,
+      left: t,
+      bays: frontStations.length - 1,
+    },
     fl,
     topPitch: upper.spacing,
     shelfPitch: lower?.spacing,
@@ -302,7 +329,7 @@ export const stressNote = `The original model chose ${referenceStress} MPa as a 
  * This bending comparison does not establish a safe working load.
  */
 export function analyse(
-  { upperMass, pitch, fl, section: size }: ReturnType<typeof build>,
+  { upperMass, frontSpan: pitch, fl, section: size }: ReturnType<typeof build>,
   payload: number,
 ) {
   const { w, t } = sections[size]
