@@ -1,0 +1,2616 @@
+{
+  "appearances": {
+    "bodies": {
+      "Front Left leg": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Front Shelf rail": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Front Top rail": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Left end diagonal": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Rear Left leg": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Rear Shelf rail": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Rear Top rail": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Rear diagonal left": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Right end diagonal": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Shelf joist 1": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Shelf joist 7": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Top joist 1": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Top joist 7": {
+        "color": [201, 156, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Yellow tongue shelf": {
+        "color": [219, 185, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      },
+      "Yellow tongue worktop": {
+        "color": [219, 185, 103],
+        "name": "Custom",
+        "opacity": 1.0
+      }
+    }
+  },
+  "components": [
+    {
+      "id": 117,
+      "identification_color_index": 0,
+      "metadata": {
+        "bom_quantity": "LegH",
+        "description": "Leg, upper rebate and shelf housing",
+        "material": "Framing timber",
+        "part_number_expression": "'01-LEG ' + number(LegH/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm'"
+      },
+      "name": "Front Left leg",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 123,
+      "identification_color_index": 3,
+      "metadata": {
+        "bom_quantity": "FL",
+        "description": "Long rail",
+        "material": "Framing timber",
+        "part_number_expression": "'02-RAIL ' + number(FL/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm'"
+      },
+      "name": "Front Top rail",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 125,
+      "identification_color_index": 4,
+      "metadata": {
+        "bom_quantity": "FL",
+        "description": "Long rail",
+        "material": "Framing timber",
+        "part_number_expression": "'02-RAIL ' + number(FL/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm'"
+      },
+      "name": "Front Shelf rail",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 127,
+      "identification_color_index": 5,
+      "metadata": {
+        "bom_quantity": "LegH",
+        "description": "Leg, upper rebate and shelf housing",
+        "material": "Framing timber",
+        "part_number_expression": "'01-LEG ' + number(LegH/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm'"
+      },
+      "name": "Rear Left leg",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 133,
+      "identification_color_index": 8,
+      "metadata": {
+        "bom_quantity": "FL",
+        "description": "Long rail",
+        "material": "Framing timber",
+        "part_number_expression": "'02-RAIL ' + number(FL/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm'"
+      },
+      "name": "Rear Top rail",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 135,
+      "identification_color_index": 9,
+      "metadata": {
+        "bom_quantity": "FL",
+        "description": "Long rail",
+        "material": "Framing timber",
+        "part_number_expression": "'02-RAIL ' + number(FL/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm'"
+      },
+      "name": "Rear Shelf rail",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 137,
+      "identification_color_index": 10,
+      "metadata": {
+        "bom_quantity": "JoistLen",
+        "description": "Top square-ended crossmember",
+        "material": "Framing timber",
+        "part_number_expression": "'03-TOP ' + number(JoistLen/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm'"
+      },
+      "name": "Top joist 1",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 139,
+      "identification_color_index": 11,
+      "metadata": {
+        "bom_quantity": "JoistLen",
+        "description": "Shelf square-ended crossmember",
+        "material": "Framing timber",
+        "part_number_expression": "'03-SHELF ' + number(JoistLen/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm'"
+      },
+      "name": "Shelf joist 1",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 161,
+      "identification_color_index": 22,
+      "metadata": {
+        "bom_quantity": "JoistLen",
+        "description": "Top square-ended crossmember",
+        "material": "Framing timber",
+        "part_number_expression": "'03-TOP ' + number(JoistLen/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm'"
+      },
+      "name": "Top joist 7",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 163,
+      "identification_color_index": 23,
+      "metadata": {
+        "bom_quantity": "JoistLen",
+        "description": "Shelf square-ended crossmember",
+        "material": "Framing timber",
+        "part_number_expression": "'03-SHELF ' + number(JoistLen/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm'"
+      },
+      "name": "Shelf joist 7",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 165,
+      "identification_color_index": 24,
+      "metadata": {
+        "description": "Worktop sheet",
+        "material": "Yellow tongue flooring",
+        "part_number_expression": "'06-TOP ' + number(L/1 mm,0) + ' x ' + number(D/1 mm,0) + ' x ' + number(Deck/1 mm,0) + ' mm'"
+      },
+      "name": "Yellow tongue worktop",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "square metre",
+        "Unit cost (AUD)": "26.16"
+      }
+    },
+    {
+      "id": 167,
+      "identification_color_index": 25,
+      "metadata": {
+        "description": "Shelf sheet, scribed around posts",
+        "material": "Yellow tongue flooring",
+        "part_number_expression": "'07-SHELF ' + number(FL/1 mm,0) + ' x ' + number(FD/1 mm,0) + ' x ' + number(Deck/1 mm,0) + ' mm'"
+      },
+      "name": "Yellow tongue shelf",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "square metre",
+        "Unit cost (AUD)": "26.16"
+      }
+    },
+    {
+      "id": 169,
+      "identification_color_index": 26,
+      "metadata": {
+        "bom_quantity": "RearBlank",
+        "description": "Rear brace, parallel plumb cuts",
+        "material": "Framing timber",
+        "part_number_expression": "'04-REAR ' + number(RearBlank/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm, ' + number(RearAngle/1 deg,1) + ' deg off square'"
+      },
+      "name": "Rear diagonal left",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 173,
+      "identification_color_index": 28,
+      "metadata": {
+        "bom_quantity": "SideBlank",
+        "description": "Side brace, parallel plumb cuts",
+        "material": "Framing timber",
+        "part_number_expression": "'05-END ' + number(SideBlank/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm, ' + number(SideAngle/1 deg,1) + ' deg off square'"
+      },
+      "name": "Left end diagonal",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    },
+    {
+      "id": 175,
+      "identification_color_index": 29,
+      "metadata": {
+        "bom_quantity": "SideBlank",
+        "description": "Side brace, parallel plumb cuts",
+        "material": "Framing timber",
+        "part_number_expression": "'05-END ' + number(SideBlank/1 mm,1) + ' x ' + number(W/1 mm,0) + ' x ' + number(T/1 mm,0) + ' mm, ' + number(SideAngle/1 deg,1) + ' deg off square'"
+      },
+      "name": "Right end diagonal",
+      "parent": 0,
+      "properties": {
+        "Cost unit": "linear metre",
+        "Unit cost (AUD)": "4.80"
+      }
+    }
+  ],
+  "configs": {
+    "active": "Default",
+    "columns": [
+      {
+        "param": "ShelfOn"
+      },
+      {
+        "suppress": 3
+      },
+      {
+        "suppress": 14
+      },
+      {
+        "suppress": 11
+      },
+      {
+        "suppress": 22
+      },
+      {
+        "suppress": 28
+      },
+      {
+        "suppress": 88
+      },
+      {
+        "suppress": 94
+      },
+      {
+        "suppress": 95
+      },
+      {
+        "suppress": 96
+      },
+      {
+        "suppress": 207
+      },
+      {
+        "param": "BracesOn"
+      },
+      {
+        "suppress": 101
+      },
+      {
+        "suppress": 102
+      },
+      {
+        "suppress": 103
+      },
+      {
+        "suppress": 104
+      },
+      {
+        "suppress": 109
+      },
+      {
+        "suppress": 110
+      },
+      {
+        "suppress": 111
+      },
+      {
+        "suppress": 112
+      },
+      {
+        "suppress": 113
+      },
+      {
+        "suppress": 114
+      },
+      {
+        "suppress": 115
+      },
+      {
+        "suppress": 116
+      },
+      {
+        "suppress": 257
+      },
+      {
+        "suppress": 279
+      },
+      {
+        "suppress": 312
+      },
+      {
+        "suppress": 315
+      }
+    ],
+    "rows": [
+      {
+        "cells": [
+          "1",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "1",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false"
+        ],
+        "id": 242,
+        "name": "Default"
+      }
+    ],
+    "rules": [
+      {
+        "condition": {
+          "type": "always"
+        },
+        "effect": {
+          "expressions": ["0", "1"],
+          "parameter": "ShelfOn",
+          "type": "allow_parameter_values"
+        },
+        "enabled": true,
+        "enforce_on_edit": true,
+        "id": "ShelfSwitch",
+        "length_unit": "mm",
+        "name": "Shelf on or off"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 3,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf3_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 3 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 3,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf3_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 3 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 14,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf14_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 14 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 14,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf14_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 14 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 11,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf11_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 11 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 11,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf11_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 11 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 22,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf22_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 22 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 22,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf22_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 22 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 28,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf28_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 28 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 28,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf28_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 28 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 88,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf88_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 88 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 88,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf88_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 88 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 94,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf94_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 94 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 94,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf94_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 94 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 95,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf95_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 95 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 95,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf95_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 95 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 96,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf96_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 96 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 96,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf96_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 96 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 207,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf207_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 207 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 207,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf207_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 207 on"
+      },
+      {
+        "condition": {
+          "type": "always"
+        },
+        "effect": {
+          "expressions": ["0", "1"],
+          "parameter": "BracesOn",
+          "type": "allow_parameter_values"
+        },
+        "enabled": true,
+        "enforce_on_edit": true,
+        "id": "BracesSwitch",
+        "length_unit": "mm",
+        "name": "Braces on or off"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 101,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces101_0",
+        "length_unit": "mm",
+        "name": "Brace feature 101 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 101,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces101_1",
+        "length_unit": "mm",
+        "name": "Brace feature 101 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 102,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces102_0",
+        "length_unit": "mm",
+        "name": "Brace feature 102 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 102,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces102_1",
+        "length_unit": "mm",
+        "name": "Brace feature 102 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 103,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces103_0",
+        "length_unit": "mm",
+        "name": "Brace feature 103 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 103,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces103_1",
+        "length_unit": "mm",
+        "name": "Brace feature 103 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 104,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces104_0",
+        "length_unit": "mm",
+        "name": "Brace feature 104 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 104,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces104_1",
+        "length_unit": "mm",
+        "name": "Brace feature 104 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 109,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces109_0",
+        "length_unit": "mm",
+        "name": "Brace feature 109 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 109,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces109_1",
+        "length_unit": "mm",
+        "name": "Brace feature 109 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 110,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces110_0",
+        "length_unit": "mm",
+        "name": "Brace feature 110 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 110,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces110_1",
+        "length_unit": "mm",
+        "name": "Brace feature 110 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 111,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces111_0",
+        "length_unit": "mm",
+        "name": "Brace feature 111 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 111,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces111_1",
+        "length_unit": "mm",
+        "name": "Brace feature 111 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 112,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces112_0",
+        "length_unit": "mm",
+        "name": "Brace feature 112 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 112,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces112_1",
+        "length_unit": "mm",
+        "name": "Brace feature 112 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 113,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces113_0",
+        "length_unit": "mm",
+        "name": "Brace feature 113 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 113,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces113_1",
+        "length_unit": "mm",
+        "name": "Brace feature 113 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 114,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces114_0",
+        "length_unit": "mm",
+        "name": "Brace feature 114 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 114,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces114_1",
+        "length_unit": "mm",
+        "name": "Brace feature 114 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 115,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces115_0",
+        "length_unit": "mm",
+        "name": "Brace feature 115 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 115,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces115_1",
+        "length_unit": "mm",
+        "name": "Brace feature 115 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 116,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces116_0",
+        "length_unit": "mm",
+        "name": "Brace feature 116 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 116,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces116_1",
+        "length_unit": "mm",
+        "name": "Brace feature 116 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 257,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Braces257_0",
+        "length_unit": "mm",
+        "name": "Brace feature 257 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "BracesOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 257,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Braces257_1",
+        "length_unit": "mm",
+        "name": "Brace feature 257 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 279,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf279_0",
+        "length_unit": "mm",
+        "name": "Shelf joist pattern off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 279,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf279_1",
+        "length_unit": "mm",
+        "name": "Shelf joist pattern on"
+      },
+      {
+        "condition": {
+          "type": "always"
+        },
+        "effect": {
+          "expressions": ["0", "1"],
+          "parameter": "FrontCentreLegsOn",
+          "type": "allow_parameter_values"
+        },
+        "enabled": true,
+        "enforce_on_edit": true,
+        "id": "FrontCentreLegsSwitch",
+        "length_unit": "mm",
+        "name": "FrontCentreLegs on or off"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 312,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf312_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 312 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 312,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf312_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 312 on"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 315,
+          "type": "drive_suppression",
+          "value": true
+        },
+        "enabled": true,
+        "id": "Shelf315_0",
+        "length_unit": "mm",
+        "name": "Shelf feature 315 off"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "ShelfOn",
+          "type": "parameter"
+        },
+        "effect": {
+          "feature": 315,
+          "type": "drive_suppression",
+          "value": false
+        },
+        "enabled": true,
+        "id": "Shelf315_1",
+        "length_unit": "mm",
+        "name": "Shelf feature 315 on"
+      }
+    ]
+  },
+  "favorites": [
+    "BracesOn",
+    "CentreLegPairs",
+    "D",
+    "EndOH",
+    "FrontOH",
+    "H",
+    "L",
+    "RailPayload",
+    "RailSag",
+    "RearOH",
+    "ShelfJoistCount",
+    "ShelfMaxSpacing",
+    "ShelfOn",
+    "ShelfTop",
+    "TestPayload",
+    "TopJoistCount",
+    "TopMaxSpacing",
+    "TotalMass",
+    "TotalTimberLength",
+    "FrontCentreLegsOn"
+  ],
+  "features": [
+    {
+      "body_names": ["Front Left leg"],
+      "component": 117,
+      "corner": ["0 mm", "0 mm", 0.0],
+      "height": "LegH",
+      "id": 1,
+      "length": "T",
+      "name": "Front Left leg",
+      "operation": "new_body",
+      "param_names": ["d1", "d2", "d3"],
+      "requested_body_names": ["Front Left leg"],
+      "suppressed": false,
+      "type": "box",
+      "width": "W"
+    },
+    {
+      "component": 117,
+      "corner": ["0 mm", "0 mm", "TopZ"],
+      "height": "W",
+      "id": 2,
+      "length": "T",
+      "name": "Front Left leg upper rail rebate",
+      "name_kept_by": [],
+      "operation": "cut",
+      "param_names": ["d4", "d5", "d6"],
+      "participants": ["Front Left leg"],
+      "suppressed": false,
+      "type": "box",
+      "width": "T"
+    },
+    {
+      "component": 117,
+      "corner": ["0 mm", "0 mm", "ShelfZ"],
+      "height": "W",
+      "id": 3,
+      "length": "T",
+      "name": "Front Left leg shelf rail housing",
+      "name_kept_by": [],
+      "operation": "cut",
+      "param_names": ["d7", "d8", "d9"],
+      "participants": ["Front Left leg"],
+      "suppressed": false,
+      "type": "box",
+      "width": "T"
+    },
+    {
+      "body_names": ["Front Top rail"],
+      "component": 123,
+      "corner": [0.0, "0 mm", "TopZ"],
+      "height": "W",
+      "id": 10,
+      "length": "FL",
+      "name": "Front Top rail",
+      "operation": "new_body",
+      "param_names": ["d28", "d29", "d30"],
+      "requested_body_names": ["Front Top rail"],
+      "suppressed": false,
+      "type": "box",
+      "width": "T"
+    },
+    {
+      "body_names": ["Front Shelf rail"],
+      "component": 125,
+      "corner": [0.0, "0 mm", "ShelfZ"],
+      "height": "W",
+      "id": 11,
+      "length": "FL",
+      "name": "Front Shelf rail",
+      "operation": "new_body",
+      "param_names": ["d31", "d32", "d33"],
+      "requested_body_names": ["Front Shelf rail"],
+      "suppressed": false,
+      "type": "box",
+      "width": "T"
+    },
+    {
+      "body_names": ["Rear Left leg"],
+      "component": 127,
+      "corner": ["0 mm", "FD-W", 0.0],
+      "height": "LegH",
+      "id": 12,
+      "length": "T",
+      "name": "Rear Left leg",
+      "operation": "new_body",
+      "param_names": ["d34", "d35", "d36"],
+      "requested_body_names": ["Rear Left leg"],
+      "suppressed": false,
+      "type": "box",
+      "width": "W"
+    },
+    {
+      "component": 127,
+      "corner": ["0 mm", "FD-T", "TopZ"],
+      "height": "W",
+      "id": 13,
+      "length": "T",
+      "name": "Rear Left leg upper rail rebate",
+      "name_kept_by": [],
+      "operation": "cut",
+      "param_names": ["d37", "d38", "d39"],
+      "participants": ["Rear Left leg"],
+      "suppressed": false,
+      "type": "box",
+      "width": "T"
+    },
+    {
+      "component": 127,
+      "corner": ["0 mm", "FD-T", "ShelfZ"],
+      "height": "W",
+      "id": 14,
+      "length": "T",
+      "name": "Rear Left leg shelf rail housing",
+      "name_kept_by": [],
+      "operation": "cut",
+      "param_names": ["d40", "d41", "d42"],
+      "participants": ["Rear Left leg"],
+      "suppressed": false,
+      "type": "box",
+      "width": "T"
+    },
+    {
+      "body_names": ["Rear Top rail"],
+      "component": 133,
+      "corner": [0.0, "FD-T", "TopZ"],
+      "height": "W",
+      "id": 21,
+      "length": "FL",
+      "name": "Rear Top rail",
+      "operation": "new_body",
+      "param_names": ["d61", "d62", "d63"],
+      "requested_body_names": ["Rear Top rail"],
+      "suppressed": false,
+      "type": "box",
+      "width": "T"
+    },
+    {
+      "body_names": ["Rear Shelf rail"],
+      "component": 135,
+      "corner": [0.0, "FD-T", "ShelfZ"],
+      "height": "W",
+      "id": 22,
+      "length": "FL",
+      "name": "Rear Shelf rail",
+      "operation": "new_body",
+      "param_names": ["d64", "d65", "d66"],
+      "requested_body_names": ["Rear Shelf rail"],
+      "suppressed": false,
+      "type": "box",
+      "width": "T"
+    },
+    {
+      "body_names": ["Top joist 1"],
+      "component": 137,
+      "corner": ["T", "T", "TopZ"],
+      "height": "W",
+      "id": 23,
+      "length": "T",
+      "name": "Top joist 1",
+      "operation": "new_body",
+      "param_names": ["d67", "d68", "d69"],
+      "requested_body_names": ["Top joist 1"],
+      "suppressed": false,
+      "type": "box",
+      "width": "JoistLen"
+    },
+    {
+      "body_names": ["Shelf joist 1"],
+      "component": 139,
+      "corner": ["T", "T", "ShelfZ"],
+      "height": "W",
+      "id": 28,
+      "length": "T",
+      "name": "Shelf joist 1",
+      "operation": "new_body",
+      "param_names": ["d82", "d83", "d84"],
+      "requested_body_names": ["Shelf joist 1"],
+      "suppressed": false,
+      "type": "box",
+      "width": "JoistLen"
+    },
+    {
+      "body_names": ["Top joist 7"],
+      "component": 161,
+      "corner": ["FL-2*T", "T", "TopZ"],
+      "height": "W",
+      "id": 83,
+      "length": "T",
+      "name": "Top joist 7",
+      "operation": "new_body",
+      "param_names": ["d247", "d248", "d249"],
+      "requested_body_names": ["Top joist 7"],
+      "suppressed": false,
+      "type": "box",
+      "width": "JoistLen"
+    },
+    {
+      "body_names": ["Shelf joist 7"],
+      "component": 163,
+      "corner": ["FL-2*T", "T", "ShelfZ"],
+      "height": "W",
+      "id": 88,
+      "length": "T",
+      "name": "Shelf joist 7",
+      "operation": "new_body",
+      "param_names": ["d262", "d263", "d264"],
+      "requested_body_names": ["Shelf joist 7"],
+      "suppressed": false,
+      "type": "box",
+      "width": "JoistLen"
+    },
+    {
+      "body_names": ["Yellow tongue worktop"],
+      "component": 165,
+      "corner": ["-EndOH", "-FrontOH", "LegH"],
+      "height": "Deck",
+      "id": 93,
+      "length": "L",
+      "name": "Yellow tongue worktop",
+      "operation": "new_body",
+      "param_names": ["d277", "d278", "d279"],
+      "requested_body_names": ["Yellow tongue worktop"],
+      "suppressed": false,
+      "type": "box",
+      "width": "D"
+    },
+    {
+      "body_names": ["Yellow tongue shelf"],
+      "component": 167,
+      "corner": [0.0, 0.0, "ShelfTop-Deck"],
+      "height": "Deck",
+      "id": 94,
+      "length": "FL",
+      "name": "Yellow tongue shelf",
+      "operation": "new_body",
+      "param_names": ["d280", "d281", "d282"],
+      "requested_body_names": ["Yellow tongue shelf"],
+      "suppressed": false,
+      "type": "box",
+      "width": "FD"
+    },
+    {
+      "component": 167,
+      "corner": ["(0 mm)-ShelfFit", "-ShelfFit", "ShelfTop-Deck"],
+      "height": "Deck",
+      "id": 95,
+      "length": "T+2*ShelfFit",
+      "name": "Shelf notch Front Left",
+      "name_kept_by": [],
+      "operation": "cut",
+      "param_names": ["d283", "d284", "d285"],
+      "participants": ["Yellow tongue shelf"],
+      "suppressed": false,
+      "type": "box",
+      "width": "W+2*ShelfFit"
+    },
+    {
+      "component": 167,
+      "corner": ["(0 mm)-ShelfFit", "FD-W-ShelfFit", "ShelfTop-Deck"],
+      "height": "Deck",
+      "id": 96,
+      "length": "T+2*ShelfFit",
+      "name": "Shelf notch Rear Left",
+      "name_kept_by": [],
+      "operation": "cut",
+      "param_names": ["d286", "d287", "d288"],
+      "participants": ["Yellow tongue shelf"],
+      "suppressed": false,
+      "type": "box",
+      "width": "W+2*ShelfFit"
+    },
+    {
+      "blend_copies_together": true,
+      "component": 167,
+      "features": [96],
+      "id": 207,
+      "name": "Rear shelf notches",
+      "param_names": ["d70", "d71"],
+      "pattern": {
+        "count1": "CentreLegPairs+2",
+        "dir1": [1.0, 0.0, 0.0],
+        "spacing1": "LegPitch",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "blend_copies_together": true,
+      "component": 167,
+      "features": [95],
+      "id": 312,
+      "name": "Front shelf notches",
+      "param_names": ["d403", "d404"],
+      "pattern": {
+        "count1": "2+CentreLegPairs*FrontCentreLegsOn",
+        "dir1": [1.0, 0.0, 0.0],
+        "spacing1": "FrontSpan",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "body_names": ["Rear diagonal left"],
+      "component": 169,
+      "corner": ["-W", 0.0, "-W/2"],
+      "height": "W",
+      "id": 101,
+      "length": "RearEdge+2*W",
+      "name": "Rear diagonal left",
+      "operation": "new_body",
+      "param_names": ["d301", "d302", "d303"],
+      "requested_body_names": ["Rear diagonal left"],
+      "suppressed": false,
+      "type": "box",
+      "width": "T"
+    },
+    {
+      "angle": "RearAngle",
+      "bodies": ["Rear diagonal left"],
+      "component": 169,
+      "id": 102,
+      "name": "Incline Rear diagonal left",
+      "param_names": ["d304", "d305", "d306", "d307"],
+      "rotate_axis": [0.0, -1.0, 0.0],
+      "suppressed": false,
+      "translate": ["0 mm", "FD-W-T", "BraceLow"],
+      "type": "move"
+    },
+    {
+      "component": 169,
+      "corner": ["-2*W", "FD-W-T", 0.0],
+      "height": "H",
+      "id": 103,
+      "length": "2*W",
+      "name": "Rear diagonal left left plumb cut",
+      "name_kept_by": [],
+      "operation": "cut",
+      "param_names": ["d308", "d309", "d310"],
+      "participants": ["Rear diagonal left"],
+      "suppressed": false,
+      "type": "box",
+      "width": "T"
+    },
+    {
+      "body_names": ["Rear diagonal left (1)"],
+      "component": 169,
+      "corner": ["RearSpan", "FD-W-T", 0.0],
+      "height": "H",
+      "id": 104,
+      "length": "2*W",
+      "name": "Rear brace right plumb cut",
+      "name_kept_by": [[101, "F104:-z"]],
+      "operation": "cut",
+      "param_names": ["d311", "d312", "d313"],
+      "participants": ["Rear diagonal left"],
+      "suppressed": false,
+      "type": "box",
+      "width": "T"
+    },
+    {
+      "body_names": ["Left end diagonal"],
+      "component": 173,
+      "corner": [0.0, "-W", "-W/2"],
+      "height": "W",
+      "id": 109,
+      "length": "T",
+      "name": "Left end diagonal",
+      "operation": "new_body",
+      "param_names": ["d327", "d328", "d329"],
+      "requested_body_names": ["Left end diagonal"],
+      "suppressed": false,
+      "type": "box",
+      "width": "SideEdge+2*W"
+    },
+    {
+      "angle": "SideAngle",
+      "bodies": ["Left end diagonal"],
+      "component": 173,
+      "id": 110,
+      "name": "Incline Left end diagonal",
+      "param_names": ["d330", "d331", "d332", "d333"],
+      "rotate_axis": [1.0, 0.0, 0.0],
+      "suppressed": false,
+      "translate": ["T", "0", "BraceLow"],
+      "type": "move"
+    },
+    {
+      "component": 173,
+      "corner": ["T", "-2*W", 0.0],
+      "height": "H",
+      "id": 111,
+      "length": "T",
+      "name": "Left end diagonal front plumb cut",
+      "name_kept_by": [],
+      "operation": "cut",
+      "param_names": ["d334", "d335", "d336"],
+      "participants": ["Left end diagonal"],
+      "suppressed": false,
+      "type": "box",
+      "width": "2*W"
+    },
+    {
+      "body_names": ["Left end diagonal (1)"],
+      "component": 173,
+      "corner": ["T", "FD", 0.0],
+      "height": "H",
+      "id": 112,
+      "length": "T",
+      "name": "Left end brace rear plumb cut",
+      "name_kept_by": [[109, "F112:-z"]],
+      "operation": "cut",
+      "param_names": ["d337", "d338", "d339"],
+      "participants": ["Left end diagonal"],
+      "suppressed": false,
+      "type": "box",
+      "width": "2*W"
+    },
+    {
+      "body_names": ["Right end diagonal"],
+      "component": 175,
+      "corner": [0.0, "-W", "-W/2"],
+      "height": "W",
+      "id": 113,
+      "length": "T",
+      "name": "Right end diagonal",
+      "operation": "new_body",
+      "param_names": ["d340", "d341", "d342"],
+      "requested_body_names": ["Right end diagonal"],
+      "suppressed": false,
+      "type": "box",
+      "width": "SideEdge+2*W"
+    },
+    {
+      "angle": "-SideAngle",
+      "bodies": ["Right end diagonal"],
+      "component": 175,
+      "id": 114,
+      "name": "Incline Right end diagonal",
+      "param_names": ["d343", "d344", "d345", "d346"],
+      "rotate_axis": [1.0, 0.0, 0.0],
+      "suppressed": false,
+      "translate": ["FL-2*T", "0", "BraceHigh"],
+      "type": "move"
+    },
+    {
+      "component": 175,
+      "corner": ["FL-2*T", "-2*W", 0.0],
+      "height": "H",
+      "id": 115,
+      "length": "T",
+      "name": "Right end diagonal front plumb cut",
+      "name_kept_by": [],
+      "operation": "cut",
+      "param_names": ["d347", "d348", "d349"],
+      "participants": ["Right end diagonal"],
+      "suppressed": false,
+      "type": "box",
+      "width": "2*W"
+    },
+    {
+      "body_names": ["Right end diagonal (1)"],
+      "component": 175,
+      "corner": ["FL-2*T", "FD", 0.0],
+      "height": "H",
+      "id": 116,
+      "length": "T",
+      "name": "Right end brace rear plumb cut",
+      "name_kept_by": [[113, "F116:-z"]],
+      "operation": "cut",
+      "param_names": ["d350", "d351", "d352"],
+      "participants": ["Right end diagonal"],
+      "suppressed": false,
+      "type": "box",
+      "width": "2*W"
+    },
+    {
+      "blend_copies_together": true,
+      "components": [127],
+      "features": [],
+      "id": 246,
+      "name": "Rear legs",
+      "occurrences": [],
+      "param_names": ["d10", "d11"],
+      "pattern": {
+        "count1": "CentreLegPairs+2",
+        "dir1": [1.0, 0.0, 0.0],
+        "spacing1": "LegPitch",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "blend_copies_together": true,
+      "components": [117],
+      "features": [],
+      "id": 313,
+      "name": "Front legs",
+      "occurrences": [],
+      "param_names": ["d401", "d402"],
+      "pattern": {
+        "count1": "2+CentreLegPairs*FrontCentreLegsOn",
+        "dir1": [1.0, 0.0, 0.0],
+        "spacing1": "FrontSpan",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "blend_copies_together": true,
+      "components": [169],
+      "features": [],
+      "id": 257,
+      "name": "Outer rear braces",
+      "occurrences": [],
+      "param_names": ["d12", "d13"],
+      "pattern": {
+        "count1": "RearCount",
+        "dir1": [1.0, 0.0, 0.0],
+        "spacing1": "max(T,FL-RearSpan)",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "blend_copies_together": true,
+      "components": [137],
+      "features": [],
+      "id": 270,
+      "name": "Top joist pattern",
+      "occurrences": [],
+      "param_names": ["d14", "d15"],
+      "pattern": {
+        "count1": "(CentreLegPairs+1-TopTightEnd)*TopDivisions+TopTightEnd-TopInset*CentreLegPairs",
+        "dir1": [1.0, 0.0, 0.0],
+        "spacing1": "TopJoistPitch*(1+TopInset)",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "blend_copies_together": true,
+      "components": [139],
+      "features": [],
+      "id": 279,
+      "name": "Shelf joist pattern",
+      "occurrences": [],
+      "param_names": ["d16", "d17"],
+      "pattern": {
+        "count1": "(CentreLegPairs+1-ShelfTightEnd)*ShelfDivisions+ShelfTightEnd-ShelfInset*CentreLegPairs",
+        "dir1": [1.0, 0.0, 0.0],
+        "spacing1": "ShelfJoistPitch*(1+ShelfInset)",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "blend_copies_together": true,
+      "components": [161],
+      "features": [],
+      "id": 314,
+      "name": "Top end joist pattern",
+      "occurrences": [],
+      "param_names": ["d405", "d406"],
+      "pattern": {
+        "count1": "1+TopTightEnd*(TopEndIntervals-1)+TopInset*CentreLegPairs",
+        "dir1": [-1, 0, 0],
+        "spacing1": "(LegPitch-2*T)/TopEndIntervals+TopInset*2*T",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "blend_copies_together": true,
+      "components": [163],
+      "features": [],
+      "id": 315,
+      "name": "Shelf end joist pattern",
+      "occurrences": [],
+      "param_names": ["d407", "d408"],
+      "pattern": {
+        "count1": "1+ShelfTightEnd*(ShelfEndIntervals-1)+ShelfInset*CentreLegPairs",
+        "dir1": [-1, 0, 0],
+        "spacing1": "(LegPitch-2*T)/ShelfEndIntervals+ShelfInset*2*T",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    }
+  ],
+  "format": "solidcraft/101",
+  "name": "Garage Workbench",
+  "next_component_color_index": 30,
+  "next_id": 316,
+  "occurrences": [
+    {
+      "component": 117,
+      "grounded": true,
+      "id": 118,
+      "name": "Front Left leg:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 123,
+      "grounded": false,
+      "id": 124,
+      "name": "Front Top rail:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 125,
+      "grounded": false,
+      "id": 126,
+      "name": "Front Shelf rail:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 127,
+      "grounded": false,
+      "id": 128,
+      "name": "Rear Left leg:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 133,
+      "grounded": false,
+      "id": 134,
+      "name": "Rear Top rail:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 135,
+      "grounded": false,
+      "id": 136,
+      "name": "Rear Shelf rail:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 137,
+      "grounded": false,
+      "id": 138,
+      "name": "Top joist 1:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 139,
+      "grounded": false,
+      "id": 140,
+      "name": "Shelf joist 1:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 161,
+      "grounded": false,
+      "id": 162,
+      "name": "Top joist 7:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 163,
+      "grounded": false,
+      "id": 164,
+      "name": "Shelf joist 7:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 165,
+      "grounded": false,
+      "id": 166,
+      "name": "Yellow tongue worktop:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 167,
+      "grounded": false,
+      "id": 168,
+      "name": "Yellow tongue shelf:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 169,
+      "grounded": false,
+      "id": 170,
+      "name": "Rear diagonal left:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 173,
+      "grounded": false,
+      "id": 174,
+      "name": "Left end diagonal:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    },
+    {
+      "component": 175,
+      "grounded": false,
+      "id": 176,
+      "name": "Right end diagonal:1",
+      "parent": 0,
+      "transform": [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+      ]
+    }
+  ],
+  "params": [
+    {
+      "expr": "3000 mm",
+      "model": false,
+      "name": "L",
+      "unit": "mm"
+    },
+    {
+      "expr": "800",
+      "model": false,
+      "name": "D",
+      "unit": "mm"
+    },
+    {
+      "expr": "950",
+      "model": false,
+      "name": "H",
+      "unit": "mm"
+    },
+    {
+      "expr": "2",
+      "model": false,
+      "name": "CentreLegPairs",
+      "unit": ""
+    },
+    {
+      "comment": "1 = shelf and lower frame fitted, 0 = open base with raised braces",
+      "expr": "1",
+      "model": false,
+      "name": "ShelfOn",
+      "unit": ""
+    },
+    {
+      "comment": "1 = diagonal braces fitted, 0 = omit all rear and end braces.",
+      "expr": "1",
+      "model": false,
+      "name": "BracesOn",
+      "unit": ""
+    },
+    {
+      "comment": "Maximum centre spacing for top joists. Spacing repeats at each leg bay.",
+      "expr": "600",
+      "model": false,
+      "name": "TopMaxSpacing",
+      "unit": "mm"
+    },
+    {
+      "comment": "Maximum centre spacing for shelf joists. Spacing repeats at each leg bay.",
+      "expr": "600",
+      "model": false,
+      "name": "ShelfMaxSpacing",
+      "unit": "mm"
+    },
+    {
+      "expr": "250 mm",
+      "model": false,
+      "name": "ShelfTop",
+      "unit": "mm"
+    },
+    {
+      "expr": "75 mm",
+      "model": false,
+      "name": "FrontOH",
+      "unit": "mm"
+    },
+    {
+      "expr": "75 mm",
+      "model": false,
+      "name": "RearOH",
+      "unit": "mm"
+    },
+    {
+      "expr": "0",
+      "model": false,
+      "name": "EndOH",
+      "unit": "mm"
+    },
+    {
+      "comment": "Evenly distributed payload used for the rail deflection estimate.",
+      "expr": "200 kg",
+      "model": false,
+      "name": "TestPayload",
+      "unit": "kg"
+    },
+    {
+      "comment": "Joists including the far end member.",
+      "expr": "(CentreLegPairs+1)*TopDivisions+1-TopTightEnd*(TopDivisions-TopEndIntervals)",
+      "model": false,
+      "name": "TopJoistCount",
+      "unit": ""
+    },
+    {
+      "comment": "Joists including the far end member.",
+      "expr": "ShelfOn*((CentreLegPairs+1)*ShelfDivisions+1-ShelfTightEnd*(ShelfDivisions-ShelfEndIntervals))",
+      "model": false,
+      "name": "ShelfJoistCount",
+      "unit": ""
+    },
+    {
+      "expr": "LegCount*LegH+2*(1+ShelfOn)*FL+(TopJoistCount+ShelfOn*ShelfJoistCount)*JoistLen+BracesOn*(RearCount*RearBlank+2*SideBlank)",
+      "model": false,
+      "name": "TotalTimberLength",
+      "unit": "mm"
+    },
+    {
+      "comment": "Estimated assembled bench mass (excluding fasteners, glue and finishes).",
+      "expr": "TimberMass+FlooringMass",
+      "model": false,
+      "name": "TotalMass",
+      "unit": "kg"
+    },
+    {
+      "comment": "Bending comparison only. Excludes joint, board, bearing and creep limits.",
+      "expr": "max(0 kg,RailGrossLoad-UpperFrameMass)",
+      "model": false,
+      "name": "RailPayload",
+      "unit": "kg"
+    },
+    {
+      "comment": "Estimated short-term midspan sag, including upper frame self-weight.",
+      "expr": "5*((TestPayload+UpperFrameMass)/1 kg)*9.81*(FrontSpan/1 mm)*(FrontSpan/1 mm)*(FrontSpan/1 mm)*(FrontSpan/1 mm)/(2*(FL/1 mm)*384*RailModulusMPa*(T/1 mm)*(W/1 mm)*(W/1 mm)*(W/1 mm)/12)*1 mm",
+      "model": false,
+      "name": "RailSag",
+      "unit": "mm"
+    },
+    {
+      "expr": "35 mm",
+      "model": false,
+      "name": "T",
+      "unit": "mm"
+    },
+    {
+      "expr": "90 mm",
+      "model": false,
+      "name": "W",
+      "unit": "mm"
+    },
+    {
+      "expr": "19 mm",
+      "model": false,
+      "name": "Deck",
+      "unit": "mm"
+    },
+    {
+      "expr": "1 mm",
+      "model": false,
+      "name": "ShelfFit",
+      "unit": "mm"
+    },
+    {
+      "expr": "L-2*EndOH",
+      "model": false,
+      "name": "FL",
+      "unit": "mm"
+    },
+    {
+      "expr": "D-FrontOH-RearOH",
+      "model": false,
+      "name": "FD",
+      "unit": "mm"
+    },
+    {
+      "expr": "H-Deck",
+      "model": false,
+      "name": "LegH",
+      "unit": "mm"
+    },
+    {
+      "expr": "LegH-W",
+      "model": false,
+      "name": "TopZ",
+      "unit": "mm"
+    },
+    {
+      "expr": "ShelfTop-Deck-W",
+      "model": false,
+      "name": "ShelfZ",
+      "unit": "mm"
+    },
+    {
+      "expr": "FD-2*T",
+      "model": false,
+      "name": "JoistLen",
+      "unit": "mm"
+    },
+    {
+      "expr": "ShelfOn*(ShelfTop+W/2+30 mm)+(1-ShelfOn)*(TopZ-3.5*W)",
+      "model": false,
+      "name": "BraceLow",
+      "unit": "mm"
+    },
+    {
+      "expr": "(FL-T)/(CentreLegPairs+1)",
+      "model": false,
+      "name": "LegPitch",
+      "unit": "mm"
+    },
+    {
+      "comment": "Estimated H2 MGP10 radiata pine density (kg/m3); adjust for actual timber/moisture.",
+      "expr": "480",
+      "model": false,
+      "name": "TimberDensity",
+      "unit": ""
+    },
+    {
+      "comment": "STRUCTAflor YELLOWtongue typical density (kg/m3), manufacturer product specifications.",
+      "expr": "680",
+      "model": false,
+      "name": "FlooringDensity",
+      "unit": ""
+    },
+    {
+      "comment": "Installed timber mass, including leg rebate and angle cut deductions.",
+      "expr": "(LegCount*(LegH*T*W-(1+ShelfOn)*T*T*W)+2*(1+ShelfOn)*FL*T*W+(TopJoistCount+ShelfOn*ShelfJoistCount)*JoistLen*T*W+BracesOn*(RearCount*RearEdge+2*SideEdge)*T*W)/(1 m*1 m*1 m)*TimberDensity*1 kg",
+      "model": false,
+      "name": "TimberMass",
+      "unit": "kg"
+    },
+    {
+      "comment": "Installed worktop and shelf mass, including shelf leg notch deductions.",
+      "expr": "(L*D+ShelfOn*(FL*FD-(4*(T+ShelfFit)+(LegCount-4)*(T+2*ShelfFit))*(W+ShelfFit)))*Deck/(1 m*1 m*1 m)*FlooringDensity*1 kg",
+      "model": false,
+      "name": "FlooringMass",
+      "unit": "kg"
+    },
+    {
+      "comment": "Assumed bending stress in MPa for comparison only. Not a rated allowable stress.",
+      "expr": "6",
+      "model": false,
+      "name": "RailStressMPa",
+      "unit": ""
+    },
+    {
+      "comment": "Nominal MGP10 modulus of elasticity in MPa.",
+      "expr": "10000",
+      "model": false,
+      "name": "RailModulusMPa",
+      "unit": ""
+    },
+    {
+      "comment": "Section modulus of an upright longitudinal rail.",
+      "expr": "T*W*W/6",
+      "model": false,
+      "name": "RailSectionModulus",
+      "unit": "mm³"
+    },
+    {
+      "comment": "Rail bending moment in N mm at the assumed stress.",
+      "expr": "RailStressMPa*RailSectionModulus/(1 mm*1 mm*1 mm)",
+      "model": false,
+      "name": "RailMomentNmm",
+      "unit": ""
+    },
+    {
+      "comment": "Worktop, two upper rails and all upper crossmembers.",
+      "expr": "(L*D*Deck*FlooringDensity+(2*FL+TopJoistCount*JoistLen)*T*W*TimberDensity)/(1 m*1 m*1 m)*1 kg",
+      "model": false,
+      "name": "UpperFrameMass",
+      "unit": "kg"
+    },
+    {
+      "comment": "Two simply supported rails, evenly shared distributed mass including upper frame.",
+      "expr": "16*RailMomentNmm*(FL/1 mm)/(9.81*(FrontSpan/1 mm)*(FrontSpan/1 mm))*1 kg",
+      "model": false,
+      "name": "RailGrossLoad",
+      "unit": "kg"
+    },
+    {
+      "expr": "TopZ-W/2-30 mm",
+      "model": false,
+      "name": "BraceHigh",
+      "unit": "mm"
+    },
+    {
+      "expr": "BraceHigh-BraceLow",
+      "model": false,
+      "name": "BraceRise",
+      "unit": "mm"
+    },
+    {
+      "expr": "LegPitch+T",
+      "model": false,
+      "name": "RearSpan",
+      "unit": "mm"
+    },
+    {
+      "expr": "FD",
+      "model": false,
+      "name": "SideSpan",
+      "unit": "mm"
+    },
+    {
+      "expr": "atan(BraceRise/RearSpan)",
+      "model": false,
+      "name": "RearAngle",
+      "unit": "deg"
+    },
+    {
+      "expr": "RearSpan/cos(RearAngle)",
+      "model": false,
+      "name": "RearEdge",
+      "unit": "mm"
+    },
+    {
+      "expr": "RearEdge+W*tan(RearAngle)",
+      "model": false,
+      "name": "RearBlank",
+      "unit": "mm"
+    },
+    {
+      "expr": "atan(BraceRise/SideSpan)",
+      "model": false,
+      "name": "SideAngle",
+      "unit": "deg"
+    },
+    {
+      "expr": "SideSpan/cos(SideAngle)",
+      "model": false,
+      "name": "SideEdge",
+      "unit": "mm"
+    },
+    {
+      "expr": "SideEdge+W*tan(SideAngle)",
+      "model": false,
+      "name": "SideBlank",
+      "unit": "mm"
+    },
+    {
+      "comment": "One full-span brace without centre legs, otherwise the two outer bays.",
+      "expr": "min(2,CentreLegPairs+1)",
+      "model": false,
+      "name": "RearCount",
+      "unit": ""
+    },
+    {
+      "expr": "LegPitch/TopDivisions",
+      "model": false,
+      "name": "TopJoistPitch",
+      "unit": "mm"
+    },
+    {
+      "expr": "LegPitch/ShelfDivisions",
+      "model": false,
+      "name": "ShelfJoistPitch",
+      "unit": "mm"
+    },
+    {
+      "name": "FrontCentreLegsOn",
+      "comment": "0 = omit intermediate front legs and their shelf notches. Rear legs stay in place. Set to 1 to restore both rows.",
+      "expr": "1",
+      "model": false,
+      "unit": ""
+    },
+    {
+      "name": "FrontSpan",
+      "expr": "(FL-T)/(1+FrontCentreLegsOn*CentreLegPairs)",
+      "model": false,
+      "unit": "mm"
+    },
+    {
+      "name": "LegCount",
+      "expr": "4+(1+FrontCentreLegsOn)*CentreLegPairs",
+      "model": false,
+      "unit": ""
+    },
+    {
+      "name": "TopDivisions",
+      "expr": "ceil(LegPitch/TopMaxSpacing)",
+      "model": false,
+      "unit": ""
+    },
+    {
+      "name": "TopTightEnd",
+      "comment": "Redistribute the final bay when the inset end joist would overlap its neighbour.",
+      "expr": "min(1,max(0,ceil(3*T/TopJoistPitch-1)))",
+      "model": false,
+      "unit": ""
+    },
+    {
+      "name": "TopInset",
+      "comment": "Align intermediate joists with the end member when the regular spacing would cut into the legs.",
+      "expr": "min(1,max(0,ceil(2*T/TopJoistPitch-1)))",
+      "model": false,
+      "unit": ""
+    },
+    {
+      "name": "TopEndIntervals",
+      "expr": "ceil((LegPitch-2*T)/TopMaxSpacing)",
+      "model": false,
+      "unit": ""
+    },
+    {
+      "name": "ShelfDivisions",
+      "expr": "ceil(LegPitch/ShelfMaxSpacing)",
+      "model": false,
+      "unit": ""
+    },
+    {
+      "name": "ShelfTightEnd",
+      "comment": "Redistribute the final bay when the inset end joist would overlap its neighbour.",
+      "expr": "min(1,max(0,ceil(3*T/ShelfJoistPitch-1)))",
+      "model": false,
+      "unit": ""
+    },
+    {
+      "name": "ShelfInset",
+      "comment": "Align intermediate joists with the end member when the regular spacing would cut into the legs.",
+      "expr": "min(1,max(0,ceil(2*T/ShelfJoistPitch-1)))",
+      "model": false,
+      "unit": ""
+    },
+    {
+      "name": "ShelfEndIntervals",
+      "expr": "ceil((LegPitch-2*T)/ShelfMaxSpacing)",
+      "model": false,
+      "unit": ""
+    }
+  ],
+  "units": "mm"
+}

@@ -30,6 +30,7 @@ The URL records the design, stock lengths, kerf, payload, active tab and display
 Open **Export** from any tab to download the current design.
 
 - **Full report · PDF** produces an A4 workshop report with assembled and exploded drawings, frame mark-out, cutting lists and layouts, costs and load calculations. It includes a link back to the configuration.
+- **SolidCraft · SC** downloads an editable model. SolidCraft rebuilds the geometry on opening. Set `FrontCentreLegsOn` to `0` to omit the front centre legs and their shelf notches, or `1` to restore them. The file includes the test payload and the CAD template’s unit costs. Local price edits and stock selections stay in the configurator.
 - **Cutting list · CSV** lists the parts to make, their dimensions in millimetres and machining details.
 - **Cost estimate · CSV** lists the stock to buy, item numbers, quantities, unit prices, totals and product links.
 

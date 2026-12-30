@@ -14,12 +14,14 @@
 * {
   box-sizing: border-box;
 }
+.menu > div a,
 button,
 summary,
 input {
   font: inherit;
   color: inherit;
 }
+.menu > div a,
 button,
 summary {
   border: 0;
@@ -34,6 +36,7 @@ summary {
   white-space: nowrap;
   padding: 0;
 }
+.menu > div a:hover,
 button:hover,
 summary:hover {
   background: var(--soft);
@@ -80,7 +83,9 @@ h1 {
   z-index: 8;
   box-shadow: 0 4px 16px #0001;
 }
+.menu > div a,
 .menu > div button {
+  text-decoration: none;
   padding: 10px 14px;
   justify-content: flex-start;
   width: 100%;
