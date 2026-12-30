@@ -33,9 +33,11 @@ const custom: Configuration = {
   prices: { "0148884": 0, "8030953": 1100 },
   payload: 0,
   page: "Cutting plan",
-  view: { exploded: true, dims: false, showSheets: false },
+  view: { style: "hidden", exploded: true, dims: false, showSheets: false },
 }
 test("default design uses a stable address and unknown designs cannot silently change", () => {
+  assert.equal(readConfiguration(`${canonicalBase}?style=invalid`).view.style, "wood")
+  assert.equal(readConfiguration(`${canonicalBase}?style=lines`).view.style, "lines")
   assert.deepEqual(defaults.p, workbench.defaults)
   assert.equal(
     shareUrl(canonicalBase, defaults),

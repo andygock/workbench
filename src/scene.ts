@@ -1,6 +1,8 @@
 import * as T from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
+import type { ViewSettings } from "./config.ts"
 import type { XYZ } from "./design.ts"
+import { dimensionOffset } from "./dimensionOffset.ts"
 import { geometry } from "./geometry.ts"
 import type { Model } from "./markout.ts"
 
@@ -66,6 +68,15 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
   orbit.maxZoom = 10
   const textures = { board: surface(true), pine: surface(false) }
   const edge = new T.LineBasicMaterial({ color: 0x482409, transparent: true, opacity: 0.36 })
+  // White faces write depth first. Only edges behind those faces pass this test.
+  const hidden = new T.LineDashedMaterial({
+    color: 0x858585,
+    dashSize: 1.5,
+    gapSize: 3,
+    depthFunc: T.GreaterDepth,
+    depthWrite: false,
+    transparent: true,
+  })
   const group = new T.Group()
   scene.add(group)
   let opening: (Model["opening"] & { top: number; front: number; rear: number }) | null = null
@@ -77,11 +88,16 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
   function release(obj: T.Object3D) {
     if (obj instanceof T.Mesh || obj instanceof T.LineSegments) {
       obj.geometry.dispose()
-      if (obj.material !== edge) obj.material.dispose()
+      if (obj.material !== edge && obj.material !== hidden) obj.material.dispose()
     }
   }
   // Reuse the WebGL context, textures and camera as dimensions change.
-  function update(model: Model, separate: boolean, showSheets: boolean) {
+  function update(
+    model: Model,
+    separate: boolean,
+    showSheets: boolean,
+    style: ViewSettings["style"],
+  ) {
     group.traverse(release)
     group.clear()
     exploded = separate
@@ -93,7 +109,7 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
       rear: model.layout.fd - model.centre[1],
     }
     ;[l, d, h] = model.size.map((n) => n / 2)
-    const linework = !exploded && !showSheets
+    const linework = style !== "wood"
     floor.visible = !exploded && !linework
     edge.color.set(linework ? 0x111111 : 0x482409)
     edge.opacity = linework ? 1 : 0.36
@@ -116,7 +132,14 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
       mesh.position.sub(new T.Vector3(...model.centre))
       if (exploded) mesh.position.add(new T.Vector3(...part.offset))
       mesh.castShadow = mesh.receiveShadow = !exploded && !linework
-      mesh.add(new T.LineSegments(new T.EdgesGeometry(geo), edge))
+      const outline = new T.LineSegments(new T.EdgesGeometry(geo), edge)
+      if (style === "hidden") {
+        const dotted = new T.LineSegments(outline.geometry.clone(), hidden)
+        dotted.computeLineDistances()
+        outline.renderOrder = 1
+        mesh.add(dotted)
+      }
+      mesh.add(outline)
       group.add(mesh)
     }
     bounds.setFromObject(group)
@@ -159,15 +182,18 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
   }
   function draw() {
     if (bounds.isEmpty()) return
+    const pixelsPerUnit = (width * camera.zoom) / (camera.right - camera.left)
+    hidden.scale = pixelsPerUnit
     renderer.render(scene, camera)
     const origin = project(0, 0, 0)
+    const axes = [0, 1, 2].map((i) => {
+      const v = new T.Vector3().setComponent(i, 1 / pixelsPerUnit)
+      const [x, y] = project(v.x, v.y, v.z)
+      return new T.Vector2(x - origin[0], y - origin[1])
+    })
     const axis = ["X", "Y", "Z"]
       .map((name, i) => {
-        const v = new T.Vector3().setComponent(
-          i,
-          (26 * (camera.right - camera.left)) / width / camera.zoom,
-        )
-        const [x, y] = project(v.x, v.y, v.z).map((n, j) => n - origin[j])
+        const { x, y } = axes[i].clone().multiplyScalar(26)
         const colour = ["#b95851", "#498360", "#487cb9"][i]
         return `<path d="M0 0L${x} ${y}" stroke="${colour}" stroke-width="1.7"/><text x="${x * 1.36}" y="${y * 1.36}" fill="${colour}">${name}</text>`
       })
@@ -175,38 +201,56 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
     let svg = `<g transform="translate(54 ${height - 55})" font-size="10" font-weight="600">${axis}<circle r="3" fill="#444"/></g>`
     const sx = Math.sign(camera.position.x - orbit.target.x) || 1,
       sy = Math.sign(camera.position.y - orbit.target.y) || -1
-    function dim(a: number[], b: number[], label: number) {
-      const dx = b[0] - a[0],
-        dy = b[1] - a[1],
-        length = Math.hypot(dx, dy)
+    const outwardX = axes[0].clone().multiplyScalar(sx)
+    const outwardY = axes[1].clone().multiplyScalar(sy)
+    const down = axes[2].clone().negate()
+    const side = outwardX.clone().negate()
+    function dim(
+      a: number[],
+      b: number[],
+      label: number,
+      preferred: T.Vector2,
+      alternate: T.Vector2,
+    ) {
+      const line = new T.Vector2(b[0] - a[0], b[1] - a[1])
+      const length = line.length()
       if (length < 55) return ""
-      let angle = (Math.atan2(dy, dx) * 180) / Math.PI
-      const sign = Math.sign(dx * (a[1] - origin[1]) - dy * (a[0] - origin[0])) || 1
-      const off = (width < 600 ? 22 : 38) * sign * (Math.abs(angle) > 90 ? -1 : 1)
-      if (Math.abs(angle) > 90) angle += 180
-      return `<g transform="translate(${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2}) rotate(${angle})"><g stroke="#72777c" stroke-width="1"><path d="M${-length / 2} ${off}h${length}"/>${[-length / 2, length / 2].map((x) => `<path d="M${x} 0V${off * 1.22}M${x - 3} ${off + 4}l6 -8"/>`).join("")}</g><text y="${off}" fill="#34383c" stroke="#f7f8f9" stroke-width="9" paint-order="stroke" font-size="${width < 600 ? 11 : 13}">${label} mm</text></g>`
+      const angle = (Math.atan2(line.y, line.x) * 180) / Math.PI
+      const { along, across } = dimensionOffset(line, preferred, alternate, width < 600 ? 22 : 38)
+      // Keep the extension lines in the model plane. Only the text flips for readability.
+      const ends = [-length / 2, length / 2]
+        .map(
+          (x) =>
+            `<path d="M${x} 0l${along * 1.18} ${across * 1.18}M${x + along - 3} ${across + 4}l6 -8"/>`,
+        )
+        .join("")
+      return `<g transform="translate(${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2}) rotate(${angle})"><g stroke="#72777c" stroke-width="1"><path d="M${along - length / 2} ${across}h${length}"/>${ends}</g><text transform="translate(${along} ${across}) rotate(${Math.abs(angle) > 90 ? 180 : 0})" fill="#34383c" stroke="#f7f8f9" stroke-width="9" paint-order="stroke" font-size="${width < 600 ? 11 : 13}">${label} mm</text></g>`
     }
     if (!exploded) {
       const corner = project(l * sx, d * sy, -h),
         left = project(-l * sx, d * sy, -h)
       svg +=
-        dim(left, corner, l * 2) +
-        dim(corner, project(l * sx, -d * sy, -h), d * 2) +
-        dim(left, project(-l * sx, d * sy, h), h * 2)
+        dim(left, corner, l * 2, down, outwardY) +
+        dim(corner, project(l * sx, -d * sy, -h), d * 2, down, outwardX) +
+        dim(left, project(-l * sx, d * sy, h), h * 2, side, outwardY)
       if (opening) {
         const y = sy < 0 ? opening.front : opening.rear
         if (sy < 0) {
-          const z = opening.top - opening.height * 0.25
+          const z = opening.top
           svg += dim(
             project(opening.left, y, z),
             project(opening.left + opening.width, y, z),
             +opening.width.toFixed(1),
+            down,
+            outwardY.clone().negate(),
           )
         }
         svg += dim(
           project(-opening.left * 0.75, y, opening.top - opening.height),
           project(-opening.left * 0.75, y, opening.top),
           opening.height,
+          axes[0].clone().negate(),
+          outwardY,
         )
       }
     }
@@ -291,6 +335,7 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
       observer.disconnect()
       orbit.dispose()
       scene.traverse(release)
+      hidden.dispose()
       edge.dispose()
       textures.board.dispose()
       textures.pine.dispose()

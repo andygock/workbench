@@ -12,7 +12,17 @@ export const pages = [
   "Load calculator",
 ] as const
 export type Page = (typeof pages)[number]
-export type ViewSettings = { exploded: boolean; showSheets: boolean; dims: boolean }
+export const renderStyles = {
+  wood: "Wood render",
+  lines: "Line drawing",
+  hidden: "Dotted hidden edges",
+} as const
+export type ViewSettings = {
+  style: keyof typeof renderStyles
+  exploded: boolean
+  showSheets: boolean
+  dims: boolean
+}
 export type Configuration = {
   p: Parameters
   stock: typeof defaultStock
@@ -45,6 +55,7 @@ export function shareUrl(base: string, { p, stock, prices, payload, page, view }
   if (page !== pages[0]) query.set("tab", pageSlug(page))
   if (view.exploded) query.set("exploded", "1")
   if (!view.showSheets) query.set("sheets", "0")
+  if (view.style !== "wood") query.set("style", view.style)
   if (!view.dims) query.set("dims", "0")
   url.search = query.toString()
   url.hash = ""
@@ -74,6 +85,7 @@ export function readConfiguration(url: string): Configuration {
     const cents = numeric(`price-${id}`, -1, 0, 1000000)
     if (cents >= 0) prices[id] = cents
   }
+  const style = q.get("style")
   const requested = q.get("stock")?.split(",").map(Number)
   return {
     p: {
@@ -107,6 +119,7 @@ export function readConfiguration(url: string): Configuration {
     page: pages.find((page) => pageSlug(page) === q.get("tab")) ?? pages[0],
     view: {
       exploded: q.get("exploded") === "1",
+      style: style === "lines" || style === "hidden" ? style : "wood",
       showSheets: q.get("sheets") !== "0",
       dims: q.get("dims") !== "0",
     },

@@ -387,6 +387,7 @@ canvas:active {
   height: 32px;
   color: var(--muted);
 }
+.tools details div button[aria-pressed="true"],
 .modes button[aria-pressed="true"] {
   background: #202123;
   color: white;
@@ -430,6 +431,7 @@ canvas:active {
 .tools details div {
   top: auto;
   bottom: calc(100% + 6px);
+  width: max-content;
 }
 .hint {
   bottom: 36px;

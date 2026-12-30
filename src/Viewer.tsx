@@ -6,6 +6,7 @@ import {
   EyeOff,
   Focus,
   Hand,
+  Layers,
   Maximize2,
   Minimize2,
   Minus,
@@ -17,7 +18,7 @@ import {
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import s from "./App.module.css"
-import type { ViewSettings } from "./config.ts"
+import { renderStyles, type ViewSettings } from "./config.ts"
 import type { Model } from "./markout.ts"
 import { mount, type View } from "./scene.ts"
 
@@ -34,7 +35,7 @@ export default function Viewer({
   const canvas = useRef<HTMLCanvasElement>(null),
     overlay = useRef<SVGSVGElement>(null)
   const controls = useRef<ReturnType<typeof mount> | null>(null)
-  const { exploded, showSheets, dims } = view
+  const { exploded, showSheets, dims, style } = view
   const [full, expand] = useState(false),
     [failed, fail] = useState(false)
   useEffect(() => {
@@ -48,8 +49,8 @@ export default function Viewer({
     return () => controls.current?.dispose()
   }, [])
   useEffect(() => {
-    controls.current?.update(model, exploded, showSheets)
-  }, [model, exploded, showSheets])
+    controls.current?.update(model, exploded, showSheets, style)
+  }, [model, exploded, showSheets, style])
   useEffect(() => {
     function handleEscape(e: KeyboardEvent) {
       if (e.key === "Escape") expand(false)
@@ -63,7 +64,7 @@ export default function Viewer({
         ref={canvas}
         aria-label="Workbench model. Drag to rotate, right drag to pan and scroll to zoom."
       />
-      <svg ref={overlay} aria-hidden="true" data-dims={dims} />
+      <svg ref={overlay} aria-hidden="true" data-dims={dims && showSheets && !exploded} />
       {failed && (
         <div className={s.error}>
           3D rendering needs WebGL 2. Enable hardware acceleration and reload.
@@ -98,12 +99,12 @@ export default function Viewer({
         </button>
         <button
           type="button"
-          disabled={exploded}
-          aria-pressed={!exploded && dims}
-          title="Show dimensions"
+          disabled={exploded || !showSheets}
+          aria-pressed={!exploded && showSheets && dims}
+          title={showSheets ? "Show dimensions" : "Show sheets to enable dimensions"}
           onClick={() => update({ ...view, dims: !dims })}
         >
-          {dims ? <Ruler /> : <EyeOff />}
+          {dims && showSheets && !exploded ? <Ruler /> : <EyeOff />}
           <span>Dimensions</span>
         </button>
         <button
@@ -128,7 +129,31 @@ export default function Viewer({
         >
           <Focus />
         </button>
-        <details>
+        <details name="viewer-tools">
+          <summary
+            title={`Render style · ${renderStyles[style]}`}
+            aria-label={`Render style · ${renderStyles[style]}`}
+          >
+            <Layers />
+            <ChevronDown />
+          </summary>
+          <div>
+            {(Object.keys(renderStyles) as ViewSettings["style"][]).map((option) => (
+              <button
+                type="button"
+                key={option}
+                aria-pressed={style === option}
+                onClick={(e) => {
+                  update({ ...view, style: option })
+                  e.currentTarget.closest("details")?.removeAttribute("open")
+                }}
+              >
+                {renderStyles[option]}
+              </button>
+            ))}
+          </div>
+        </details>
+        <details name="viewer-tools">
           <summary title="Camera views">
             <Orbit />
             <ChevronDown />
