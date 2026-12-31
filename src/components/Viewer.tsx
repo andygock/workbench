@@ -80,7 +80,7 @@ export default function Viewer({
       pick: select,
       distance: setDistance,
     })
-  })
+  }, [selection, hiddenNames, labels, axis, slice, measure, select])
   useEffect(() => {
     function handleEscape(e: KeyboardEvent) {
       if (e.key === "Escape") expand(false)

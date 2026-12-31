@@ -149,6 +149,8 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
         obj.material.dispose()
     }
   }
+  let built: { model: Model; style: ViewSettings["style"]; showSheets: boolean } | undefined
+
   // Reuse the WebGL context, textures and camera as dimensions change.
   function update(
     model: Model,
@@ -156,8 +158,6 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
     showSheets: boolean,
     style: ViewSettings["style"],
   ) {
-    group.traverse(release)
-    group.clear()
     points = []
     exploded = separate > 0
     opening = {
@@ -176,6 +176,34 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
     edge.color.set(linework ? 0x111111 : 0x482409)
     edge.opacity = linework ? 1 : 0.36
     floor.position.z = -h - 1
+    if (built?.model !== model || built.style !== style || built.showSheets !== showSheets) {
+      rebuild(model, style, showSheets)
+      built = { model, style, showSheets }
+    }
+    // Always place from the CAD origin so repeated slider movements cannot accumulate drift.
+    const centre = new T.Vector3(...model.centre)
+    const offset = new T.Vector3()
+    for (const mesh of group.children) {
+      if (!(mesh instanceof T.Mesh)) continue
+      const part = model.parts[mesh.userData.index]
+      mesh.position.set(0, 0, 0).setComponent(part.axis, part.start).sub(centre)
+      if (exploded) mesh.position.addScaledVector(offset.set(...part.offset), separate)
+      mesh.castShadow = mesh.receiveShadow = shadows
+    }
+    bounds.setFromObject(group)
+    const delta = bounds.getCenter(new T.Vector3()).sub(orbit.target)
+    orbit.target.add(delta)
+    camera.position.add(delta)
+    renderer.shadowMap.needsUpdate = shadows
+    // New meshes and changed bounds need the current selection and clipping plane reapplied.
+    if (inspection) inspect(inspection)
+    resize()
+  }
+
+  function rebuild(model: Model, style: ViewSettings["style"], showSheets: boolean) {
+    group.traverse(release)
+    group.clear()
+    const linework = style !== "wood"
     for (const [index, part] of model.parts.entries()) {
       if (!showSheets && part.material === "board") continue
       const geo = geometry(part)
@@ -190,14 +218,10 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
             })
           : new T.MeshStandardMaterial({ map: texture(part.material), roughness: 0.92 }),
       )
-      mesh.position.setComponent(part.axis, part.start)
-      mesh.position.sub(new T.Vector3(...model.centre))
       mesh.userData.index = index
       const member = model.members[index]
       mesh.name = member.cut.name
       mesh.userData.label = member.label
-      if (exploded) mesh.position.addScaledVector(new T.Vector3(...part.offset), separate)
-      mesh.castShadow = mesh.receiveShadow = !exploded && !linework
       const outline = new T.LineSegments(new T.EdgesGeometry(geo), edge)
       if (style === "hidden") {
         const dotted = new T.LineSegments(outline.geometry.clone(), hidden)
@@ -208,12 +232,6 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
       mesh.add(outline)
       group.add(mesh)
     }
-    bounds.setFromObject(group)
-    const delta = bounds.getCenter(new T.Vector3()).sub(orbit.target)
-    orbit.target.add(delta)
-    camera.position.add(delta)
-    renderer.shadowMap.needsUpdate = shadows
-    resize()
   }
   const sun = new T.DirectionalLight(0xfff6e7, 2.05)
   sun.position.set(-2400, -3500, 5600)
@@ -246,7 +264,13 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
     const v = new T.Vector3(x, y, z).project(camera)
     return [((1 + v.x) * width) / 2, ((1 - v.y) * height) / 2]
   }
+  // Model, inspection and camera changes can arrive together before the next paint.
+  let pendingFrame: number | undefined
   function draw() {
+    pendingFrame ??= requestAnimationFrame(render)
+  }
+  function render() {
+    pendingFrame = undefined
     if (bounds.isEmpty() || !inspection) return
     const pixelsPerUnit = (width * camera.zoom) / (camera.right - camera.left)
     hidden.scale = pixelsPerUnit
@@ -426,53 +450,52 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
   orbit.addEventListener("change", draw)
   const observer = new ResizeObserver(resize)
   observer.observe(canvas)
+  function inspect(next: Inspection) {
+    if (
+      inspection &&
+      (inspection.axis !== next.axis ||
+        inspection.slice !== next.slice ||
+        inspection.hiddenNames !== next.hiddenNames)
+    ) {
+      renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled
+      points = []
+      next.distance(null)
+    }
+    if (!next.measure) points = []
+    inspection = next
+    plane =
+      next.axis < 0
+        ? undefined
+        : new T.Plane(
+            new T.Vector3().setComponent(next.axis, -1),
+            bounds.min.getComponent(next.axis) +
+              (bounds.getSize(new T.Vector3()).getComponent(next.axis) * next.slice) / 100,
+          )
+    renderer.clippingPlanes = plane ? [plane] : []
+    floor.visible = !plane && !exploded && edge.opacity < 1
+    for (const mesh of group.children) {
+      mesh.visible = !next.hiddenNames.includes(mesh.name)
+      if (mesh instanceof T.Mesh) {
+        if (preview) {
+          // Ghost surrounding parts so both panels and rails can stay in place over the joists.
+          const ghost = next.selection.length > 0 && !next.selection.includes(mesh.userData.index)
+          mesh.material.colorWrite = !ghost
+          mesh.material.depthWrite = !ghost
+          for (const outline of mesh.children) {
+            if (!(outline instanceof T.LineSegments)) continue
+            if (outline.material === hidden) outline.visible = next.selection.length === 0
+            else outline.material = ghost ? faint : edge
+          }
+        }
+        mesh.material.side = plane ? T.DoubleSide : T.FrontSide
+        mesh.material.color.set(next.selection.includes(mesh.userData.index) ? 0x505860 : 0xffffff)
+      }
+    }
+    draw()
+  }
   return {
     update,
-    inspect(next: Inspection) {
-      if (
-        inspection &&
-        (inspection.axis !== next.axis ||
-          inspection.slice !== next.slice ||
-          inspection.hiddenNames !== next.hiddenNames)
-      ) {
-        renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled
-        points = []
-        next.distance(null)
-      }
-      if (!next.measure) points = []
-      inspection = next
-      plane =
-        next.axis < 0
-          ? undefined
-          : new T.Plane(
-              new T.Vector3().setComponent(next.axis, -1),
-              bounds.min.getComponent(next.axis) +
-                (bounds.getSize(new T.Vector3()).getComponent(next.axis) * next.slice) / 100,
-            )
-      renderer.clippingPlanes = plane ? [plane] : []
-      floor.visible = !plane && !exploded && edge.opacity < 1
-      for (const mesh of group.children) {
-        mesh.visible = !next.hiddenNames.includes(mesh.name)
-        if (mesh instanceof T.Mesh) {
-          if (preview) {
-            // Ghost surrounding parts so both panels and rails can stay in place over the joists.
-            const ghost = next.selection.length > 0 && !next.selection.includes(mesh.userData.index)
-            mesh.material.colorWrite = !ghost
-            mesh.material.depthWrite = !ghost
-            for (const outline of mesh.children) {
-              if (!(outline instanceof T.LineSegments)) continue
-              if (outline.material === hidden) outline.visible = next.selection.length === 0
-              else outline.material = ghost ? faint : edge
-            }
-          }
-          mesh.material.side = plane ? T.DoubleSide : T.FrontSide
-          mesh.material.color.set(
-            next.selection.includes(mesh.userData.index) ? 0x505860 : 0xffffff,
-          )
-        }
-      }
-      draw()
-    },
+    inspect,
     view,
     zoom(factor: number) {
       camera.zoom = T.MathUtils.clamp(camera.zoom * factor, 0.25, 10)
@@ -483,6 +506,7 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
       canvas.removeEventListener("pointerdown", down)
       canvas.removeEventListener("pointerup", up)
       observer.disconnect()
+      if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame)
       orbit.dispose()
       scene.traverse(release)
       hidden.dispose()

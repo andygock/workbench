@@ -44,9 +44,13 @@ export function jointScene(canvas: HTMLCanvasElement) {
     camera.updateProjectionMatrix()
     render()
   }
+  // Nail meshes keep individual picking data but share resources until the scene closes.
+  const cylinders = new Map<string, T.CylinderGeometry>()
+  const finishes = new Map<number, T.MeshBasicMaterial>()
   function clear() {
     group.traverse((o) => {
       if (o instanceof T.Mesh || o instanceof T.LineSegments) {
+        if (o.userData.nail) return
         o.geometry.dispose()
         o.material.dispose()
       }
@@ -127,10 +131,18 @@ export function jointScene(canvas: HTMLCanvasElement) {
           const colour = item.issues.length ? 0x932d1d : nail === active ? 0x00675b : 0x212328
           const rotation = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), direction)
           function cylinder(top: number, bottom: number, height: number, offset: number) {
-            const mesh = new T.Mesh(
-              new T.CylinderGeometry(top, bottom, height, 12),
-              new T.MeshBasicMaterial({ color: colour }),
-            )
+            const key = [top, bottom, height].join(":")
+            let shape = cylinders.get(key)
+            if (!shape) {
+              shape = new T.CylinderGeometry(top, bottom, height, 12)
+              cylinders.set(key, shape)
+            }
+            let finish = finishes.get(colour)
+            if (!finish) {
+              finish = new T.MeshBasicMaterial({ color: colour })
+              finishes.set(colour, finish)
+            }
+            const mesh = new T.Mesh(shape, finish)
             mesh.position.copy(origin).addScaledVector(direction, offset)
             mesh.quaternion.copy(rotation)
             mesh.userData = { joint: item, nail }
@@ -175,6 +187,8 @@ export function jointScene(canvas: HTMLCanvasElement) {
       canvas.removeEventListener("pointerup", up)
       orbit.dispose()
       clear()
+      for (const shape of cylinders.values()) shape.dispose()
+      for (const finish of finishes.values()) finish.dispose()
       renderer.dispose()
     },
   }
