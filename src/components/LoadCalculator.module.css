@@ -1,3 +1,23 @@
+.forces {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.forces strong {
+  width: 42px;
+}
+.forces span {
+  flex: 1;
+  text-align: center;
+}
+.forces i {
+  display: block;
+  height: 5px;
+  background: var(--ink);
+  margin: 4px auto;
+}
 .proxies {
   max-width: 760px;
   font-variant-numeric: tabular-nums;

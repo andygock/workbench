@@ -40,6 +40,15 @@ export function App() {
     () => estimate(model.cuts, model.section, prices, stock),
     [model, prices, stock],
   )
+  const [loadCase, setLoadCase] = useState({ kg: 50, choice: "0" })
+  const [selection, select] = useState<number[]>([])
+  function inspect(indices: number[]) {
+    select(indices)
+    update({
+      page: "3D view",
+      view: { ...view, showSheets: indices.some((i) => model.parts[i].material === "board") },
+    })
+  }
   const { joinWarning } = cost
   const cutRows = model.cuts.map((c) => [
     c.name,
@@ -58,8 +67,15 @@ export function App() {
         <Settings
           opening={model.opening}
           p={p}
-          set={(p) => update({ p })}
-          reset={() => setConfig(readConfiguration(canonicalBase))}
+          set={(p) => {
+            select([])
+            update({ p })
+          }}
+          reset={() => {
+            select([])
+            setLoadCase({ kg: 50, choice: "0" })
+            setConfig(readConfiguration(canonicalBase))
+          }}
         />
         <article className={s.workspace}>
           <Navigation page={page} show={show} />
@@ -70,7 +86,13 @@ export function App() {
           )}
           <TabBoundary key={page} page={page}>
             {page === "3D view" ? (
-              <Viewer model={model} view={view} update={(view) => update({ view })} />
+              <Viewer
+                selection={selection}
+                select={select}
+                model={model}
+                view={view}
+                update={(view) => update({ view })}
+              />
             ) : (
               <div className={shared.report}>
                 <h2>{page}</h2>
@@ -115,6 +137,10 @@ export function App() {
                 )}
                 {page === "Load calculator" && (
                   <LoadCalculator
+                    loadCase={loadCase}
+                    setLoadCase={setLoadCase}
+                    parameters={p}
+                    inspect={inspect}
                     model={model}
                     payload={payload}
                     load={(payload) => update({ payload })}
@@ -125,7 +151,7 @@ export function App() {
             )}
           </TabBoundary>
 
-          <Footer model={model} pine={cost.pine} total={total} />
+          <Footer loss={cost.loss.overall} model={model} pine={cost.pine} total={total} />
         </article>
       </main>
     </>

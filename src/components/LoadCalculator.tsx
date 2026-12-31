@@ -9,20 +9,28 @@ import {
   liftWarning,
   limits,
 } from "../design/frameLoads.ts"
+import type { Parameters } from "../design/workbench.ts"
 import { analyse, type Model, referenceStress, stressNote } from "../design/workbench.ts"
 import shared from "../styles/shared.module.css"
 import { Field } from "./Field.tsx"
 import { LegPositions } from "./LegPositions.tsx"
 import s from "./LoadCalculator.module.css"
 import { LoadFormulae } from "./LoadFormulae.tsx"
+import { type CaseProps, Scenarios } from "./Scenarios.tsx"
 
 /** Solve the frame limits only while the calculator is open, independently of payload edits. */
 export default function LoadCalculator({
+  loadCase,
+  setLoadCase,
+  parameters,
+  inspect,
   model,
   payload,
   load,
   onMarkOut,
-}: {
+}: CaseProps & {
+  parameters: Parameters
+  inspect: (indices: number[]) => void
   model: Model
   payload: number
   load: (kg: number) => void
@@ -65,6 +73,15 @@ export default function LoadCalculator({
       {estimates.working && payload > estimates.working.kg && (
         <p className={shared.warning}>The entered load exceeds the provisional working estimate.</p>
       )}
+      <Scenarios
+        loadCase={loadCase}
+        setLoadCase={setLoadCase}
+        model={model}
+        parameters={parameters}
+        inspect={inspect}
+        payload={payload}
+        loads={loads}
+      />
       <h3>Payload by failure mode</h3>
       <div className={shared.scroll}>
         <table className={s.proxies} aria-label="Payload estimates by failure mode">
@@ -114,7 +131,7 @@ export default function LoadCalculator({
       <p>{distribution}</p>
       <p>
         Elastic modulus 10,000 MPa. Pine density 480 kg/m³ and flooring density 680 kg/m³. The
-        calculation excludes loads on the shelf.
+        uniform worktop estimates exclude shelf loads.
       </p>
       <h3>Vertical reactions at the upper rail seats</h3>
       <table className={shared.marks}>

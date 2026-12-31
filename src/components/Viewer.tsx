@@ -18,6 +18,8 @@ import {
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { renderStyles, type ViewSettings } from "../app/config.ts"
+import { materials } from "../design/design.ts"
+import { panelName } from "../design/panels.ts"
 import type { Model } from "../design/workbench.ts"
 import shared from "../styles/shared.module.css"
 import { mount, type View } from "../viewer/scene.ts"
@@ -25,10 +27,14 @@ import s from "./Viewer.module.css"
 
 /** Own the WebGL scene only while the 3D tab is mounted. */
 export default function Viewer({
+  selection,
+  select,
   model,
   view,
   update,
 }: {
+  selection: number[]
+  select: (indices: number[]) => void
   model: Model
   view: ViewSettings
   update: (v: ViewSettings) => void
@@ -37,6 +43,16 @@ export default function Viewer({
     overlay = useRef<SVGSVGElement>(null)
   const controls = useRef<ReturnType<typeof mount> | null>(null)
   const { exploded, showSheets, dims, style } = view
+  const [labels, setLabels] = useState(false)
+  const [hiddenNames, hide] = useState<string[]>([])
+  const [axis, setAxis] = useState(-1)
+  const [slice, setSlice] = useState(50)
+  const [spread, setSpread] = useState(100)
+  const [measure, setMeasure] = useState(false)
+  const [distance, setDistance] = useState<number | null>(null)
+  const names = [...new Set(model.members.map((m) => m.cut.name))]
+  const member = model.members[selection[0]]
+  const cut = member?.cut
   const [full, expand] = useState(false),
     [failed, fail] = useState(false)
   useEffect(() => {
@@ -50,8 +66,21 @@ export default function Viewer({
     return () => controls.current?.dispose()
   }, [])
   useEffect(() => {
-    controls.current?.update(model, exploded, showSheets, style)
-  }, [model, exploded, showSheets, style])
+    controls.current?.update(model, exploded ? spread / 100 : 0, showSheets, style)
+    setDistance(null)
+  }, [model, exploded, showSheets, style, spread])
+  useEffect(() => {
+    controls.current?.inspect({
+      selection,
+      hiddenNames,
+      labels,
+      axis,
+      slice,
+      measure,
+      pick: select,
+      distance: setDistance,
+    })
+  })
   useEffect(() => {
     function handleEscape(e: KeyboardEvent) {
       if (e.key === "Escape") expand(false)
@@ -93,7 +122,10 @@ export default function Viewer({
         <button
           type="button"
           title={showSheets ? "Hide sheets" : "Show sheets"}
-          onClick={() => update({ ...view, showSheets: !showSheets })}
+          onClick={() => {
+            hide(hiddenNames.filter((n) => n !== "Worktop" && n !== "Shelf"))
+            update({ ...view, showSheets: !showSheets })
+          }}
         >
           {showSheets ? <EyeOff /> : <Eye />}
           <span>{showSheets ? "Hide sheets" : "Show sheets"}</span>
@@ -116,6 +148,125 @@ export default function Viewer({
           {full ? <Minimize2 /> : <Maximize2 />}
         </button>
       </div>
+      <details className={s.inspect}>
+        <summary>Inspect</summary>
+        <div>
+          {exploded && (
+            <label>
+              Separation {spread}%
+              <input
+                type="range"
+                min="1"
+                max="100"
+                value={spread}
+                onChange={(e) => setSpread(+e.target.value)}
+              />
+            </label>
+          )}
+          <label>
+            <input type="checkbox" checked={labels} onChange={() => setLabels(!labels)} />
+            Part labels
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={measure}
+              onChange={() => {
+                setMeasure(!measure)
+                setDistance(null)
+              }}
+            />
+            Measure two points
+          </label>
+          <label>
+            Section{" "}
+            <select value={axis} onChange={(e) => setAxis(+e.target.value)}>
+              <option value="-1">Off</option>
+              <option value="0">Length</option>
+              <option value="1">Depth</option>
+              <option value="2">Height</option>
+            </select>
+          </label>
+          {axis >= 0 && (
+            <input
+              aria-label="Section position"
+              type="range"
+              value={slice}
+              onChange={(e) => setSlice(+e.target.value)}
+            />
+          )}
+          <select
+            aria-label="Select part"
+            value={selection[0] ?? -1}
+            onChange={(e) => {
+              const i = +e.target.value
+              select(i < 0 ? [] : [i])
+              if (i < 0) return
+              setMeasure(false)
+              hide(hiddenNames.filter((name) => name !== model.members[i].cut.name))
+              if (model.parts[i].material === "board" && !showSheets)
+                update({ ...view, showSheets: true })
+            }}
+          >
+            <option value="-1">Select part</option>
+            {model.members.map(({ label }, i) => (
+              <option value={i} key={label}>
+                {label}
+              </option>
+            ))}
+          </select>
+          {names.map((name) => {
+            const sheet = name === "Worktop" || name === "Shelf"
+            return (
+              <label key={name}>
+                <input
+                  type="checkbox"
+                  checked={(!sheet || showSheets) && !hiddenNames.includes(name)}
+                  onChange={(e) => {
+                    if (sheet && !showSheets) {
+                      update({ ...view, showSheets: true })
+                      hide([
+                        ...hiddenNames.filter((n) => n !== "Shelf" && n !== "Worktop"),
+                        name === "Shelf" ? "Worktop" : "Shelf",
+                      ])
+                      return
+                    }
+                    hide(
+                      e.target.checked
+                        ? hiddenNames.filter((n) => n !== name)
+                        : [...hiddenNames, name],
+                    )
+                  }}
+                />
+                {name}
+              </label>
+            )
+          })}
+        </div>
+      </details>
+      {measure ? (
+        <output className={s.info}>
+          {distance === null ? "Pick two surface points" : `${distance.toFixed(1)} mm`} ·{" "}
+          {exploded ? "Exploded" : "Assembled"}
+        </output>
+      ) : (
+        cut && (
+          <div className={s.info}>
+            <button type="button" aria-label="Clear selection" onClick={() => select([])}>
+              ×
+            </button>
+            <strong>
+              {selection.length > 1 ? `${cut.name} × ${selection.length}` : member.label}
+            </strong>{" "}
+            · {model.cuts.includes(cut) ? `Cut ${model.cuts.indexOf(cut) + 1}` : "Owner supplied"}
+            <br />
+            {cut.panel ? panelName(cut.panel) : materials[cut.material]} · {+cut.length.toFixed(2)}{" "}
+            × {cut.width} × {cut.thickness} mm
+            <br />
+            {cut.detail}
+          </div>
+        )
+      )}
       <div className={s.tools}>
         <button type="button" title="Zoom out" onClick={() => controls.current?.zoom(0.8)}>
           <Minus />

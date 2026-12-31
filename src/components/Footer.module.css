@@ -2,7 +2,7 @@
   grid-row: 4;
   border-top: 1px solid var(--line);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
   padding: 20px 0;
 }
 .footer div {
@@ -39,7 +39,7 @@
     width: 17px;
   }
 }
-@media (max-width: 940px) {
+@media (max-width: 1150px) {
   .footer svg {
     display: none;
   }
@@ -110,6 +110,9 @@
   }
 }
 @media (max-width: 380px) {
+  .footer {
+    grid-template-columns: auto auto auto auto auto auto;
+  }
   .footer span {
     font-size: 10px;
   }

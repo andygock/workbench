@@ -79,28 +79,51 @@ export const limits =
 
 /** Distribute the clear worktop strip to actual joist centres by tributary
  * width. Apply the remaining deck load to the rails by transverse equilibrium.
- * Spread rail dead weight and edge loads over the outer support centres. */
-export function frameLoads(model: Model, payload: number) {
-  const { t, w, fd, stations, top } = model.layout
+ * Spread rail dead weight and edge loads over the outer support centres.
+ * Shelf cases substitute the lower geometry and net panel mass. Point cases
+ * retain distributed dead weight and put the whole payload on one joist. */
+export function frameLoads(
+  model: Model,
+  payload: number,
+  scenario: { kind: "shelf" } | { kind: "point"; joist: number } | { kind: "uniform" } = {
+    kind: "uniform",
+  },
+) {
+  const { t, w, fd, stations } = model.layout
+  const shelf = scenario.kind === "shelf"
+  const top = shelf ? model.layout.shelf : model.layout.top
+  if (!top || (scenario.kind === "point" && top[scenario.joist] === undefined))
+    throw new RangeError("Missing frame or joist")
   const { fl } = model
-  const [length, depth] = model.size
+  const [length, depth] = shelf ? [fl, fd] : model.size
   const end = (length - fl) / 2
   const clear = fd - 2 * t
   const section = (t * w ** 2) / 6,
     ei = (10000 * t * w ** 3) / 12
   const gravity = 9.81
-  const surface = (payload + model.deckMass) * gravity
+  const surface =
+    ((scenario.kind === "point" ? 0 : payload) + (shelf ? model.shelfMass : model.deckMass)) *
+    gravity
   const joistWeight = model.joistMass * gravity
   // Subtracting the first support centre cancels the half-thickness joist offset.
   const points = top.map((x, i) => {
     const start = i === 0 ? -end : (top[i - 1] + x + t) / 2
     const finish = i === top.length - 1 ? fl + end : (top[i + 1] + x + t) / 2
-    const force = ((((surface * (finish - start)) / length) * clear) / depth + joistWeight) / 2
-    return { x, force, width: finish - start }
+    const uniformEnd = ((((surface * (finish - start)) / length) * clear) / depth + joistWeight) / 2
+    // Point load acts directly at midspan. Superpose its response on the distributed dead load.
+    const point = scenario.kind === "point" && scenario.joist === i ? payload * gravity : 0
+    return {
+      x,
+      force: uniformEnd + point / 2,
+      width: finish - start,
+      moment: ((uniformEnd + point) * clear) / 4,
+      sag: (((5 * uniformEnd) / 192 + point / 48) * clear ** 3) / ei,
+    }
   })
   const joint = Math.max(...points.map((p) => p.force))
-  const joistMoment = (joint * clear) / 4
-  const rearShare = (model.centre[1] - t / 2) / (fd - t)
+  const joistMoment = Math.max(...points.map((p) => p.moment))
+  const joistSag = Math.max(...points.map((p) => p.sag))
+  const rearShare = shelf ? 0.5 : (model.centre[1] - t / 2) / (fd - t)
   const shares = [1 - rearShare, rearShare]
   const rails = shares.map((share, i) => {
     const strip = surface * (share - clear / (2 * depth))
@@ -121,8 +144,10 @@ export function frameLoads(model: Model, payload: number) {
     rear: rails[1].reactions[i].toFixed(0),
   }))
   const values = {
-    "Upper rail bending stress": `${peakStress.toFixed(2)} MPa`,
+    [shelf ? "Shelf rail bending stress" : "Upper rail bending stress"]:
+      `${peakStress.toFixed(2)} MPa`,
     "Largest rail midspan deflection": `${sag.toFixed(3)} mm`,
+    "Largest joist midspan deflection": `${joistSag.toFixed(3)} mm`,
     "Joist bending stress": `${joistStress.toFixed(2)} MPa`,
     "Vertical force at one joist end": `${joint.toFixed(0)} N`,
     "Mean shear per nail (assumed pair)": `${(joint / 2).toFixed(0)} N`,
@@ -132,6 +157,8 @@ export function frameLoads(model: Model, payload: number) {
   }
   return {
     values,
+    points,
+    joistSag,
     reactions,
     rails,
     joint,
@@ -155,7 +182,7 @@ export const basis = [
   "Sources include the Dindas LVL 10 comparison table (MGP10 column), FWPA proposed procedure PN02.1908 Part 4 (2004), equation 4 and Table 1, and EWPAA Structural Plywood & LVL Design Guide v5, Table 6-2.",
 ]
 
-const checks = [
+export const checks = [
   { name: "Joist end connection", key: "joint", limit: 2 * 471 * 0.6, unit: "N" },
   { name: "Rail bending", key: "peakStress", limit: 17, unit: "MPa" },
   { name: "Joist bending", key: "joistStress", limit: 17, unit: "MPa" },

@@ -94,9 +94,9 @@ function build(p: Parameters) {
   const shelfSheetZ = -gap - fd / 2 - shelfDeck
   const lowerZ = shelfSheetZ - frameGap - w
   const parts: Part[] = [],
-    cuts: Cut[] = []
+    fitted: Cut[] = []
   function timber(name: string, length: number, quantity: number, detail = "Square ends") {
-    cuts.push({ name, material: "pine", length, width: w, thickness: t, quantity, detail })
+    fitted.push({ name, material: "pine", length, width: w, thickness: t, quantity, detail })
   }
   function add(
     profile: Point[],
@@ -171,17 +171,16 @@ function build(p: Parameters) {
   const upper = frame("Top", topZ, p.topSpacing, upperZ)
   const lower = shelf ? frame("Shelf", shelfZ, p.shelfSpacing, lowerZ) : null
   // Supplied sheets remain fitted, including their mass and load contribution.
-  if (!p.ownWorktop)
-    cuts.push({
-      name: "Worktop",
-      material: "board",
-      panel: p.panel,
-      length,
-      width: depth,
-      thickness: topDeck,
-      quantity: 1,
-      detail: "Square edges",
-    })
+  fitted.push({
+    name: "Worktop",
+    material: "board",
+    panel: p.panel,
+    length,
+    width: depth,
+    thickness: topDeck,
+    quantity: 1,
+    detail: "Square edges",
+  })
   add(
     rectangle(-end, -front, length, depth),
     2,
@@ -192,6 +191,7 @@ function build(p: Parameters) {
   )
   const deckMass = length * depth * topDeck * board
   const upperMass = upper.mass + deckMass
+  let shelfMass = 0
   let mass = upperMass + legCount * (leg - t * (shelf ? 2 : 1)) * area * pine
   if (lower) {
     let removed = 0
@@ -220,25 +220,25 @@ function build(p: Parameters) {
       "board",
       shelfDeck,
     )
-    if (!p.ownShelf)
-      cuts.push({
-        name: "Shelf",
-        material: "board",
-        panel: p.shelfPanel,
-        length: fl,
-        width: fd,
-        thickness: shelfDeck,
-        quantity: 1,
-        detail: `Both edges, ${t + 1} × ${w + 1} mm corners${
-          pairs
-            ? `, ${t + 2} × ${w + 1} mm internal notches centred at ${stations
-                .slice(1, -1)
-                .map((x) => (x + t / 2).toFixed(1))
-                .join(", ")} mm from left${p.openFront ? ", rear edge only" : ""}`
-            : ""
-        }`,
-      })
-    mass += lower.mass + (fl * fd - removed) * shelfDeck * board
+    fitted.push({
+      name: "Shelf",
+      material: "board",
+      panel: p.shelfPanel,
+      length: fl,
+      width: fd,
+      thickness: shelfDeck,
+      quantity: 1,
+      detail: `Both edges, ${t + 1} × ${w + 1} mm corners${
+        pairs
+          ? `, ${t + 2} × ${w + 1} mm internal notches centred at ${stations
+              .slice(1, -1)
+              .map((x) => (x + t / 2).toFixed(1))
+              .join(", ")} mm from left${p.openFront ? ", rear edge only" : ""}`
+          : ""
+      }`,
+    })
+    shelfMass = (fl * fd - removed) * shelfDeck * board
+    mass += lower.mass + shelfMass
   }
   // A plumb cut projects more than the stock width vertically on steep braces.
   let braceWarning = ""
@@ -293,12 +293,28 @@ function build(p: Parameters) {
   const frontSpan = (fl - t) / (frontStations.length - 1)
   const assembly: Assembly = {
     parts,
-    cuts,
+    cuts: fitted.filter(
+      (c) => !((c.name === "Worktop" && p.ownWorktop) || (c.name === "Shelf" && p.ownShelf)),
+    ),
     size: [length, depth, height],
     mass,
   }
   return {
     ...assembly,
+    shelfMass,
+    // Each batch of identical blanks is emitted in assembly order, including supplied sheets.
+    members: fitted
+      .flatMap((cut) => Array.from({ length: cut.quantity }, (_, index) => ({ cut, index })))
+      .map(({ cut, index }, id) => {
+        const part = parts[id]
+        let label = cut.quantity === 1 ? cut.name : `${cut.name} ${index + 1}`
+        if (cut.name === "Leg") {
+          const side = part.profile[0][0] === 0 ? "Front" : "Rear"
+          label = `${side} leg ${stations.indexOf(part.start) + 1}`
+        }
+        if (cut.name.endsWith(" rail")) label = `${cut.name} · ${index === 0 ? "front" : "rear"}`
+        return { cut, index, label }
+      }),
     layout: {
       t,
       w,

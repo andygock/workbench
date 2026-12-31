@@ -21,6 +21,10 @@ Select **Use own worktop** or **Use own shelf panel** to exclude either or both 
 
 In the 3D view, drag to orbit, right-drag to pan and scroll to zoom. Use **Camera views** for orthographic views. Press **Escape** to leave full screen.
 
+The live footer includes stock loss by purchased volume. Hover over a cutting list row or focus its part name to highlight matching blanks in the inline 3D preview. Tap a row to pin or release the highlight. In the main 3D view, click a single part for its dimensions and machining details. **Inspect** provides a keyboard-accessible part list, individual visibility controls, labels and movable section planes. Leg numbers follow the mark-out stations and joists are numbered from the left. In exploded view, adjust separation under **Inspect**.
+
+**Measure two points** reports the straight-line distance between two clicked surface points in the displayed assembly. A third point starts another measurement. Use assembled mode for fitted clearances. Picking is approximate and does not snap to edges. Use the dimensioned drawings for fabrication.
+
 ## Save, share and export
 
 The URL records the design, stock lengths, kerf, payload, active tab and display options on load and updates as you edit. Select **Reset** to restore the current defaults and clear local price edits. Camera position and zoom stay local.
@@ -57,6 +61,16 @@ Use **Edit prices** to set AUD rates per linear metre for each timber section an
 The model treats the joists as simply supported and the upper rails as continuous across the actual, unrounded leg centres. It checks bending, shear, bearing at the leg rebates and joist end connections. Each joist end assumes two 90 × 2.8 mm framing nails sharing shear equally. A negative support reaction means the assumed contact at a rebate is invalid.
 
 The calculator shows the assumptions behind the provisional working and failure estimates. Splitting, joint layout, leg buckling, sheet failure, sideways instability, creep and impact are outside the model. The separate **Original rail comparison** uses simply supported spans and an arbitrary 6 MPa reference stress. It does not affect either estimate.
+
+### Comparing load cases
+
+The sensitivity table rebuilds one variation at a time at the current distributed payload. The reaction bars compare absolute seat forces on a shared scale within each case. Signed values indicate direction. The 3D shortcut selects the members with the highest demand relative to the assumed characteristic limits at the entered load. This ranking can differ from the governing mode at the provisional working payload.
+
+Independent cases stay local and do not change the uniform payload estimates, shared link or report.
+
+- **Point load** places the entire static payload at the midpoint of one top joist, with no lateral distribution through the panel. It excludes eccentric loads, torque and equipment anchorage.
+- **Shelf** distributes the payload and net notched sheet weight over the shelf rectangle, using the actual lower joists and continuous rails in housings. It assumes the same end connections and bearing area as the upper frame.
+- Both include their own frame weight. Rail and joist deflections are relative to their respective supports. The cases do not check combined leg loads, sheet capacity or overall stability. Results are comparative estimates only.
 
 ## Run locally
 

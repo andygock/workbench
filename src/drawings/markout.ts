@@ -198,13 +198,14 @@ export function topView({ layout: l, fl }: Model, positions: number[]): Drawing 
     const edge = x + offset * s
     d.box(edge, y + t * s, t * s, (fd - 2 * t) * s)
     const target = fanOut ? 12 + (i * 158) / (positions.length - 1) : edge
+    d.label(target, b + 25, String(i + 1), ink)
     d.line(edge, b - t * s, edge, b + 2, green)
     d.line(edge, b + 2, target, b + 9, green)
     d.label(target + 1, b + 10, mark(offset), green, true, "right")
   }
   d.label(x, y - 1, "Left end", ink, false, "left")
   d.label(x + width, y - 1, "Rear", ink, false, "right")
-  d.label(93, b + 29, "Front rail · Joist left edges from the left frame end", green)
+  d.label(93, b + 29, "Front rail · Joist numbers and left edges from the left frame end", green)
   return { elements: d.elements, height: b + 33 }
 }
 

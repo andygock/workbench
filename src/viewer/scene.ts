@@ -53,20 +53,73 @@ function surface(board: boolean) {
   return texture
 }
 
+export type Inspection = {
+  selection: number[]
+  hiddenNames: string[]
+  labels: boolean
+  axis: number
+  slice: number
+  measure: boolean
+  pick: (indices: number[]) => void
+  distance: (mm: number | null) => void
+}
 export type View = "Isometric" | "Front" | "Right" | "Top"
 /** Render on demand. Return controls and a teardown for React's effect lifecycle. */
-export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
+export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
+  const preview = !overlay
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
+  let inspection: Inspection
+  let plane: T.Plane | undefined
+  let points: T.Vector3[] = []
+  let start: T.Vector2 | undefined
+  const ray = new T.Raycaster()
+  function down(e: PointerEvent) {
+    start = e.button === 0 ? new T.Vector2(e.clientX, e.clientY) : undefined
+  }
+  function up(e: PointerEvent) {
+    if (!start || start.distanceTo(new T.Vector2(e.clientX, e.clientY)) > 4) return
+    start = undefined
+    const rect = canvas.getBoundingClientRect()
+    ray.setFromCamera(
+      new T.Vector2(
+        (2 * (e.clientX - rect.left)) / rect.width - 1,
+        1 - (2 * (e.clientY - rect.top)) / rect.height,
+      ),
+      camera,
+    )
+    const hit = ray
+      .intersectObjects(group.children, false)
+      .find((h) => h.object.visible && (!plane || plane.distanceToPoint(h.point) >= 0))
+    if (!inspection.measure) {
+      inspection.pick(hit ? [hit.object.userData.index] : [])
+      return
+    }
+    if (!hit) return
+    if (points.length === 2) points = []
+    points.push(hit.point)
+    inspection.distance(points.length === 2 ? points[0].distanceTo(points[1]) : null)
+    draw()
+  }
+  canvas.addEventListener("pointerdown", down)
+  canvas.addEventListener("pointerup", up)
   const scene = new T.Scene()
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 40000)
   camera.up.set(0, 0, 1)
   const orbit = new OrbitControls(camera, canvas)
+  orbit.enableZoom = !preview
+  orbit.enablePan = !preview
   orbit.minZoom = 0.25
   orbit.maxZoom = 10
   const textures = { board: surface(true), pine: surface(false) }
+  const faint = new T.LineBasicMaterial({
+    color: 0x505860,
+    transparent: true,
+    opacity: 0.16,
+    depthWrite: false,
+  })
   const edge = new T.LineBasicMaterial({ color: 0x482409, transparent: true, opacity: 0.36 })
   // White faces write depth first. Only edges behind those faces pass this test.
   const hidden = new T.LineDashedMaterial({
@@ -88,19 +141,21 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
   function release(obj: T.Object3D) {
     if (obj instanceof T.Mesh || obj instanceof T.LineSegments) {
       obj.geometry.dispose()
-      if (obj.material !== edge && obj.material !== hidden) obj.material.dispose()
+      if (obj.material !== faint && obj.material !== edge && obj.material !== hidden)
+        obj.material.dispose()
     }
   }
   // Reuse the WebGL context, textures and camera as dimensions change.
   function update(
     model: Model,
-    separate: boolean,
+    separate: number,
     showSheets: boolean,
     style: ViewSettings["style"],
   ) {
     group.traverse(release)
     group.clear()
-    exploded = separate
+    points = []
+    exploded = separate > 0
     opening = {
       ...model.opening,
       left: model.opening.left - model.centre[0],
@@ -114,7 +169,7 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
     edge.color.set(linework ? 0x111111 : 0x482409)
     edge.opacity = linework ? 1 : 0.36
     floor.position.z = -h - 1
-    for (const part of model.parts) {
+    for (const [index, part] of model.parts.entries()) {
       if (!showSheets && part.material === "board") continue
       const geo = geometry(part)
       const mesh = new T.Mesh(
@@ -130,7 +185,11 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
       )
       mesh.position.setComponent(part.axis, part.start)
       mesh.position.sub(new T.Vector3(...model.centre))
-      if (exploded) mesh.position.add(new T.Vector3(...part.offset))
+      mesh.userData.index = index
+      const member = model.members[index]
+      mesh.name = member.cut.name
+      mesh.userData.label = member.label
+      if (exploded) mesh.position.addScaledVector(new T.Vector3(...part.offset), separate)
       mesh.castShadow = mesh.receiveShadow = !exploded && !linework
       const outline = new T.LineSegments(new T.EdgesGeometry(geo), edge)
       if (style === "hidden") {
@@ -181,10 +240,11 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
     return [((1 + v.x) * width) / 2, ((1 - v.y) * height) / 2]
   }
   function draw() {
-    if (bounds.isEmpty()) return
+    if (bounds.isEmpty() || !inspection) return
     const pixelsPerUnit = (width * camera.zoom) / (camera.right - camera.left)
     hidden.scale = pixelsPerUnit
     renderer.render(scene, camera)
+    if (!overlay) return
     const origin = project(0, 0, 0)
     const axes = [0, 1, 2].map((i) => {
       const v = new T.Vector3().setComponent(i, 1 / pixelsPerUnit)
@@ -254,6 +314,42 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
         )
       }
     }
+    if (inspection.labels) {
+      const used: number[][] = []
+      for (const mesh of group.children) {
+        if (!mesh.visible) continue
+        const box = new T.Box3().setFromObject(mesh)
+        if (plane)
+          box.max.setComponent(
+            inspection.axis,
+            Math.min(box.max.getComponent(inspection.axis), plane.constant),
+          )
+        if (box.isEmpty()) continue
+        const centre = box.getCenter(new T.Vector3())
+        const [x, y] = project(centre.x, centre.y, centre.z)
+        let line = y
+        while (used.some(([a, b]) => Math.abs(a - x) < 95 && Math.abs(b - line) < 16)) line += 17
+        used.push([x, line])
+        svg +=
+          '<path stroke="#555" d="M' +
+          x +
+          " " +
+          y +
+          "V" +
+          line +
+          '"/><text x="' +
+          x +
+          '" y="' +
+          line +
+          '" font-size="11" stroke="white" stroke-width="4" paint-order="stroke">' +
+          mesh.userData.label +
+          "</text>"
+      }
+    }
+    const marks = points.map((p) => project(p.x, p.y, p.z))
+    if (marks.length === 2)
+      svg += `<path d="M${marks[0]}L${marks[1]}" stroke="black" stroke-width="2"/>`
+    for (const [x, y] of marks) svg += `<circle cx="${x}" cy="${y}" r="4" stroke="white"/>`
     overlay.innerHTML = svg
   }
 
@@ -325,6 +421,51 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
   observer.observe(canvas)
   return {
     update,
+    inspect(next: Inspection) {
+      if (
+        inspection &&
+        (inspection.axis !== next.axis ||
+          inspection.slice !== next.slice ||
+          inspection.hiddenNames !== next.hiddenNames)
+      ) {
+        points = []
+        next.distance(null)
+      }
+      if (!next.measure) points = []
+      inspection = next
+      plane =
+        next.axis < 0
+          ? undefined
+          : new T.Plane(
+              new T.Vector3().setComponent(next.axis, -1),
+              bounds.min.getComponent(next.axis) +
+                (bounds.getSize(new T.Vector3()).getComponent(next.axis) * next.slice) / 100,
+            )
+      renderer.clippingPlanes = plane ? [plane] : []
+      floor.visible = !plane && !exploded && edge.opacity < 1
+      for (const mesh of group.children) {
+        mesh.visible = !next.hiddenNames.includes(mesh.name)
+        if (mesh instanceof T.Mesh) {
+          if (preview) {
+            // Ghost surrounding parts so both panels and rails can stay in place over the joists.
+            const ghost = next.selection.length > 0 && !next.selection.includes(mesh.userData.index)
+            mesh.material.colorWrite = !ghost
+            mesh.material.depthWrite = !ghost
+            for (const outline of mesh.children) {
+              if (!(outline instanceof T.LineSegments)) continue
+              if (outline.material === hidden) outline.visible = next.selection.length === 0
+              else outline.material = ghost ? faint : edge
+            }
+          }
+          mesh.material.side = plane ? T.DoubleSide : T.FrontSide
+          mesh.material.color.set(
+            next.selection.includes(mesh.userData.index) ? 0x505860 : 0xffffff,
+          )
+        }
+      }
+      renderer.shadowMap.needsUpdate = true
+      draw()
+    },
     view,
     zoom(factor: number) {
       camera.zoom = T.MathUtils.clamp(camera.zoom * factor, 0.25, 10)
@@ -332,10 +473,13 @@ export function mount(canvas: HTMLCanvasElement, overlay: SVGSVGElement) {
       draw()
     },
     dispose() {
+      canvas.removeEventListener("pointerdown", down)
+      canvas.removeEventListener("pointerup", up)
       observer.disconnect()
       orbit.dispose()
       scene.traverse(release)
       hidden.dispose()
+      faint.dispose()
       edge.dispose()
       textures.board.dispose()
       textures.pine.dispose()
