@@ -3,8 +3,8 @@ import { useEffect, useState } from "react"
 import { type Configuration, canonicalBase, shareUrl } from "../app/config.ts"
 import type { estimate } from "../cutting/stock.ts"
 import { workbench } from "../design/workbench.ts"
-import { solidcraft } from "../exports/solidcraft.ts"
-import { downloadSpreadsheet, type Spreadsheet } from "../exports/spreadsheet.ts"
+import { downloadReport } from "../exports/downloadReport.ts"
+import type { Spreadsheet } from "../exports/spreadsheet.ts"
 import shared from "../styles/shared.module.css"
 import s from "./Header.module.css"
 
@@ -61,25 +61,40 @@ export function Header({
 
   const [status, setStatus] = useState<Status>({ kind: "idle" })
   const [menuOpen, setMenuOpen] = useState(false)
-  const [modelUrl, setModelUrl] = useState<string>()
+  const [archive, setArchive] = useState<{ p: Configuration["p"]; payload: number; url: string }>()
   const { p, payload } = config
+  const modelUrl = archive?.p === p && archive.payload === payload ? archive.url : undefined
   useEffect(() => {
-    if (!menuOpen) return
-    // Prepare the link before activation so the browser handles the download directly.
-    try {
-      const data = solidcraft(p, payload)
-      const url = URL.createObjectURL(new Blob([data], { type: "application/octet-stream" }))
-      setModelUrl(url)
-      return () => {
-        // Closing the menu can precede the browser starting the download.
-        setTimeout(() => URL.revokeObjectURL(url), 60000)
-      }
-    } catch (error) {
-      console.error(error)
-      setModelUrl(undefined)
-      setStatus({ kind: "notice", message: "SolidCraft export failed. Please try again." })
+    if (!archive) return
+    // Closing the menu can precede the browser starting the download.
+    return () => {
+      setTimeout(() => URL.revokeObjectURL(archive.url), 60000)
     }
-  }, [menuOpen, p, payload])
+  }, [archive])
+  useEffect(() => {
+    if (!menuOpen || modelUrl) return
+    let cancelled = false
+    // Prepare the link before activation so the browser handles the download directly.
+    import("../exports/solidcraft.ts")
+      .then(({ solidcraft }) => {
+        if (cancelled) return
+        const data = solidcraft(p, payload)
+        const url = URL.createObjectURL(new Blob([data], { type: "application/octet-stream" }))
+        setArchive({ p, payload, url })
+      })
+      .catch((error) => {
+        if (cancelled) return
+        console.error(error)
+        setStatus((current) =>
+          current.kind === "creating"
+            ? current
+            : { kind: "notice", message: "SolidCraft export failed. Please try again." },
+        )
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [menuOpen, modelUrl, p, payload])
   const creating = status.kind === "creating"
   useEffect(() => {
     if (status.kind !== "notice") return
@@ -96,12 +111,24 @@ export function Header({
       window.prompt("Copy this configuration link", link)
     }
   }
+  async function exportSheet(sheet: Spreadsheet, format: "CSV" | "XLSX") {
+    try {
+      const { downloadSpreadsheet } = await import("../exports/spreadsheet.ts")
+      downloadSpreadsheet(sheet, format)
+    } catch (error) {
+      console.error(error)
+      setStatus((current) =>
+        current.kind === "creating"
+          ? current
+          : { kind: "notice", message: "Spreadsheet export failed. Please try again." },
+      )
+    }
+  }
   async function exportReport() {
     if (creating) return
     setStatus({ kind: "creating" })
     try {
-      const { report } = await import("../exports/report.ts")
-      report(config, link).save(`${workbench.id}.pdf`)
+      await downloadReport(config, link)
       setStatus({ kind: "idle" })
     } catch (error) {
       console.error(error)
@@ -127,7 +154,6 @@ export function Header({
         className={`${shared.menu} ${s.export}`}
         onToggle={(event) => {
           setMenuOpen(event.currentTarget.open)
-          if (!event.currentTarget.open) setModelUrl(undefined)
         }}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
@@ -157,7 +183,7 @@ export function Header({
                 key={sheet.name + format}
                 type="button"
                 disabled={sheet.disabled}
-                onClick={() => downloadSpreadsheet(sheet, format)}
+                onClick={() => exportSheet(sheet, format)}
               >
                 {sheet.title} · {format}
               </button>
