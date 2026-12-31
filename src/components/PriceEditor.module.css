@@ -1,5 +1,5 @@
 .dialog {
-  width: min(480px, 94vw);
+  width: min(580px, 94vw);
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -14,6 +14,28 @@
 }
 .dialog label small {
   grid-column: 1 / -1;
+}
+.sheet {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sheet > span {
+  line-height: 36px;
+  font-size: 13px;
+  color: var(--muted);
+  min-width: 94px;
+  text-align: right;
+}
+@media (max-width: 560px) {
+  .sheet {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .sheet > span {
+    line-height: 1.4;
+  }
 }
 .actions {
   display: flex;

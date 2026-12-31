@@ -1,9 +1,10 @@
 import { RotateCcw } from "lucide-react"
 import { useRef } from "react"
 import { defaultPrices, type Prices } from "../cutting/stock.ts"
-import { panelKeys, panelName } from "../design/panels.ts"
+import { panelKeys, panelLength, panelName, panels } from "../design/panels.ts"
 import { type Section, sections } from "../design/workbench.ts"
 import shared from "../styles/shared.module.css"
+import { money } from "../utils/money.ts"
 import { Field } from "./Field.tsx"
 import styles from "./PriceEditor.module.css"
 
@@ -43,7 +44,16 @@ export function PriceEditor({
         <div className={shared.inputs}>
           {(Object.keys(sections) as Section[]).map((key) => rate(key, `${key} mm`, "$/m"))}
           <h3>STRUCTAflor General Purpose MR particleboard</h3>
-          {panelKeys.map((key) => rate(key, panelName(key), "$/sheet"))}
+          {panelKeys.map((key) => {
+            const area = (panelLength * panels[key].width) / 1_000_000
+            const price = (prices[key] ?? defaultPrices[key]) / 100
+            return (
+              <div className={styles.sheet} key={key}>
+                {rate(key, panelName(key), "$/sheet")}
+                <span>({money(price / area)}/m²)</span>
+              </div>
+            )
+          })}
         </div>
         <div className={styles.actions}>
           <button type="button" className={styles.action} onClick={() => setPrices({})}>
