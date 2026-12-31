@@ -64,7 +64,7 @@ The calculator shows the assumptions behind the provisional working and failure 
 
 ### Comparing load cases
 
-The sensitivity table rebuilds one variation at a time at the current distributed payload. The reaction bars compare absolute seat forces on a shared scale within each case. Signed values indicate direction. The 3D shortcut selects the members with the highest demand relative to the assumed characteristic limits at the entered load. This ranking can differ from the governing mode at the provisional working payload.
+The sensitivity table rebuilds one variation at a time at the current distributed payload. The upper diagram shows the imposed payload once across the whole panel. A single arrow locates the point load. Equal arrows under a horizontal line show uniform load per metre of panel length, integrated across its depth. Rail reactions also include self-weight. Rail elevations show support reactions on a shared arrow scale within each case. Upward arrows indicate compression and downward arrows indicate uplift. Matching rails share one elevation. Each inline 3D preview highlights the members with the highest demand relative to the assumed characteristic limits at the entered load. This ranking can differ from the governing mode at the provisional working payload.
 
 Independent cases stay local and do not change the uniform payload estimates, shared link or report.
 

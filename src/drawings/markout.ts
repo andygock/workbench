@@ -3,7 +3,7 @@ import type { Model } from "../design/workbench.ts"
 type Point = [number, number]
 type Element =
   | { kind: "shape"; points: Point[] }
-  | { kind: "line"; from: Point; to: Point; colour: string }
+  | { kind: "line"; from: Point; to: Point; colour: string; weight?: number }
   | {
       kind: "label"
       at: Point
@@ -26,7 +26,8 @@ export const spanNote = (m: Model) =>
 
 /** Use paper millimetres for text and leaders, independently of the timber scale.
  * Both the browser SVG and the PDF consume the same drawing primitives. */
-function drawing() {
+/** Shared drawing primitives in paper millimetres. */
+export function drawing() {
   const elements: Element[] = []
   function label(
     x: number,
@@ -38,8 +39,8 @@ function drawing() {
   ) {
     elements.push({ kind: "label", value, at: [x, y], colour, vertical, align })
   }
-  function line(x: number, y: number, x2: number, y2: number, colour = dim) {
-    elements.push({ kind: "line", from: [x, y], to: [x2, y2], colour })
+  function line(x: number, y: number, x2: number, y2: number, colour = dim, weight?: number) {
+    elements.push({ kind: "line", from: [x, y], to: [x2, y2], colour, weight })
   }
   function tick(x: number, y: number) {
     line(x - 1, y + 1, x + 1, y - 1)

@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from "react"
 import type { Model } from "../design/workbench.ts"
 import s from "./CuttingList.module.css"
 
-const Preview = lazy(() => import("./CutPreview.tsx"))
+const Preview = lazy(() => import("./PartPreview.tsx"))
 
 /** Display the same blank dimensions as the CSV export. */
 
@@ -33,7 +33,11 @@ export function CuttingList({
       <div className={s.layout}>
         <div className={s.preview}>
           <Suspense fallback={null}>
-            <Preview model={model} active={active} />
+            <Preview
+              model={model}
+              label="Cutting list preview"
+              selection={model.members.flatMap(({ cut }, i) => (cut === active ? [i] : []))}
+            />
           </Suspense>
           <span>{active ? `${active.name} × ${active.quantity}` : "Hover or tap a part"}</span>
         </div>

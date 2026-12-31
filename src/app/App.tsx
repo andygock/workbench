@@ -42,13 +42,6 @@ export function App() {
   )
   const [loadCase, setLoadCase] = useState({ kg: 50, choice: "0" })
   const [selection, select] = useState<number[]>([])
-  function inspect(indices: number[]) {
-    select(indices)
-    update({
-      page: "3D view",
-      view: { ...view, showSheets: indices.some((i) => model.parts[i].material === "board") },
-    })
-  }
   const { joinWarning } = cost
   const cutRows = model.cuts.map((c) => [
     c.name,
@@ -140,7 +133,6 @@ export function App() {
                     loadCase={loadCase}
                     setLoadCase={setLoadCase}
                     parameters={p}
-                    inspect={inspect}
                     model={model}
                     payload={payload}
                     load={(payload) => update({ payload })}

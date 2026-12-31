@@ -104,6 +104,21 @@ export function frameLoads(
   const surface =
     ((scenario.kind === "point" ? 0 : payload) + (shelf ? model.shelfMass : model.deckMass)) *
     gravity
+  // The applied load belongs to the whole panel, before distribution to either rail.
+  const applied =
+    scenario.kind === "point"
+      ? {
+          kind: "point" as const,
+          force: payload * gravity,
+          centre: top[scenario.joist] + t / 2,
+          joist: scenario.joist + 1,
+        }
+      : {
+          kind: "uniform" as const,
+          force: payload * gravity,
+          length,
+          panel: shelf ? "Shelf" : "Worktop",
+        }
   const joistWeight = model.joistMass * gravity
   // Subtracting the first support centre cancels the half-thickness joist offset.
   const points = top.map((x, i) => {
@@ -157,6 +172,7 @@ export function frameLoads(
   }
   return {
     values,
+    applied,
     points,
     joistSag,
     reactions,

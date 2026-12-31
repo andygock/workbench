@@ -1,6 +1,6 @@
 import type { Drawing } from "../drawings/markout.ts"
 import s from "./Diagram.module.css"
-/** Render the same dimensioned drawing used in the workshop report. */
+/** Render workshop drawing primitives for mark-out plans and rail reactions. */
 export function Diagram({ view, title }: { view: Drawing; title: string }) {
   return (
     <div className={s.diagram}>
@@ -26,7 +26,7 @@ export function Diagram({ view, title }: { view: Drawing; title: string }) {
                 x2={e.to[0]}
                 y2={e.to[1]}
                 stroke={e.colour}
-                strokeWidth={0.2}
+                strokeWidth={e.weight ?? 0.2}
               />
             )
           return (

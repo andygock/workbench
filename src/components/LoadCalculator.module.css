@@ -1,22 +1,13 @@
-.forces {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 8px 0;
-  font-size: 12px;
+.preview {
+  composes: preview from "./PartPreview.module.css";
+  margin: 12px 0;
+  max-width: 520px;
 }
-.forces strong {
-  width: 42px;
+.reactions {
+  max-width: 760px;
 }
-.forces span {
-  flex: 1;
-  text-align: center;
-}
-.forces i {
-  display: block;
-  height: 5px;
-  background: var(--ink);
-  margin: 4px auto;
+.reactions h4 {
+  margin: 12px 0 6px;
 }
 .proxies {
   max-width: 760px;

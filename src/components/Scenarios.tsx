@@ -1,37 +1,31 @@
+import { lazy, Suspense } from "react"
 import { frameLoads, liftWarning } from "../design/frameLoads.ts"
 import { comparisons, criticalMembers } from "../design/scenarios.ts"
 import type { Model, Parameters } from "../design/workbench.ts"
 import shared from "../styles/shared.module.css"
 import { Field } from "./Field.tsx"
 import s from "./LoadCalculator.module.css"
+import { ReactionDiagram } from "./ReactionDiagram.tsx"
 
 type LoadCase = { kg: number; choice: string }
 export type CaseProps = { loadCase: LoadCase; setLoadCase: (value: LoadCase) => void }
-type Context = { model: Model; inspect: (indices: number[]) => void }
+const Preview = lazy(() => import("./PartPreview.tsx"))
 
 /** Show signed reactions in station order on a common force scale. */
 function Distribution({
   model,
   loads,
-  inspect,
   level,
-}: Context & { loads: ReturnType<typeof frameLoads>; level: "Top" | "Shelf" }) {
-  const max = Math.max(...loads.rails.flatMap((r) => r.reactions.map(Math.abs)))
+}: {
+  model: Model
+  loads: ReturnType<typeof frameLoads>
+  level: "Top" | "Shelf"
+}) {
   const critical = criticalMembers(model, loads, level)
+  const labels = critical.indices.map((i) => model.members[i].label).join(", ")
   return (
     <>
-      <p>Rail seat reactions in newtons, left to right. Negative values indicate uplift.</p>
-      {loads.rails.map((rail, i) => (
-        <div className={s.forces} key={i ? "rear" : "front"}>
-          <strong>{i ? "Rear" : "Front"}</strong>
-          {rail.reactions.map((force, j) => (
-            <span key={(i ? model.layout.stations : model.layout.frontStations)[j]}>
-              {force.toFixed(0)}
-              <i style={{ width: `${(Math.abs(force) * 100) / max}%` }} />
-            </span>
-          ))}
-        </div>
-      ))}
+      <ReactionDiagram model={model} loads={loads} />
       {loads.uplift || loads.edgeLift ? (
         <p className={shared.warning}>
           {loads.uplift ? liftWarning : "Edge load distribution invalid."}
@@ -42,13 +36,18 @@ function Distribution({
             Highest demand relative to characteristic limits · {critical.mode}. Unfactored
             comparison only.
           </p>
-          <button
-            type="button"
-            className={shared.planLink}
-            onClick={() => inspect(critical.indices)}
-          >
-            Highlight critical {level.toLowerCase()} members in 3D ↗
-          </button>
+          <figure className={s.preview}>
+            <Suspense fallback={null}>
+              <Preview
+                model={model}
+                selection={critical.indices}
+                label={`Critical members · ${labels}`}
+              />
+            </Suspense>
+            <figcaption>
+              <strong>Critical members</strong> · {labels}
+            </figcaption>
+          </figure>
         </>
       )}
     </>
@@ -60,12 +59,15 @@ export function Scenarios({
   loadCase,
   setLoadCase,
   model,
-  inspect,
   parameters,
   payload,
   loads,
-}: CaseProps &
-  Context & { parameters: Parameters; payload: number; loads: ReturnType<typeof frameLoads> }) {
+}: CaseProps & {
+  model: Model
+  parameters: Parameters
+  payload: number
+  loads: ReturnType<typeof frameLoads>
+}) {
   const { kg, choice } = loadCase
   const shelf = choice === "shelf" && !!model.layout.shelf
   const joist = Math.min(Number(choice) || 0, model.layout.top.length - 1)
@@ -74,7 +76,7 @@ export function Scenarios({
   return (
     <>
       <h3>Uniform worktop load · force distribution</h3>
-      <Distribution model={model} loads={loads} inspect={inspect} level="Top" />
+      <Distribution model={model} loads={loads} level="Top" />
       <h3>Design sensitivity · {payload} kg distributed</h3>
       <p>
         Each row changes one setting. Change in rail midspan deflection is relative to the current
@@ -146,12 +148,7 @@ export function Scenarios({
         Includes the selected frame and panel weight. Deflections are relative to each member’s
         supports.
       </p>
-      <Distribution
-        model={model}
-        loads={result}
-        inspect={inspect}
-        level={shelf ? "Shelf" : "Top"}
-      />
+      <Distribution model={model} loads={result} level={shelf ? "Shelf" : "Top"} />
       {!result.uplift && !result.edgeLift && (
         <div className={shared.inputs}>
           {Object.entries(result.values).map(([name, value]) => (

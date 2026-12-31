@@ -23,14 +23,12 @@ export default function LoadCalculator({
   loadCase,
   setLoadCase,
   parameters,
-  inspect,
   model,
   payload,
   load,
   onMarkOut,
 }: CaseProps & {
   parameters: Parameters
-  inspect: (indices: number[]) => void
   model: Model
   payload: number
   load: (kg: number) => void
@@ -78,7 +76,6 @@ export default function LoadCalculator({
         setLoadCase={setLoadCase}
         model={model}
         parameters={parameters}
-        inspect={inspect}
         payload={payload}
         loads={loads}
       />

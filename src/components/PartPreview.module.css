@@ -1,0 +1,19 @@
+.preview {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  text-align: center;
+  font-size: 12px;
+}
+.preview canvas {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 22dvh, 220px);
+  cursor: grab;
+}
+
+.preview :is(span, figcaption) {
+  display: block;
+  padding: 0 8px 8px;
+}

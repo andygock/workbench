@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from "react"
-import type { Cut } from "../design/design.ts"
 import type { Model } from "../design/workbench.ts"
 import { mount } from "../viewer/scene.ts"
 
-/** Reuse the camera and geometry across rows so hovering only changes materials. */
-export default function CutPreview({ model, active }: { model: Model; active?: Cut }) {
+/** Reuse the camera and geometry across selections so highlighting only changes materials. */
+export default function PartPreview({
+  model,
+  selection,
+  label,
+}: {
+  model: Model
+  selection: number[]
+  label: string
+}) {
   const canvas = useRef<HTMLCanvasElement>(null)
 
   const scene = useRef<ReturnType<typeof mount> | null>(null)
@@ -23,7 +30,7 @@ export default function CutPreview({ model, active }: { model: Model; active?: C
   }, [model])
   useEffect(() => {
     scene.current?.inspect({
-      selection: model.members.flatMap(({ cut }, i) => (cut === active ? [i] : [])),
+      selection,
       hiddenNames: [],
       labels: false,
       axis: -1,
@@ -32,7 +39,7 @@ export default function CutPreview({ model, active }: { model: Model; active?: C
       pick: () => {},
       distance: () => {},
     })
-  }, [model, active])
+  }, [selection])
   if (failed) return <p>3D preview requires WebGL 2.</p>
-  return <canvas ref={canvas} aria-label="Cutting list preview. Drag to rotate." />
+  return <canvas ref={canvas} aria-label={`${label}. Drag to rotate.`} />
 }
