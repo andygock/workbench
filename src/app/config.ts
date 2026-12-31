@@ -122,7 +122,7 @@ export function readConfiguration(url: string): Configuration {
     page: pages.find((page) => pageSlug(page) === q.get("tab")) ?? pages[0],
     view: {
       exploded: q.get("exploded") === "1",
-      style: style === "lines" || style === "hidden" ? style : "wood",
+      style: style === "wood" || style === "hidden" ? style : "lines",
       showSheets: q.get("sheets") !== "0",
       dims: q.get("dims") !== "0",
     },

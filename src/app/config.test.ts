@@ -39,7 +39,9 @@ const custom: Configuration = {
   view: { style: "hidden", exploded: true, dims: false, showSheets: false },
 }
 test("default design uses a stable address and unknown designs cannot silently change", () => {
-  assert.equal(readConfiguration(`${canonicalBase}?style=invalid`).view.style, "wood")
+  assert.equal(defaults.view.style, "lines")
+  assert.equal(readConfiguration(`${canonicalBase}?style=invalid`).view.style, "lines")
+  assert.equal(readConfiguration(`${canonicalBase}?style=wood`).view.style, "wood")
   assert.equal(readConfiguration(`${canonicalBase}?style=lines`).view.style, "lines")
   assert.equal(readConfiguration(`${canonicalBase}?panel=red800`).p.shelfPanel, "red800")
   const legacy = readConfiguration(`${canonicalBase}?ownSheets=1`).p
