@@ -69,7 +69,7 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
   const preview = !overlay
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-  renderer.shadowMap.enabled = true
+  renderer.shadowMap.enabled = false
   renderer.shadowMap.type = T.PCFShadowMap
   let inspection: Inspection
   let plane: T.Plane | undefined
@@ -113,7 +113,11 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
   orbit.enablePan = !preview
   orbit.minZoom = 0.25
   orbit.maxZoom = 10
-  const textures = { board: surface(true), pine: surface(false) }
+  const textures: Partial<Record<"board" | "pine", T.CanvasTexture>> = {}
+  function texture(material: "board" | "pine") {
+    textures[material] ??= surface(material === "board")
+    return textures[material]
+  }
   const faint = new T.LineBasicMaterial({
     color: 0x505860,
     transparent: true,
@@ -165,7 +169,10 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
     }
     ;[l, d, h] = model.size.map((n) => n / 2)
     const linework = style !== "wood"
-    floor.visible = !exploded && !linework
+    const shadows = !preview && !exploded && !linework
+    renderer.shadowMap.enabled = shadows
+    sun.castShadow = shadows
+    floor.visible = shadows
     edge.color.set(linework ? 0x111111 : 0x482409)
     edge.opacity = linework ? 1 : 0.36
     floor.position.z = -h - 1
@@ -181,7 +188,7 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
               polygonOffsetFactor: 1,
               polygonOffsetUnits: 1,
             })
-          : new T.MeshStandardMaterial({ map: textures[part.material], roughness: 0.92 }),
+          : new T.MeshStandardMaterial({ map: texture(part.material), roughness: 0.92 }),
       )
       mesh.position.setComponent(part.axis, part.start)
       mesh.position.sub(new T.Vector3(...model.centre))
@@ -205,12 +212,12 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
     const delta = bounds.getCenter(new T.Vector3()).sub(orbit.target)
     orbit.target.add(delta)
     camera.position.add(delta)
-    renderer.shadowMap.needsUpdate = true
+    renderer.shadowMap.needsUpdate = shadows
     resize()
   }
   const sun = new T.DirectionalLight(0xfff6e7, 2.05)
   sun.position.set(-2400, -3500, 5600)
-  sun.castShadow = true
+  sun.castShadow = false
   sun.shadow.mapSize.set(2048, 2048)
   Object.assign(sun.shadow.camera, {
     left: -3500,
@@ -428,6 +435,7 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
           inspection.slice !== next.slice ||
           inspection.hiddenNames !== next.hiddenNames)
       ) {
+        renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled
         points = []
         next.distance(null)
       }
@@ -463,7 +471,6 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
           )
         }
       }
-      renderer.shadowMap.needsUpdate = true
       draw()
     },
     view,
@@ -481,8 +488,8 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
       hidden.dispose()
       faint.dispose()
       edge.dispose()
-      textures.board.dispose()
-      textures.pine.dispose()
+      textures.board?.dispose()
+      textures.pine?.dispose()
       sun.shadow.dispose()
       renderer.dispose()
     },

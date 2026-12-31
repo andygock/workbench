@@ -57,7 +57,10 @@ export function illustration(parts: Part[], view: DrawingView) {
           z = u * a.z + v * b.z + w * c.z
         if (z > depth[index]) {
           depth[index] = z
-          data.set(rgb, index * 3)
+          const offset = index * 3
+          data[offset] = rgb[0]
+          data[offset + 1] = rgb[1]
+          data[offset + 2] = rgb[2]
         }
       }
     }

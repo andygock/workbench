@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react"
+import { lazy, Suspense, useMemo } from "react"
 import { frameLoads, liftWarning } from "../design/frameLoads.ts"
 import { comparisons, criticalMembers } from "../design/scenarios.ts"
 import type { Model, Parameters } from "../design/workbench.ts"
@@ -21,7 +21,7 @@ function Distribution({
   loads: ReturnType<typeof frameLoads>
   level: "Top" | "Shelf"
 }) {
-  const critical = criticalMembers(model, loads, level)
+  const critical = useMemo(() => criticalMembers(model, loads, level), [model, loads, level])
   const labels = critical.indices.map((i) => model.members[i].label).join(", ")
   return (
     <>
@@ -71,8 +71,11 @@ export function Scenarios({
   const { kg, choice } = loadCase
   const shelf = choice === "shelf" && !!model.layout.shelf
   const joist = Math.min(Number(choice) || 0, model.layout.top.length - 1)
-  const result = frameLoads(model, kg, shelf ? { kind: "shelf" } : { kind: "point", joist })
-  const rows = comparisons(parameters, payload)
+  const result = useMemo(
+    () => frameLoads(model, kg, shelf ? { kind: "shelf" } : { kind: "point", joist }),
+    [model, kg, shelf, joist],
+  )
+  const rows = useMemo(() => comparisons(parameters, payload), [parameters, payload])
   return (
     <>
       <h3>Uniform worktop load · force distribution</h3>

@@ -208,7 +208,18 @@ export const checks = [
 
 type Estimate = { kg: number; mode: string } | null
 
+/** Share trial payloads across limit searches without retaining full reaction diagrams. */
 export function frameEstimates(model: Model) {
+  type Trial = Pick<ReturnType<typeof frameLoads>, (typeof checks)[number]["key"] | "uplift">
+  const trials = new Map<number, Trial>()
+  function evaluate(kg: number) {
+    const cached = trials.get(kg)
+    if (cached) return cached
+    const { joint, peakStress, joistStress, shearStress, bearing, uplift } = frameLoads(model, kg)
+    const trial = { joint, peakStress, joistStress, shearStress, bearing, uplift }
+    trials.set(kg, trial)
+    return trial
+  }
   const initial = frameLoads(model, 0)
   // Re-solve for each trial load. The most stressed span or seat can change
   // because self-weight and imposed load have different distributions.
@@ -224,13 +235,13 @@ export function frameEstimates(model: Model) {
     if (initial[check.key] >= limit) return { kg: 0, mode: check.name }
     let low = 0,
       high = 100
-    while (frameLoads(model, high)[check.key] < limit) high *= 2
+    while (evaluate(high)[check.key] < limit) high *= 2
     while (high - low > 0.01) {
       const mid = (low + high) / 2
-      if (frameLoads(model, mid)[check.key] >= limit) high = mid
+      if (evaluate(mid)[check.key] >= limit) high = mid
       else low = mid
     }
-    return frameLoads(model, high).uplift ? null : { kg: (low * dead) / live, mode: check.name }
+    return evaluate(high).uplift ? null : { kg: (low * dead) / live, mode: check.name }
   }
   const results = checks.map((check) => ({
     name: check.name,

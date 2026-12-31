@@ -34,8 +34,8 @@ export default function LoadCalculator({
   load: (kg: number) => void
   onMarkOut: () => void
 }) {
-  const rail = analyse(model, payload)
-  const loads = frameLoads(model, payload)
+  const rail = useMemo(() => analyse(model, payload), [model, payload])
+  const loads = useMemo(() => frameLoads(model, payload), [model, payload])
   const estimates = useMemo(() => frameEstimates(model), [model])
   return (
     <>
