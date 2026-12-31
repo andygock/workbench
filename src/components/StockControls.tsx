@@ -8,12 +8,10 @@ import s from "./StockControls.module.css"
 export function StockControls({
   stock,
   setStock,
-  ownSheets,
   cost,
 }: {
   stock: Configuration["stock"]
   setStock: (stock: Configuration["stock"]) => void
-  ownSheets: boolean
   cost: ReturnType<typeof estimate>
 }) {
   return (
@@ -54,7 +52,7 @@ export function StockControls({
         <div className={s.lossSummary}>
           <strong>{cost.loss.overall.toFixed(2)}% total loss by volume</strong>
           <span>Timber {cost.loss.timber.percent.toFixed(2)}%</span>
-          {!ownSheets && <span>Sheets {cost.loss.sheets.percent.toFixed(2)}%</span>}
+          {cost.sheetPlan.length > 0 && <span>Sheets {cost.loss.sheets.percent.toFixed(2)}%</span>}
         </div>
       )}
       {cost.error && (

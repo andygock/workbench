@@ -1,9 +1,11 @@
-import { ChevronDown, RotateCcw, Scissors } from "lucide-react"
+import { Scissors } from "lucide-react"
 import type { Configuration } from "../app/config.ts"
 import type { estimate } from "../cutting/stock.ts"
+import { supplyNote } from "../design/workbench.ts"
 import shared from "../styles/shared.module.css"
 import { money } from "../utils/money.ts"
-import { Field } from "./Field.tsx"
+import { PriceEditor } from "./PriceEditor.tsx"
+
 /** List purchases and allow local catalogue price overrides. */
 export function CostEstimate({
   config,
@@ -24,11 +26,12 @@ export function CostEstimate({
   const purchases = cost.rows.filter((row) => row.quantity > 0)
   return (
     <>
-      <p>
-        Bunnings Australia · MGP10 H2 Blue Pine and 19 mm Yellow Tongue. Prices in AUD checked 30
-        December 2026. Local prices and availability may vary.
-      </p>
-      {cost.joins && <p className={shared.warning}>{joinWarning}</p>}
+      <PriceEditor prices={prices} setPrices={setPrices} />
+      {cost.joins && (
+        <p role="alert" className={shared.warning}>
+          {joinWarning}
+        </p>
+      )}
       <div className={shared.scroll}>
         <table>
           <thead>
@@ -42,11 +45,7 @@ export function CostEstimate({
           <tbody>
             {purchases.map((row) => (
               <tr key={row.id}>
-                <td>
-                  <a href={row.url} target="_blank" rel="noreferrer">
-                    {row.name}
-                  </a>
-                </td>
+                <td>{row.name}</td>
                 <td>{row.quantity}</td>
                 <td>{money(row.cents / 100)}</td>
                 <td>{money((row.quantity * row.cents) / 100)}</td>
@@ -63,35 +62,12 @@ export function CostEstimate({
       </div>
       <p>
         Includes {stock.kerf} mm saw kerf. Excludes end trimming, fasteners, finishes, labour and
-        delivery.
-        {p.ownSheets && " Sheet stock supplied by you is excluded."}
+        delivery. {supplyNote(p)}
       </p>
       <button className={shared.planLink} type="button" onClick={onPlan}>
         <Scissors />
         View cutting plan and material loss
       </button>
-      <details className={shared.breakdown}>
-        <summary>
-          Edit Bunnings prices
-          <ChevronDown />
-        </summary>
-        <div className={shared.inputs}>
-          {cost.rows.map((row) => (
-            <Field
-              key={row.id}
-              label={row.name}
-              value={row.cents / 100}
-              unit="$/ea"
-              step={0.01}
-              onChange={(n) => setPrices({ ...prices, [row.id]: Math.round(n * 100) })}
-            />
-          ))}
-        </div>
-        <button type="button" onClick={() => setPrices({})}>
-          <RotateCcw />
-          Reset all prices
-        </button>
-      </details>
     </>
   )
 }

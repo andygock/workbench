@@ -13,13 +13,16 @@ import {
 const defaults = readConfiguration(canonicalBase)
 const custom: Configuration = {
   p: {
+    panel: "red800",
+    shelfPanel: "blue600",
     length: 4800,
     depth: 1500,
     height: 1300,
     pairs: 4,
     shelf: false,
     openFront: true,
-    ownSheets: true,
+    ownWorktop: true,
+    ownShelf: false,
     braces: true,
     section: "70 × 35",
     front: 20,
@@ -38,6 +41,9 @@ const custom: Configuration = {
 test("default design uses a stable address and unknown designs cannot silently change", () => {
   assert.equal(readConfiguration(`${canonicalBase}?style=invalid`).view.style, "wood")
   assert.equal(readConfiguration(`${canonicalBase}?style=lines`).view.style, "lines")
+  assert.equal(readConfiguration(`${canonicalBase}?panel=red800`).p.shelfPanel, "red800")
+  const legacy = readConfiguration(`${canonicalBase}?ownSheets=1`).p
+  assert.ok(legacy.ownWorktop && legacy.ownShelf)
   assert.deepEqual(defaults.p, workbench.defaults)
   const query = new URL(shareUrl(canonicalBase, defaults)).searchParams
   assert.equal(query.get("design"), workbench.id)
@@ -55,10 +61,19 @@ test("default design uses a stable address and unknown designs cannot silently c
     assert.ok(query.has(key), key)
   assert.throws(() => readConfiguration(`${canonicalBase}?design=other`), /Unknown design/)
 })
+test("legacy 600 mm REDtongue links keep the 22 mm thickness on either panel", () => {
+  const top = readConfiguration(`${canonicalBase}?panel=red600&shelfPanel=board`).p
+  assert.equal(top.panel, "red800")
+  assert.equal(top.shelfPanel, "board")
+  const shelf = readConfiguration(`${canonicalBase}?shelfPanel=red600`).p
+  assert.equal(shelf.panel, "board")
+  assert.equal(shelf.shelfPanel, "red800")
+})
+
 test("links ignore legacy prices and omit local price edits and costs", () => {
   const legacy = `${canonicalBase}?price-0148884=0&price-8030953=1100&cost=42`
   assert.deepEqual(readConfiguration(legacy), defaults)
-  const edited = { ...defaults, prices: { "0148884": 0, "8030953": 1100 } }
+  const edited = { ...defaults, prices: { board: 0, "70 × 35": 1100 } }
   const link = shareUrl(legacy, edited)
   assert.equal(link, shareUrl(canonicalBase, defaults))
   assert.doesNotMatch(link, /price|cost/i)

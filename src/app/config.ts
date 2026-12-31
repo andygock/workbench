@@ -1,4 +1,5 @@
 import { defaultStock, lengths, type Prices } from "../cutting/stock.ts"
+import { panelKeys } from "../design/panels.ts"
 import { type Parameters, sections, workbench } from "../design/workbench.ts"
 
 export const repositoryUrl = "https://github.com/andygock/workbench"
@@ -71,16 +72,25 @@ export function readConfiguration(url: string): Configuration {
     const value = q.get(key)
     return value === "1" || (value !== "0" && fallback)
   }
+  const legacyOwnSheets = flag("ownSheets", false)
   const shelf = flag("shelf", d.shelf)
   const front = numeric("front", Math.min(d.front, depth - 400), 0, Math.min(300, depth - 400))
   const section =
     (Object.keys(sections) as Parameters["section"][]).find(
       (s) => s.replace(" × ", "x") === q.get("section"),
     ) ?? d.section
+  function readPanel(key: string) {
+    const value = q.get(key)
+    // Preserve the 22 mm thickness in links using the discontinued width.
+    return value === "red600" ? "red800" : panelKeys.find((panel) => panel === value)
+  }
+  const panel = readPanel("panel") ?? d.panel
   const style = q.get("style")
   const requested = q.get("stock")?.split(",").map(Number)
   return {
     p: {
+      panel,
+      shelfPanel: readPanel("shelfPanel") ?? panel,
       section,
       depth,
       height,
@@ -97,7 +107,8 @@ export function readConfiguration(url: string): Configuration {
       shelf,
       braces: flag("braces", d.braces),
       openFront: flag("openFront", d.openFront),
-      ownSheets: flag("ownSheets", d.ownSheets),
+      ownWorktop: flag("ownWorktop", legacyOwnSheets),
+      ownShelf: flag("ownShelf", legacyOwnSheets),
       shelfTop: numeric("shelfTop", d.shelfTop, 130, (shelf ? height : 1300) - 310),
       topSpacing: numeric("topSpacing", d.topSpacing, 150, 900),
       shelfSpacing: numeric("shelfSpacing", d.shelfSpacing, 150, 900),

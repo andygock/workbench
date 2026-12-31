@@ -95,3 +95,13 @@
   height: 36px;
   padding: 0 6px;
 }
+
+.flooring {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.flooring select {
+  width: 100%;
+  min-width: 0;
+}

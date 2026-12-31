@@ -67,7 +67,7 @@ export default function Viewer({
       />
       <svg ref={overlay} aria-hidden="true" data-dims={dims && showSheets && !exploded} />
       {failed && (
-        <div className={s.error}>
+        <div role="alert" className={`${s.error} ${shared.warning}`}>
           3D rendering needs WebGL 2. Enable hardware acceleration and reload.
         </div>
       )}

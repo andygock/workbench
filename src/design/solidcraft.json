@@ -66,12 +66,12 @@
         "name": "Custom",
         "opacity": 1.0
       },
-      "Yellow tongue shelf": {
+      "ShelfTongue shelf": {
         "color": [219, 185, 103],
         "name": "Custom",
         "opacity": 1.0
       },
-      "Yellow tongue worktop": {
+      "TopTongue worktop": {
         "color": [219, 185, 103],
         "name": "Custom",
         "opacity": 1.0
@@ -244,10 +244,10 @@
       "identification_color_index": 24,
       "metadata": {
         "description": "Worktop sheet",
-        "material": "Yellow tongue flooring",
-        "part_number_expression": "'06-TOP ' + number(L/1 mm,0) + ' x ' + number(D/1 mm,0) + ' x ' + number(Deck/1 mm,0) + ' mm'"
+        "material": "TopTongue flooring",
+        "part_number_expression": "'06-TOP ' + number(L/1 mm,0) + ' x ' + number(D/1 mm,0) + ' x ' + number(TopDeck/1 mm,0) + ' mm'"
       },
-      "name": "Yellow tongue worktop",
+      "name": "TopTongue worktop",
       "parent": 0,
       "properties": {
         "Cost unit": "square metre",
@@ -259,10 +259,10 @@
       "identification_color_index": 25,
       "metadata": {
         "description": "Shelf sheet, scribed around posts",
-        "material": "Yellow tongue flooring",
-        "part_number_expression": "'07-SHELF ' + number(FL/1 mm,0) + ' x ' + number(FD/1 mm,0) + ' x ' + number(Deck/1 mm,0) + ' mm'"
+        "material": "ShelfTongue flooring",
+        "part_number_expression": "'07-SHELF ' + number(FL/1 mm,0) + ' x ' + number(FD/1 mm,0) + ' x ' + number(ShelfDeck/1 mm,0) + ' mm'"
       },
-      "name": "Yellow tongue shelf",
+      "name": "ShelfTongue shelf",
       "parent": 0,
       "properties": {
         "Cost unit": "square metre",
@@ -1608,61 +1608,61 @@
       "width": "JoistLen"
     },
     {
-      "body_names": ["Yellow tongue worktop"],
+      "body_names": ["TopTongue worktop"],
       "component": 165,
       "corner": ["-EndOH", "-FrontOH", "LegH"],
-      "height": "Deck",
+      "height": "TopDeck",
       "id": 93,
       "length": "L",
-      "name": "Yellow tongue worktop",
+      "name": "TopTongue worktop",
       "operation": "new_body",
       "param_names": ["d277", "d278", "d279"],
-      "requested_body_names": ["Yellow tongue worktop"],
+      "requested_body_names": ["TopTongue worktop"],
       "suppressed": false,
       "type": "box",
       "width": "D"
     },
     {
-      "body_names": ["Yellow tongue shelf"],
+      "body_names": ["ShelfTongue shelf"],
       "component": 167,
-      "corner": [0.0, 0.0, "ShelfTop-Deck"],
-      "height": "Deck",
+      "corner": [0.0, 0.0, "ShelfTop-ShelfDeck"],
+      "height": "ShelfDeck",
       "id": 94,
       "length": "FL",
-      "name": "Yellow tongue shelf",
+      "name": "ShelfTongue shelf",
       "operation": "new_body",
       "param_names": ["d280", "d281", "d282"],
-      "requested_body_names": ["Yellow tongue shelf"],
+      "requested_body_names": ["ShelfTongue shelf"],
       "suppressed": false,
       "type": "box",
       "width": "FD"
     },
     {
       "component": 167,
-      "corner": ["(0 mm)-ShelfFit", "-ShelfFit", "ShelfTop-Deck"],
-      "height": "Deck",
+      "corner": ["(0 mm)-ShelfFit", "-ShelfFit", "ShelfTop-ShelfDeck"],
+      "height": "ShelfDeck",
       "id": 95,
       "length": "T+2*ShelfFit",
       "name": "Shelf notch Front Left",
       "name_kept_by": [],
       "operation": "cut",
       "param_names": ["d283", "d284", "d285"],
-      "participants": ["Yellow tongue shelf"],
+      "participants": ["ShelfTongue shelf"],
       "suppressed": false,
       "type": "box",
       "width": "W+2*ShelfFit"
     },
     {
       "component": 167,
-      "corner": ["(0 mm)-ShelfFit", "FD-W-ShelfFit", "ShelfTop-Deck"],
-      "height": "Deck",
+      "corner": ["(0 mm)-ShelfFit", "FD-W-ShelfFit", "ShelfTop-ShelfDeck"],
+      "height": "ShelfDeck",
       "id": 96,
       "length": "T+2*ShelfFit",
       "name": "Shelf notch Rear Left",
       "name_kept_by": [],
       "operation": "cut",
       "param_names": ["d286", "d287", "d288"],
-      "participants": ["Yellow tongue shelf"],
+      "participants": ["ShelfTongue shelf"],
       "suppressed": false,
       "type": "box",
       "width": "W+2*ShelfFit"
@@ -2132,7 +2132,7 @@
       "component": 165,
       "grounded": false,
       "id": 166,
-      "name": "Yellow tongue worktop:1",
+      "name": "TopTongue worktop:1",
       "parent": 0,
       "transform": [
         [1.0, 0.0, 0.0, 0.0],
@@ -2145,7 +2145,7 @@
       "component": 167,
       "grounded": false,
       "id": 168,
-      "name": "Yellow tongue shelf:1",
+      "name": "ShelfTongue shelf:1",
       "parent": 0,
       "transform": [
         [1.0, 0.0, 0.0, 0.0],
@@ -2334,7 +2334,13 @@
     {
       "expr": "19 mm",
       "model": false,
-      "name": "Deck",
+      "name": "TopDeck",
+      "unit": "mm"
+    },
+    {
+      "expr": "19 mm",
+      "model": false,
+      "name": "ShelfDeck",
       "unit": "mm"
     },
     {
@@ -2356,7 +2362,7 @@
       "unit": "mm"
     },
     {
-      "expr": "H-Deck",
+      "expr": "H-TopDeck",
       "model": false,
       "name": "LegH",
       "unit": "mm"
@@ -2368,7 +2374,7 @@
       "unit": "mm"
     },
     {
-      "expr": "ShelfTop-Deck-W",
+      "expr": "ShelfTop-ShelfDeck-W",
       "model": false,
       "name": "ShelfZ",
       "unit": "mm"
@@ -2414,7 +2420,7 @@
     },
     {
       "comment": "Installed worktop and shelf mass, including shelf leg notch deductions.",
-      "expr": "(L*D+ShelfOn*(FL*FD-(4*(T+ShelfFit)+(LegCount-4)*(T+2*ShelfFit))*(W+ShelfFit)))*Deck/(1 m*1 m*1 m)*FlooringDensity*1 kg",
+      "expr": "(L*D*TopDeck+ShelfOn*ShelfDeck*(FL*FD-(4*(T+ShelfFit)+(LegCount-4)*(T+2*ShelfFit))*(W+ShelfFit)))/(1 m*1 m*1 m)*FlooringDensity*1 kg",
       "model": false,
       "name": "FlooringMass",
       "unit": "kg"
@@ -2449,7 +2455,7 @@
     },
     {
       "comment": "Worktop, two upper rails and all upper crossmembers.",
-      "expr": "(L*D*Deck*FlooringDensity+(2*FL+TopJoistCount*JoistLen)*T*W*TimberDensity)/(1 m*1 m*1 m)*1 kg",
+      "expr": "(L*D*TopDeck*FlooringDensity+(2*FL+TopJoistCount*JoistLen)*T*W*TimberDensity)/(1 m*1 m*1 m)*1 kg",
       "model": false,
       "name": "UpperFrameMass",
       "unit": "kg"

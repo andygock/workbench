@@ -8,7 +8,7 @@ The default bench is 3000 mm long, 800 mm deep and 950 mm high. It has a 90 × 3
 
 Adjust the overall dimensions, worktop overhangs and maximum joist spacing. You can choose 90 × 35, 90 × 45 or 70 × 35 mm timber, set zero to four centre leg pairs, omit the front centre legs for desk use and add diagonal braces. The shelf remains optional in either layout. Opening height runs from the shelf surface or floor to the underside of the upper frame. Clear width is measured between the inside faces of adjacent front legs.
 
-Select **Use own sheets** to exclude sheets from the cutting list, stock layouts and material costs. The model still includes the fitted sheets and the load calculator includes the weight of the 19 mm worktop.
+Select **Use own worktop** or **Use own shelf panel** to exclude either or both supplied panels from the cutting list, stock layouts and material costs. The model still includes the fitted sheets and the load calculator includes the weight of the selected worktop.
 
 | Tab             | What you can do                                                                                                                                    |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,7 +16,7 @@ Select **Use own sheets** to exclude sheets from the cutting list, stock layouts
 | Mark-out        | Read leg and joist positions from dimensioned plans, elevations and tables.                                                                        |
 | Cutting list    | Check part quantities, blank sizes and machining details such as rebates, housings and angled cuts.                                                |
 | Cutting plan    | Choose available stock lengths and saw kerf, then see how to cut each length and sheet. Identical patterns are grouped and hatching shows offcuts. |
-| Cost estimate   | Review the purchase quantities, follow Bunnings product links and enter local prices.                                                              |
+| Cost estimate   | Review purchase quantities and edit timber and sheet prices.                                                                                       |
 | Load calculator | Enter a uniformly distributed worktop payload in kilograms and see which part of the upper frame limits the estimate.                              |
 
 In the 3D view, drag to orbit, right-drag to pan and scroll to zoom. Use **Camera views** for orthographic views. Press **Escape** to leave full screen.
@@ -25,14 +25,14 @@ In the 3D view, drag to orbit, right-drag to pan and scroll to zoom. Use **Camer
 
 The URL records the design, stock lengths, kerf, payload, active tab and display options on load and updates as you edit. Select **Reset** to restore the current defaults and clear local price edits. Camera position and zoom stay local.
 
-**Copy link** always points to [workbench.gock.net](https://workbench.gock.net/), even when running locally. Links exclude prices and costs. Reopening a bookmark or shared link recalculates the estimate using the app's current catalogue prices.
+**Copy link** always points to [workbench.gock.net](https://workbench.gock.net/), even when running locally. Links exclude prices and costs. Reopening a bookmark or shared link recalculates the estimate using the app's default prices.
 
 Open **Export** from any tab to download the current design.
 
 - **Full report · PDF** produces an A4 workshop report with assembled and exploded drawings, frame mark-out, cutting lists and layouts, costs and load calculations. It includes a link back to the configuration.
 - **SolidCraft · SC** downloads an editable model. SolidCraft rebuilds the geometry on opening. Set `FrontCentreLegsOn` to `0` to omit the front centre legs and their shelf notches, or `1` to restore them. The file includes the test payload and the CAD template’s unit costs. Local price edits and stock selections stay in the configurator.
 - **Cutting list · CSV** lists the parts to make, their dimensions in millimetres and machining details.
-- **Cost estimate · CSV** lists the stock to buy, item numbers, quantities, unit prices, totals and product links.
+- **Cost estimate · CSV** lists the stock to buy, quantities, unit prices and totals.
 
 ## Before cutting
 
@@ -44,11 +44,11 @@ Open **Export** from any tab to download the current design.
 
 The cutting plan and cost estimate share the same stock settings. The defaults are 2.4, 3.0, 3.6 and 4.8 m lengths of MGP10 H2 Blue Pine and a 3 mm saw kerf (the width removed by the blade). Available lengths range from 2.4 to 6.0 m.
 
-The planner prices whole lengths and 3600 × 800 × 19 mm Yellow Tongue sheets. It reuses rectangular offcuts where possible, but the layout may leave spare material. Oversized panels assume joins for costing only. Check joint positions and support before cutting.
+Choose STRUCTAflor General Purpose MR particleboard independently for the worktop and lower shelf. Offcuts can be shared when both use the same product. All sheets are 3600 mm long. YELLOWtongue is 800 × 19 mm, REDtongue is 800 × 22 mm and BLUEtongue is 600 × 25 mm. The planner prices whole lengths and sheets. It reuses rectangular offcuts where possible, but the layout may leave spare material. Oversized panels assume joins for costing only. Check joint positions and support before cutting.
 
 Material loss includes kerf and remaining offcuts before machining rebates, notches or angled ends. The app measures timber loss by length, sheet loss by area and overall loss by purchased volume. Timber length includes full brace blanks. Estimated mass accounts for material removed during machining.
 
-The bundled Bunnings Australia prices are a snapshot dated 30 December 2026. Check local availability and use **Edit Bunnings prices** to update the estimate. It excludes end trimming, fasteners, finishes, labour and delivery.
+Use **Edit prices** to set AUD rates per linear metre for each timber section and per sheet for particleboard flooring. The estimate excludes end trimming, fasteners, finishes, labour and delivery.
 
 ### Load calculator limits
 

@@ -11,7 +11,8 @@ import {
   liftWarning,
   limits,
 } from "../design/frameLoads.ts"
-import { analyse, referenceStress, stressNote, workbench } from "../design/workbench.ts"
+import { panels } from "../design/panels.ts"
+import { analyse, referenceStress, stressNote, supplyNote, workbench } from "../design/workbench.ts"
 import { frameDrawing } from "../drawings/frameDrawing.ts"
 import { type DrawingView, illustration } from "../drawings/illustration.ts"
 import {
@@ -98,7 +99,7 @@ export function report(config: Configuration, url: string) {
   }
   page(workbench.name)
   paragraph(
-    `${p.length} × ${p.depth} × ${p.height} mm    /    ${p.section} mm MGP10 H2 Blue Pine    /    19 mm Yellow Tongue`,
+    `${p.length} × ${p.depth} × ${p.height} mm    /    ${p.section} mm MGP10 H2 Blue Pine    /    Worktop ${model.topDeck} mm${p.shelf ? `    /    Shelf ${panels[p.shelfPanel].thickness} mm` : ""}`,
   )
   drawing("assembled", 81)
   heading("Assembled dimensions and components")
@@ -214,8 +215,8 @@ export function report(config: Configuration, url: string) {
   drawing("exploded", 218)
 
   page("Cutting list")
-  if (p.ownSheets)
-    paragraph("You supply the sheets. The cutting list and estimate cover timber only.")
+  const supplied = supplyNote(p)
+  if (supplied) paragraph(supplied)
   paragraph(
     "Blank sizes in millimetres. The timber section is shown upright. Allow for machining after cutting the blanks.",
   )
@@ -238,11 +239,7 @@ export function report(config: Configuration, url: string) {
   paragraph(
     `${p.openFront ? "Rear leg" : "Leg"} centres ${mm(model.pitch)} mm apart. Maximum joist spacing on top ${mm(model.topPitch)} mm${model.shelfPitch ? `, shelf ${mm(model.shelfPitch)} mm` : ""}. The final joist is inset inside the end leg.`,
   )
-  if (result.joins)
-    paragraph(
-      "Panels exceed 3600 × 800 mm. Check support and joint positions before using the sheet layout.",
-      "#a13220",
-    )
+  if (result.joins) paragraph(result.joinWarning, "#a13220")
   y += 4
   heading("Upper rails only · Original comparison")
   pair("Evenly distributed payload", `${payload} kg`)
@@ -323,7 +320,7 @@ export function report(config: Configuration, url: string) {
     "Elastic modulus 10,000 MPa. No shelf load. The 6 MPa comparison on the cutting list does not enter these calculations.",
   )
   for (const board of [false, true]) {
-    if (board && p.ownSheets) continue
+    if (board && !result.sheetPlan.length) continue
     const layouts = board ? result.sheetPlan : result.timberPlan
     const loss = board ? result.loss.sheets : result.loss.timber
     const quantity = (v: number) => (board ? `${+(v / 1e6).toFixed(4)} m²` : `${mm(v)} mm`)
@@ -356,7 +353,13 @@ export function report(config: Configuration, url: string) {
       const lines: string[] = doc.splitTextToSize(labels, 176)
       const remaining: string[] = doc.splitTextToSize(rest, 176)
       if (y + height + 18 + 5 * (lines.length + remaining.length) > 277) planHeader()
-      text(`${count} × ${size(piece, board)} mm`, 16, y, 11, true)
+      text(
+        `${count} × ${board ? layout.product.name : `${size(piece, false)} mm`}`,
+        16,
+        y,
+        11,
+        true,
+      )
       const used = cuts.reduce((sum, c) => sum + c.length * c.width, 0)
       text(
         `${pct(100 * (1 - used / (piece.length * piece.width)))} loss`,
@@ -395,17 +398,14 @@ export function report(config: Configuration, url: string) {
     }
   }
   page("Cost estimate")
-  if (p.ownSheets) paragraph("Sheet stock supplied by you is excluded.")
-  paragraph(
-    "Bunnings Australia   /   AUD   /   Catalogue checked 30 December 2026. Local prices and availability may vary. Select a product to open its listing. * indicates an edited price.",
-  )
+  if (supplied) paragraph(supplied)
+  paragraph("AUD   /   * indicates an edited price.")
   paragraph(
     `Selected lengths (m)   ${stock.lengths.map((n) => (n / 1000).toFixed(1)).join(", ") || "None"}     /     Saw kerf ${stock.kerf} mm`,
   )
   if (result.error) paragraph(result.error, "#a13220")
   for (const [x, label] of [
     [16, "Product"],
-    [94, "Item"],
     [124, "Qty"],
     [144, "Each"],
     [171, "Amount"],
@@ -415,10 +415,13 @@ export function report(config: Configuration, url: string) {
   for (const row of result.rows) {
     line(y - 5)
     text(row.name, 16, y, 9, !!row.quantity, accent)
-    doc.link(16, y - 4, 76, 6, { url: row.url })
-    text(row.id, 94, y, 9)
     text(String(row.quantity), 124, y, 9)
-    text(money(row.cents / 100) + (row.id in prices ? " *" : ""), 144, y, 9)
+    text(
+      money(row.cents / 100) + ((row.id in panels ? row.id : p.section) in prices ? " *" : ""),
+      144,
+      y,
+      9,
+    )
     text(money((row.quantity * row.cents) / 100), 171, y, 9, true)
     y += 9
   }
@@ -428,8 +431,8 @@ export function report(config: Configuration, url: string) {
   heading("Material loss")
   if (result.loss.overall !== null) {
     pair("Timber by length", pct(result.loss.timber.percent))
-    if (!p.ownSheets) pair("Sheets by area", pct(result.loss.sheets.percent))
-    if (!p.ownSheets) pair("Combined by volume", pct(result.loss.overall))
+    if (result.sheetPlan.length) pair("Sheets by area", pct(result.loss.sheets.percent))
+    if (result.sheetPlan.length) pair("Combined by volume", pct(result.loss.overall))
     paragraph("Loss includes kerf and offcuts. Notches, rebates and angled ends are excluded.")
   } else paragraph("Select suitable timber lengths to calculate total loss.")
   for (let i = 1; i <= doc.getNumberOfPages(); i++) {

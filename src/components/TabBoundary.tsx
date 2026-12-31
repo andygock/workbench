@@ -11,7 +11,7 @@ export class TabBoundary extends Component<{ children: ReactNode; page: string }
     if (this.state.failed)
       return (
         <div className={shared.report} role="alert">
-          <p>Could not open {page}. Reload to try again.</p>
+          <p className={shared.warning}>Could not open {page}. Reload to try again.</p>
           <button type="button" onClick={() => location.reload()}>
             Reload
           </button>

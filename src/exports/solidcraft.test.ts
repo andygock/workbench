@@ -37,7 +37,7 @@ test("cache-free SolidCraft export keeps the open front and shelf parametric", (
     braces: true,
     shelfTop: 270,
     topSpacing: 350,
-    ownSheets: true,
+    ownWorktop: true,
   })
   for (const [name, value] of Object.entries({
     L: 2600,
@@ -77,10 +77,10 @@ test("4800 mm open-front bench keeps the supplied worktop and omits the lower fr
     length: 4800,
     shelf: false,
     openFront: true,
-    ownSheets: true,
+    ownWorktop: true,
   })
-  assert.equal(feature("Yellow tongue worktop").suppressed, false)
-  assert.equal(feature("Yellow tongue shelf").suppressed, true)
+  assert.equal(feature("YELLOWtongue worktop").suppressed, false)
+  assert.equal(feature("YELLOWtongue shelf").suppressed, true)
   assert.deepEqual(offsets("Front legs"), [4765])
   assert.equal(offsets("Rear legs").length, 3)
   assert.equal(offsets("Top joist pattern").length, 8)
@@ -114,4 +114,12 @@ test("SolidCraft joists match short bays measured after regeneration, including 
   const inset = readDesign({ ...options, length: 1200, end: 200 })
   assert.deepEqual(inset.offsets("Top end joist pattern"), [-151, -302, -453, -604])
   assert.deepEqual(inset.offsets("Shelf end joist pattern"), [])
+})
+
+test("the exported deck follows the selected flooring", () => {
+  const { params, feature } = readDesign({ panel: "blue600" })
+  assert.equal(params.TopDeck, "25")
+  assert.equal(params.ShelfDeck, "19")
+  assert.equal(feature("YELLOWtongue shelf").height, "ShelfDeck")
+  assert.equal(feature("BLUEtongue worktop").suppressed, false)
 })

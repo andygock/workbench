@@ -36,7 +36,7 @@ export function Pattern({
     <figure className={s.pattern}>
       <figcaption className={shared.planHeading}>
         <strong>
-          {count} × {size(stock, board)} mm
+          {count} × {board ? layout.product.name : `${size(stock, false)} mm`}
         </strong>
         <span className={shared.planDetail}>{loss.toFixed(2)}% loss</span>
       </figcaption>

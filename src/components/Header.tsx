@@ -145,16 +145,14 @@ export function Header({
             onClick={() =>
               csv(
                 [
-                  ["Bunnings item", "Material", "Quantity", "AUD each", "Amount (AUD)", "Product"],
+                  ["Material", "Quantity", "AUD each", "Amount (AUD)"],
                   ...purchases.map((row) => [
-                    row.id,
                     row.name,
                     row.quantity,
                     (row.cents / 100).toFixed(2),
                     ((row.quantity * row.cents) / 100).toFixed(2),
-                    row.url,
                   ]),
-                  ["", "Total", "", "", cost.total?.toFixed(2) ?? ""],
+                  ["Total", "", "", cost.total?.toFixed(2) ?? ""],
                   ...(cost.joins ? [[joinWarning]] : []),
                 ],
                 "workbench-cost",

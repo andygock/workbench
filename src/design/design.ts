@@ -1,3 +1,5 @@
+import type { Panel } from "./panels.ts"
+
 /** SolidCraft coordinates in mm, with positive Z upwards. */
 export type XYZ = [number, number, number]
 export type Material = "pine" | "board"
@@ -6,6 +8,7 @@ export type Cut = {
   material: Material
   length: number
   width: number
+  panel?: Panel
   thickness: number
   quantity: number
   detail: string
@@ -32,4 +35,4 @@ export interface Design<P, A extends Assembly> {
   defaults: P
   build: (parameters: P) => A
 }
-export const materials = { pine: "MGP10 H2 Blue Pine", board: "Yellow Tongue" }
+export const materials = { pine: "MGP10 H2 Blue Pine", board: "Particleboard flooring" }

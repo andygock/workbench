@@ -8,11 +8,67 @@ function plan(stock: number[], kerf = 3) {
   return estimate(model.cuts, model.section, {}, { lengths: stock, kerf })
 }
 
+test("a metre rate applies to every length and rounds each purchase unit to cents", () => {
+  const cost = estimate(model.cuts, model.section, { [model.section]: 501 })
+  assert.deepEqual(
+    cost.rows.map((row) => row.cents),
+    [1202, 1353, 1503, 1804, 2104, 2405, 2705, 3006, 5140],
+  )
+})
+
+test("flooring selection sets fitted thickness, sheet layout and unit price", () => {
+  for (const [panel, thickness, width, cents] of [
+    ["board", 19, 800, 5140],
+    ["red800", 22, 800, 7725],
+    ["blue600", 25, 600, 9878],
+  ] as const) {
+    const bench = workbench.build({ ...workbench.defaults, panel, shelfPanel: panel })
+    const cost = estimate(bench.cuts, bench.section)
+    assert.equal(cost.joins, width === 600)
+    assert.equal(cost.sheetPlan[0].stock.width, width)
+    assert.equal(cost.sheetPlan[0].product.cents, cents)
+    assert.equal(bench.deckMass.toFixed(3), (3 * 0.8 * thickness * 0.68).toFixed(3))
+    for (const part of bench.parts.filter((part) => part.material === "board")) {
+      assert.equal(part.depth, thickness)
+    }
+    const local = estimate(bench.cuts, bench.section, { red800: 7000 })
+    assert.equal(local.sheetPlan[0].product.cents, panel === "red800" ? 7000 : cents)
+  }
+})
+
+test("mixed flooring separates purchases, joins, thickness and offcuts", () => {
+  const bench = workbench.build({
+    ...workbench.defaults,
+    panel: "blue600",
+    shelfPanel: "board",
+    length: 1500,
+  })
+  const cost = estimate(bench.cuts, bench.section)
+  assert.deepEqual(
+    cost.sheetPlan.map(({ product }) => product.id),
+    ["blue600", "board"],
+  )
+  assert.match(cost.joinWarning, /Worktop/)
+  assert.doesNotMatch(cost.joinWarning, /Shelf/)
+  assert.deepEqual(
+    bench.parts.filter((part) => part.material === "board").map((part) => [part.start, part.depth]),
+    [
+      [925, 25],
+      [231, 19],
+    ],
+  )
+  const bought = cost.rows.filter((row) => row.quantity && ["board", "blue600"].includes(row.id))
+  assert.deepEqual(
+    bought.map((row) => row.cents),
+    [9878, 5140],
+  )
+})
+
 test("own sheets keep fitted parts and loads but exclude sheet purchases and cuts", () => {
   for (const shelf of [false, true]) {
     const p = { ...workbench.defaults, shelf, depth: 1100 }
     const fitted = workbench.build(p)
-    const supplied = workbench.build({ ...p, ownSheets: true })
+    const supplied = workbench.build({ ...p, ownWorktop: true, ownShelf: true })
     assert.deepEqual(supplied.parts, fitted.parts)
     assert.equal(supplied.mass, fitted.mass)
     assert.equal(supplied.upperMass, fitted.upperMass)
@@ -25,13 +81,31 @@ test("own sheets keep fitted parts and loads but exclude sheet purchases and cut
     assert.deepEqual(cost.timberPlan, all.timberPlan)
     assert.equal(cost.sheetPlan.length, 0)
     assert.equal(cost.joins, false)
-    assert.ok(cost.rows.every((row) => row.id !== "0148884"))
+    assert.ok(cost.rows.every((row) => row.id !== "board"))
     assert.equal(
       cost.total,
       all.rows
-        .filter((row) => row.id !== "0148884")
+        .filter((row) => row.id !== "board")
         .reduce((sum, row) => sum + row.cents * row.quantity, 0) / 100,
     )
+  }
+})
+
+test("each supplied panel excludes only its own cuts and costs", () => {
+  const p = { ...workbench.defaults, panel: "blue600" as const, length: 1500 }
+  const fitted = workbench.build(p)
+  for (const ownWorktop of [true, false]) {
+    const bench = workbench.build({ ...p, ownWorktop, ownShelf: !ownWorktop })
+    assert.deepEqual(bench.parts, fitted.parts)
+    assert.equal(bench.mass, fitted.mass)
+    const cost = estimate(bench.cuts, bench.section)
+    assert.deepEqual(
+      cost.sheetPlan.map((item) => item.product.id),
+      [ownWorktop ? "board" : "blue600"],
+    )
+    assert.equal(cost.joins, !ownWorktop)
+    const timber = cost.timberPlan.reduce((sum, item) => sum + item.product.cents, 0)
+    assert.equal(cost.total, (timber + (ownWorktop ? 5140 : 9878)) / 100)
   }
 })
 
@@ -51,7 +125,7 @@ test("timber selection constrains both purchases and prices", () => {
     const bought = result.rows.filter((r) => r.quantity)
     assert.equal(bought.length, 2)
     assert.equal(bought[0].length, length)
-    assert.equal(result.total, (bought[0].cents * result.timberPlan.length + 2 * 5380) / 100)
+    assert.equal(result.total, (bought[0].cents * result.timberPlan.length + 2 * 5140) / 100)
   }
 })
 
@@ -95,7 +169,7 @@ test("six 598 mm joists fit a 3600 mm length with five 2.4 mm kerfs", () => {
   const calculate = (kerf: number) => estimate(m.cuts, m.section, {}, { lengths: [3600], kerf })
   const result = calculate(2.4)
   assert.equal(result.timberPlan.length, 15)
-  assert.equal(result.total, 317.15)
+  assert.equal(result.total, 362)
   const full = result.timberPlan.filter((item) => item.cuts.length === 6)
   assert.equal(full.length, 7)
   for (const item of full) {

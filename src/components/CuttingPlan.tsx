@@ -32,7 +32,8 @@ export default function CuttingPlan({ result, kerf }: { result: Result; kerf: nu
         return (
           <div className={s.group} key={kind}>
             <h3 className={shared.planHeading}>
-              {board ? "Yellow Tongue" : "Timber"} · {layouts.length} {board ? "sheet" : "length"}
+              {board ? "Particleboard flooring" : "Timber"} · {layouts.length}{" "}
+              {board ? "sheet" : "length"}
               {layouts.length !== 1 && "s"}
               <strong>{percent.toFixed(2)}% loss</strong>
             </h3>

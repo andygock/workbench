@@ -8,6 +8,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
 } from "lucide-react"
+import { type Panel, panelKeys, panelName } from "../design/panels.ts"
 import {
   type Model,
   minimumHeight,
@@ -117,9 +118,24 @@ export function Settings({
             ))}
           </select>
         </label>
-        <div className={shared.row}>
-          Sheet thickness<span>19 mm</span>
-        </div>
+        {(["panel", "shelfPanel"] as const).map(
+          (key) =>
+            (key === "panel" || p.shelf) && (
+              <label key={key} className={s.flooring}>
+                {key === "panel" ? "Worktop panel" : "Lower shelf panel"}
+                <select
+                  value={p[key]}
+                  onChange={(e) => set({ ...p, [key]: e.target.value as Panel })}
+                >
+                  {panelKeys.map((option) => (
+                    <option key={option} value={option}>
+                      {panelName(option)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ),
+        )}
       </section>
       <section>
         <h3>Components</h3>
@@ -138,17 +154,22 @@ export function Settings({
             />
           </label>
         ))}
-        <label className={`${shared.formRow} ${s.toggle}`}>
-          <Layers />
-          Use own sheets
-          <input
-            type="checkbox"
-            role="switch"
-            aria-checked={p.ownSheets}
-            checked={p.ownSheets}
-            onChange={() => set({ ...p, ownSheets: !p.ownSheets })}
-          />
-        </label>
+        {(["ownWorktop", "ownShelf"] as const).map(
+          (key) =>
+            (key === "ownWorktop" || p.shelf) && (
+              <label key={key} className={`${shared.formRow} ${s.toggle}`}>
+                <Layers />
+                {key === "ownWorktop" ? "Use own worktop" : "Use own shelf panel"}
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-checked={p[key]}
+                  checked={p[key]}
+                  onChange={() => set({ ...p, [key]: !p[key] })}
+                />
+              </label>
+            ),
+        )}
         {p.shelf && field("shelfTop", "Shelf height", 130, p.height - 310)}
       </section>
       <details>

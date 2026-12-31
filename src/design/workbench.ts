@@ -1,5 +1,6 @@
 import type { Assembly, Cut, Design, Part, XYZ } from "./design.ts"
 
+import { type Panel, panels } from "./panels.ts"
 export const sections = {
   "90 × 35": { w: 90, t: 35 },
   "90 × 45": { w: 90, t: 45 },
@@ -7,6 +8,8 @@ export const sections = {
 }
 export type Section = keyof typeof sections
 const defaults = {
+  panel: "board" as Panel,
+  shelfPanel: "board" as Panel,
   section: "90 × 35" as Section,
   length: 3000,
   depth: 800,
@@ -15,7 +18,8 @@ const defaults = {
   shelf: true,
   braces: false,
   openFront: false,
-  ownSheets: false,
+  ownWorktop: false,
+  ownShelf: false,
   shelfTop: 250,
   front: 75,
   rear: 75,
@@ -24,6 +28,15 @@ const defaults = {
   shelfSpacing: 600,
 }
 export type Parameters = typeof defaults
+
+/** Describe only fitted panels excluded from the purchasing plan. */
+export function supplyNote(p: Parameters) {
+  const ownShelf = p.shelf && p.ownShelf
+  if (p.ownWorktop && ownShelf) return "You supply the worktop and lower shelf panels."
+  if (p.ownWorktop) return "You supply the worktop panel."
+  if (ownShelf) return "You supply the lower shelf panel."
+  return ""
+}
 
 /** Only a fitted shelf needs clearance below the top frame. */
 export function minimumHeight(p: Parameters) {
@@ -35,7 +48,6 @@ export function setShelf(p: Parameters, shelf: boolean) {
   return { ...p, shelf, shelfTop: shelf ? Math.min(p.shelfTop, p.height - 310) : p.shelfTop }
 }
 
-const deck = 19
 const pine = 480 / 1e9,
   board = 680 / 1e9
 type Point = [number, number]
@@ -50,14 +62,16 @@ function rectangle(x: number, y: number, a: number, b: number): Point[] {
 
 /** Reproduce the Garage Workbench joinery timeline, including pattern end exceptions. */
 function build(p: Parameters) {
+  const shelfDeck = panels[p.shelfPanel].thickness
+  const topDeck = panels[p.panel].thickness
   const { w, t } = sections[p.section]
   const area = t * w
   const { length, depth, height, pairs, shelf, braces, front, rear, end, shelfTop } = p
   const fl = length - 2 * end,
     fd = depth - front - rear,
-    leg = height - deck,
+    leg = height - topDeck,
     topZ = leg - w,
-    shelfZ = shelfTop - deck - w
+    shelfZ = shelfTop - shelfDeck - w
   const bays = pairs + 1,
     pitch = (fl - t) / bays,
     joist = fd - 2 * t
@@ -77,7 +91,7 @@ function build(p: Parameters) {
   const topBase = braces ? high + rearLift + rearHalf : leg
   const frameGap = gap + (fd + railSpread) / 2 + railLift
   const upperZ = topBase + frameGap + (braces ? rearSpread / 2 : 0)
-  const shelfSheetZ = -gap - fd / 2 - deck
+  const shelfSheetZ = -gap - fd / 2 - shelfDeck
   const lowerZ = shelfSheetZ - frameGap - w
   const parts: Part[] = [],
     cuts: Cut[] = []
@@ -90,8 +104,9 @@ function build(p: Parameters) {
     start: number,
     offset: XYZ,
     material: Part["material"] = "pine",
+    depth = t,
   ) {
-    parts.push({ profile, axis, start, offset, depth: material === "pine" ? t : deck, material })
+    parts.push({ profile, axis, start, offset, depth, material })
   }
   const stations = Array.from({ length: bays + 1 }, (_, i) => i * pitch)
   const frontStations = p.openFront ? [stations[0], stations[bays]] : stations
@@ -155,23 +170,27 @@ function build(p: Parameters) {
   }
   const upper = frame("Top", topZ, p.topSpacing, upperZ)
   const lower = shelf ? frame("Shelf", shelfZ, p.shelfSpacing, lowerZ) : null
-  cuts.push({
-    name: "Worktop",
-    material: "board",
-    length,
-    width: depth,
-    thickness: deck,
-    quantity: 1,
-    detail: "Square edges",
-  })
+  // Supplied sheets remain fitted, including their mass and load contribution.
+  if (!p.ownWorktop)
+    cuts.push({
+      name: "Worktop",
+      material: "board",
+      panel: p.panel,
+      length,
+      width: depth,
+      thickness: topDeck,
+      quantity: 1,
+      detail: "Square edges",
+    })
   add(
     rectangle(-end, -front, length, depth),
     2,
     leg,
     [0, 0, upperZ + w + frameGap + front / 2 - leg],
     "board",
+    topDeck,
   )
-  const deckMass = length * depth * deck * board
+  const deckMass = length * depth * topDeck * board
   const upperMass = upper.mass + deckMass
   let mass = upperMass + legCount * (leg - t * (shelf ? 2 : 1)) * area * pine
   if (lower) {
@@ -199,24 +218,27 @@ function build(p: Parameters) {
       shelfZ + w,
       [0, 0, shelfSheetZ - shelfZ - w],
       "board",
+      shelfDeck,
     )
-    cuts.push({
-      name: "Shelf",
-      material: "board",
-      length: fl,
-      width: fd,
-      thickness: deck,
-      quantity: 1,
-      detail: `Both edges, ${t + 1} × ${w + 1} mm corners${
-        pairs
-          ? `, ${t + 2} × ${w + 1} mm internal notches centred at ${stations
-              .slice(1, -1)
-              .map((x) => (x + t / 2).toFixed(1))
-              .join(", ")} mm from left${p.openFront ? ", rear edge only" : ""}`
-          : ""
-      }`,
-    })
-    mass += lower.mass + (fl * fd - removed) * deck * board
+    if (!p.ownShelf)
+      cuts.push({
+        name: "Shelf",
+        material: "board",
+        panel: p.shelfPanel,
+        length: fl,
+        width: fd,
+        thickness: shelfDeck,
+        quantity: 1,
+        detail: `Both edges, ${t + 1} × ${w + 1} mm corners${
+          pairs
+            ? `, ${t + 2} × ${w + 1} mm internal notches centred at ${stations
+                .slice(1, -1)
+                .map((x) => (x + t / 2).toFixed(1))
+                .join(", ")} mm from left${p.openFront ? ", rear edge only" : ""}`
+            : ""
+        }`,
+      })
+    mass += lower.mass + (fl * fd - removed) * shelfDeck * board
   }
   // A plumb cut projects more than the stock width vertically on steep braces.
   let braceWarning = ""
@@ -269,10 +291,9 @@ function build(p: Parameters) {
         "Insufficient brace clearance. Increase frame depth or leg spacing, or reduce the brace rise before cutting."
   }
   const frontSpan = (fl - t) / (frontStations.length - 1)
-  // Supplied sheets remain fitted, including their mass and load contribution.
   const assembly: Assembly = {
     parts,
-    cuts: p.ownSheets ? cuts.filter((c) => c.material !== "board") : cuts,
+    cuts,
     size: [length, depth, height],
     mass,
   }
@@ -299,6 +320,7 @@ function build(p: Parameters) {
     centre: [fl / 2, (fd + rear - front) / 2, height / 2] as XYZ,
     upperMass,
     deckMass,
+    topDeck,
     joistMass: joist * area * pine,
     railMass: fl * area * pine,
     braceClash: !!braceWarning,

@@ -195,9 +195,9 @@ test("exploded parts have disjoint bounds across frame sizes and component optio
 
 test("section drives the joinery, purchased timber and upper rail calculation", () => {
   for (const [section, w, t, sag, stress, comparison, price] of [
-    ["90 × 35", 90, 35, 0.23522152, 1.04028878, 1373.879579, 1397],
-    ["90 × 45", 90, 45, 0.18348073, 0.8169618, 1787.926736, 2095],
-    ["70 × 35", 70, 35, 0.49306825, 1.69605304, 816.233251, 1433],
+    ["90 × 35", 90, 35, 0.23522152, 1.04028878, 1373.879579, 1728],
+    ["90 × 45", 90, 45, 0.18348073, 0.8169618, 1787.926736, 2092],
+    ["70 × 35", 70, 35, 0.49306825, 1.69605304, 816.233251, 1580],
   ] as const) {
     const m = workbench.build({ ...workbench.defaults, section })
     const result = analyse(m, 200)
@@ -212,7 +212,7 @@ test("section drives the joinery, purchased timber and upper rail calculation", 
     assert.ok(m.cuts.find((c) => c.name === "Shelf")?.detail.includes(`${t + 2} × ${w + 1}`))
     const cost = estimate(m.cuts, section)
     assert.equal(cost.rows.find((row) => row.length === 3600)?.cents, price)
-    const stock = cost.plan.filter((item) => item.product.id !== "0148884")
+    const stock = cost.timberPlan
     assert.equal(stock.flatMap((item) => item.cuts).length, m.parts.length - 2)
     for (const { cuts, product } of stock) {
       const needed = cuts.reduce((sum, c) => sum + c.length, 0) + 3 * (cuts.length - 1)
@@ -223,10 +223,10 @@ test("section drives the joinery, purchased timber and upper rail calculation", 
 test("stock costs use full prices, including sheet offcuts, kerf and local overrides", () => {
   const cost = estimate(model.cuts, model.section)
   assert.ok(cost.total !== null)
-  close(cost.total, 6 * 18.62 + 13.97 + 2 * 53.8)
-  const local = estimate(model.cuts, model.section, { "0148884": 6000 })
+  close(cost.total, 32.4 * 4.8 + 2 * 51.4)
+  const local = estimate(model.cuts, model.section, { board: 6000 })
   assert.ok(local.total !== null)
-  close(local.total, cost.total + 12.4)
+  close(local.total, cost.total + 17.2)
   for (const [length, count, joins] of [
     [1798, 1, false],
     [1800, 2, false],

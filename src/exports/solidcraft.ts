@@ -1,4 +1,5 @@
 import { strToU8, zipSync } from "fflate"
+import { panels } from "../design/panels.ts"
 import template from "../design/solidcraft.json" with { type: "json" }
 import { placePatterns } from "../design/solidcraft.ts"
 import { type Parameters, sections } from "../design/workbench.ts"
@@ -7,6 +8,8 @@ import { type Parameters, sections } from "../design/workbench.ts"
 export function solidcraft(p: Parameters, payload: number) {
   const { w, t } = sections[p.section]
   const inputs: Record<string, number> = {
+    TopDeck: panels[p.panel].thickness,
+    ShelfDeck: panels[p.shelfPanel].thickness,
     L: p.length,
     D: p.depth,
     H: p.height,
@@ -24,7 +27,12 @@ export function solidcraft(p: Parameters, payload: number) {
     ShelfMaxSpacing: p.shelfSpacing,
     TestPayload: payload,
   }
-  const design = structuredClone(template)
+  // Body names also appear as pattern references and appearance keys.
+  const design: typeof template = JSON.parse(
+    JSON.stringify(template)
+      .replaceAll("TopTongue", panels[p.panel].tongue)
+      .replaceAll("ShelfTongue", panels[p.shelfPanel].tongue),
+  )
   for (const param of design.params) {
     if (Object.hasOwn(inputs, param.name)) param.expr = String(inputs[param.name])
   }

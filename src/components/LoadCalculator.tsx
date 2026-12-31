@@ -1,4 +1,4 @@
-import { ChevronDown, Ruler, TriangleAlert } from "lucide-react"
+import { ChevronDown, Ruler } from "lucide-react"
 import { useMemo } from "react"
 import {
   assumptions,
@@ -35,13 +35,10 @@ export default function LoadCalculator({
     <>
       <p>Freestanding frame · Uniform worktop load · Vertical loads only</p>
       <p>
-        Calculations assume a fitted 19 mm worktop and include its weight even when you supply your
-        own sheets.
+        Calculations assume a fitted {model.topDeck} mm worktop and include its weight even when you
+        supply your own sheets.
       </p>
-      <div className={shared.warning}>
-        <TriangleAlert />
-        {limits}
-      </div>
+      <div className={shared.warning}>{limits}</div>
       {loads.uplift && (
         <p role="alert" className={shared.warning}>
           {liftWarning}

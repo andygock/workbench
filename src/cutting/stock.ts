@@ -1,67 +1,40 @@
 import type { Cut } from "../design/design.ts"
+import { type Panel, panelLength, panelName, panels } from "../design/panels.ts"
 import type { Section } from "../design/workbench.ts"
 
-// Bunnings Australia, 30 December 2026. Each entry is [item number, cents per length].
 export const lengths = [2400, 2700, 3000, 3600, 4200, 4800, 5400, 6000]
-const timber: Record<Section, [number, number][]> = {
-  "90 × 35": [
-    [8030999, 931],
-    [8031000, 1048],
-    [8031001, 1164],
-    [8031003, 1397],
-    [8031005, 1630],
-    [8031007, 1862],
-    [8031009, 2095],
-    [8031011, 2328],
-  ],
-  "90 × 45": [
-    [8031022, 1397],
-    [8031023, 1571],
-    [8031024, 1746],
-    [8031026, 2095],
-    [8031028, 2444],
-    [8031030, 2794],
-    [8031032, 3143],
-    [8031034, 3492],
-  ],
-  "70 × 35": [
-    [8030953, 955],
-    [8030954, 1075],
-    [8030955, 1194],
-    [8030957, 1433],
-    [8030959, 1672],
-    [8030961, 1910],
-    [8030963, 2149],
-    [8030965, 2388],
-  ],
-}
-const sheet = { length: 3600, width: 800 }
+/** AUD cents per linear metre of timber or per sheet of flooring. */
+export const defaultPrices = {
+  "90 × 35": 480,
+  "90 × 45": 581,
+  "70 × 35": 439,
+  board: 5140,
+  red800: 7725,
+  blue600: 9878,
+} satisfies Record<Section | Panel, number>
+export type Prices = Partial<typeof defaultPrices>
 export const defaultStock = { lengths: [2400, 3000, 3600, 4800], kerf: 3 }
-const base = "https://www.bunnings.com.au/"
 type Blank = { name: string; length: number; width: number }
-type Product = { id: string; name: string; url: string; length: number; cents: number }
-export type Prices = Record<string, number>
+type Product = { id: string; name: string; length: number; cents: number }
 
-function catalogue(section: Section, prices: Prices) {
-  const pine = timber[section].map(([id, cents], i) => {
-    const length = lengths[i]
-    const metres = (length / 1000).toFixed(1)
-    return {
-      length,
-      id: String(id),
-      name: `${section} mm · ${metres} m`,
-      cents: prices[id] ?? cents,
-      url: `${base}${section.replace(" × ", "-x-")}mm-framing-mgp10-h2-blue-pine-${metres.replace(".", "-")}m_p${id}`,
-    }
-  })
-  const board = {
-    id: "0148884",
-    name: "Yellow Tongue · 3600 × 800 × 19 mm",
-    length: sheet.length,
-    cents: prices["0148884"] ?? 5380,
-    url: `${base}structaflor-general-purpose-19mm-3600-x-800mm-mr-particleboard-yellowtongue_p0148884`,
+function timberProducts(section: Section, prices: Prices) {
+  const rate = prices[section] ?? defaultPrices[section]
+  return lengths.map((length) => ({
+    length,
+    id: `${section}-${length}`,
+    name: `${section} mm · ${(length / 1000).toFixed(1)} m`,
+    cents: Math.round((rate * length) / 1000),
+  }))
+}
+
+function sheetProduct(panel: Panel, prices: Prices) {
+  return {
+    id: panel,
+    name: `STRUCTAflor ${panelName(panel)}`,
+    length: panelLength,
+    width: panels[panel].width,
+    cents: prices[panel] ?? defaultPrices[panel],
   }
-  return { pine, board }
 }
 
 // Fractional kerfs can leave a rounding residue on either side of an exact fit.
@@ -132,15 +105,15 @@ function place(layout: Layout, index: number, blank: Blank, kerf: number) {
 
 /** Split oversize blanks for pricing only, then reuse rectangular offcuts
  * without rotating the flooring tongue across the length of the bench. */
-function packSheets(blanks: Blank[], product: Product, kerf: number) {
+function packSheets(blanks: Blank[], product: Product & { width: number }, kerf: number) {
   const pieces: Blank[] = []
   for (const blank of blanks) {
-    for (let x = 0; x < blank.length; x += sheet.length) {
-      for (let y = 0; y < blank.width; y += sheet.width) {
+    for (let x = 0; x < blank.length; x += product.length) {
+      for (let y = 0; y < blank.width; y += product.width) {
         pieces.push({
           name: blank.name,
-          length: Math.min(sheet.length, blank.length - x),
-          width: Math.min(sheet.width, blank.width - y),
+          length: Math.min(product.length, blank.length - x),
+          width: Math.min(product.width, blank.width - y),
         })
       }
     }
@@ -151,12 +124,12 @@ function packSheets(blanks: Blank[], product: Product, kerf: number) {
       remainder(r.length, piece.length) >= 0 && remainder(r.width, piece.width) >= 0
     let layout = groups.find((item) => item.offcuts.some(fits))
     if (!layout) {
-      layout = createLayout(product, sheet.width)
+      layout = createLayout(product, product.width)
       groups.push(layout)
     }
     place(layout, layout.offcuts.findIndex(fits), piece, kerf)
   }
-  return { groups, joins: pieces.length > blanks.length }
+  return groups
 }
 
 function materialLoss(layouts: Layout[], timber: boolean) {
@@ -168,18 +141,18 @@ function materialLoss(layouts: Layout[], timber: boolean) {
   return { purchased, saw, offcuts, percent: purchased ? (100 * (saw + offcuts)) / purchased : 0 }
 }
 
-/** Price the workbench's complete blanks using fixed stock and per-item overrides in cents. */
+/** Price the workbench's complete blanks using fixed stock and metre and sheet rates in cents. */
 export function estimate(
   cuts: Cut[],
   section: Section,
   prices: Prices = {},
   options = defaultStock,
 ) {
-  const products = catalogue(section, prices)
+  const timber = timberProducts(section, prices)
   const blanks = cuts.flatMap((c) => Array.from({ length: c.quantity }, () => c))
   const pine = blanks.filter((c) => c.material === "pine").sort((a, b) => b.length - a.length)
   const boards = blanks.filter((c) => c.material === "board")
-  const available = products.pine.filter((p) => options.lengths.includes(p.length))
+  const available = timber.filter((p) => options.lengths.includes(p.length))
   const longest = pine[0]
   const error =
     available.length === 0
@@ -187,35 +160,56 @@ export function estimate(
       : longest && !available.some((p) => remainder(p.length, longest.length) >= 0)
         ? `The ${longest.name.toLowerCase()} needs ${Math.ceil(longest.length)} mm. Select a longer stock length or shorten the design.`
         : null
-  const sheets = packSheets(boards, products.board, options.kerf)
-  const timberPlan = error || !longest ? [] : packTimber(pine, available, options.kerf)
-  const plan = [...timberPlan, ...sheets.groups]
-  const rows = (boards.length ? [...products.pine, products.board] : products.pine).map(
-    (product) => ({
-      ...product,
-      quantity: plan.filter((item) => item.product.id === product.id).length,
-    }),
+  const sheetProducts = [...new Set(boards.map((cut) => cut.panel ?? "board"))].map((panel) =>
+    sheetProduct(panel, prices),
   )
+  const oversized: string[] = []
+  let sheetVolume = 0
+  let sheetWaste = 0
+  // Offcuts are interchangeable only within the same flooring product.
+  const sheetPlan = sheetProducts.flatMap((product) => {
+    const matching = boards.filter((cut) => (cut.panel ?? "board") === product.id)
+    for (const cut of matching) {
+      if (cut.length > product.length || cut.width > product.width) {
+        oversized.push(
+          `${cut.name} (${cut.length} × ${cut.width} mm) exceeds its ${product.length} × ${product.width} mm sheet.`,
+        )
+      }
+    }
+    const layouts = packSheets(matching, product, options.kerf)
+    const loss = materialLoss(layouts, false)
+    const thickness = panels[product.id].thickness
+    sheetVolume += loss.purchased * thickness
+    sheetWaste += (loss.saw + loss.offcuts) * thickness
+    return layouts
+  })
+  const joinWarning = oversized.length
+    ? `${oversized.join(" ")} The estimate allows for joins. Check joint locations and support before cutting.`
+    : ""
+  const timberPlan = error || !longest ? [] : packTimber(pine, available, options.kerf)
+  const plan = [...timberPlan, ...sheetPlan]
+  const rows = [...timber, ...sheetProducts].map((product) => ({
+    ...product,
+    quantity: plan.filter((item) => item.product.id === product.id).length,
+  }))
   const timberLoss = materialLoss(timberPlan, true)
-  const sheetLoss = materialLoss(sheets.groups, false)
+  const sheetLoss = materialLoss(sheetPlan, false)
   // Weight the two loss rates by purchased volume to combine unlike units.
   const timberVolume = timberLoss.purchased * (longest?.width ?? 0) * (longest?.thickness ?? 0)
-  const sheetVolume = sheetLoss.purchased * (boards[0]?.thickness ?? 0)
   const volume = timberVolume + sheetVolume
   return {
     rows,
     plan,
     timberPlan,
-    sheetPlan: sheets.groups,
-    joins: sheets.joins,
+    sheetPlan,
+    joinWarning,
+    joins: !!joinWarning,
     error,
     loss: {
       timber: timberLoss,
       sheets: sheetLoss,
       overall:
-        error || !volume
-          ? null
-          : (timberVolume * timberLoss.percent + sheetVolume * sheetLoss.percent) / volume,
+        error || !volume ? null : (timberVolume * timberLoss.percent + 100 * sheetWaste) / volume,
     },
     total: error ? null : rows.reduce((sum, row) => sum + row.quantity * row.cents, 0) / 100,
     pine: pine.reduce((sum, c) => sum + c.length, 0) / 1000,

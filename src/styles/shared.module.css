@@ -157,9 +157,24 @@ h3,
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  background: var(--soft);
-  padding: 16px;
+  background: #fff2f1;
+  border: 1px solid #e9aaa6;
+  border-left: 4px solid #b42318;
+  border-radius: 6px;
+  padding: 12px 14px;
   max-width: 75ch;
+}
+.warning::before {
+  content: "⚠︎";
+  color: #b42318;
+  font:
+    bold 21px / 1 "Segoe UI Symbol",
+    sans-serif;
+}
+.warning,
+.report .warning {
+  color: #901c14;
+  font-weight: 500;
   line-height: 1.5;
 }
 .scroll {

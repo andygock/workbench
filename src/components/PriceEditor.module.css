@@ -1,0 +1,29 @@
+.dialog {
+  width: min(480px, 94vw);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+}
+.dialog::backdrop {
+  background: #0006;
+}
+.dialog label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.dialog label small {
+  grid-column: 1 / -1;
+}
+.actions {
+  display: flex;
+  justify-content: space-between;
+}
+.action {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+}
+.dialog h3 {
+  margin: 20px 0 12px;
+  font-size: 14px;
+}
