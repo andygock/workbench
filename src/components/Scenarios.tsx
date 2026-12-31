@@ -143,7 +143,7 @@ export function Scenarios({
       />
       <p>
         {shelf
-          ? "Uniform load over the shelf rectangle with net panel mass spread evenly. Lower rails assumed continuous in housings with the same bearing and nail assumptions as the upper frame."
+          ? "Uniform load over the shelf rectangle with net panel mass spread evenly. Lower rails assumed continuous in housings with the same bearing and connection assumptions as the upper frame."
           : "Static point load at the selected joist’s midspan, shared equally by its two ends. No spreading to adjacent joists or eccentricity."}{" "}
         Includes the selected frame and panel weight. Deflections are relative to each member’s
         supports.

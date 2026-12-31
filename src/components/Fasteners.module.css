@@ -1,0 +1,85 @@
+.pickers,
+.tools,
+.options {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.pickers label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pickers select,
+.tools button {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 10px;
+  color: var(--ink);
+  background: white;
+  font: inherit;
+}
+.tools button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.tools,
+.options {
+  font-size: 13px;
+}
+.options label,
+.tools label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.options input,
+.tools input {
+  accent-color: var(--ink);
+}
+.tools + canvas {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 36dvh, 430px);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: grab;
+}
+.selected {
+  background: var(--soft);
+  box-shadow: inset 3px 0 var(--ink);
+}
+.details {
+  display: grid;
+  gap: 12px;
+  max-width: 760px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.section {
+  border-block: 1px solid var(--line);
+  padding: 14px 0;
+  margin: 20px 0;
+}
+.section summary {
+  justify-content: flex-start;
+}
+.review {
+  max-height: 225px;
+  overflow: auto;
+  margin-top: 12px;
+}
+.review button {
+  display: grid;
+  justify-items: start;
+  justify-content: start;
+  white-space: normal;
+  text-align: left;
+  gap: 3px;
+  font-size: 13px;
+  padding: 8px;
+  width: 100%;
+}

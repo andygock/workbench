@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react"
 import { createElement as el, type ReactNode } from "react"
-import type { frameEstimates, frameLoads } from "../design/frameLoads.ts"
+import { type frameEstimates, type frameLoads, joistEndReference } from "../design/frameLoads.ts"
 import type { Model } from "../design/workbench.ts"
 import shared from "../styles/shared.module.css"
 import s from "./LoadFormulae.module.css"
@@ -86,8 +86,8 @@ export function LoadFormulae({ model, loads, estimates, payload }: Props) {
           op("]"),
           force(loads.joint),
         )}
-        <p>The assumed joint resistance combines two nails with an end-grain adjustment.</p>
-        {equation(sub("R", "joint"), eq, n(2), times, n(471), times, n(0.6), force(2 * 471 * 0.6))}
+        <p>Assumed characteristic resistance per joist end, including the end-grain adjustment.</p>
+        {equation(sub("R", "joint"), eq, n(joistEndReference), unit("N"))}
         <h4>2. Rail bending</h4>
         <p>
           The upright timber section has thickness t of {t} mm and height h of {w} mm. Its section

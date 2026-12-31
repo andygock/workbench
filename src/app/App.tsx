@@ -9,6 +9,7 @@ import { StockControls } from "../components/StockControls.tsx"
 import { TabBoundary } from "../components/TabBoundary.tsx"
 import { estimate } from "../cutting/stock.ts"
 import { materials } from "../design/design.ts"
+import { fixingDefaults } from "../design/fasteners.ts"
 import { panelName } from "../design/panels.ts"
 import { workbench } from "../design/workbench.ts"
 import shared from "../styles/shared.module.css"
@@ -16,12 +17,14 @@ import { money } from "../utils/money.ts"
 import s from "./App.module.css"
 import { type Configuration, canonicalBase, readConfiguration, shareUrl } from "./config.ts"
 
+const Fasteners = lazy(() => import("../components/Fasteners.tsx"))
 const Viewer = lazy(() => import("../components/Viewer.tsx"))
 const MarkOutViews = lazy(() => import("../components/MarkOutViews.tsx"))
 const CuttingPlan = lazy(() => import("../components/CuttingPlan.tsx"))
 const LoadCalculator = lazy(() => import("../components/LoadCalculator.tsx"))
 /** Keep the URL, model and estimates derived from one configuration. */
 export function App() {
+  const [fixings, setFixings] = useState(fixingDefaults)
   const [config, setConfig] = useState(() => readConfiguration(location.href))
   const { p, page, prices, stock, payload, view } = config
   function update(changes: Partial<Configuration>) {
@@ -66,6 +69,7 @@ export function App() {
           }}
           reset={() => {
             select([])
+            setFixings(fixingDefaults)
             setLoadCase({ kg: 50, choice: "0" })
             setConfig(readConfiguration(canonicalBase))
           }}
@@ -127,6 +131,9 @@ export function App() {
                     onPlan={() => show("Cutting plan")}
                     setPrices={(prices) => update({ prices })}
                   />
+                )}
+                {page === "Fasteners" && (
+                  <Fasteners model={model} options={fixings} set={setFixings} payload={payload} />
                 )}
                 {page === "Load calculator" && (
                   <LoadCalculator

@@ -117,7 +117,7 @@ test("round displayed forces to whole newtons without changing mark-out precisio
   const model = workbench.build(workbench.defaults)
   const loads = frameLoads(model, 200)
   assert.equal(loads.values["Vertical force at one joist end"], "140 N")
-  assert.equal(loads.values["Mean shear per nail (assumed pair)"], "70 N")
+  assert.equal(Math.round(loads.joint), 140)
   assert.equal(frameEstimates(model).rows[0].limit, "565 N")
   assert.deepEqual(loads.reactions[0], { centre: "17.5", front: "172", rear: "172" })
   close(loads.joint, 139.61969467)

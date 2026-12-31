@@ -61,8 +61,8 @@ export function CostEstimate({
         </table>
       </div>
       <p>
-        Includes {stock.kerf} mm saw kerf. Excludes end trimming, fasteners, finishes, labour and
-        delivery. {supplyNote(p)}
+        Timber and sheets only. Includes {stock.kerf} mm saw kerf. Excludes end trimming, finishes,
+        labour and delivery. {supplyNote(p)}
       </p>
       <button className={shared.planLink} type="button" onClick={onPlan}>
         <Scissors />

@@ -69,7 +69,7 @@ export function continuousRail(span: number, bays: number, uniform: number, load
 }
 
 export const assumptions =
-  "Freestanding, level frame with continuous upper rails seated in the leg rebates. Uniform vertical load on the worktop only. Joists are simply supported between rail faces. The nail figure assumes two 90 × 2.8 mm plain-shank framing nails through the rail into joist end grain, sharing shear equally, without joint slip."
+  "Freestanding, level frame with continuous upper rails seated in the leg rebates. Uniform vertical load on the worktop only. Joists are simply supported between rail faces. Joist end connections are idealised without slip. Connection detailing is unverified."
 export const distribution =
   "Worktop strips between joist midpoints load the joists. The remaining surface load is shared by the rails by transverse equilibrium. Rail and edge loads are spread between outer leg centres. Full contact at each rebate is assumed."
 export const liftWarning =
@@ -165,7 +165,6 @@ export function frameLoads(
     "Largest joist midspan deflection": `${joistSag.toFixed(3)} mm`,
     "Joist bending stress": `${joistStress.toFixed(2)} MPa`,
     "Vertical force at one joist end": `${joint.toFixed(0)} N`,
-    "Mean shear per nail (assumed pair)": `${(joint / 2).toFixed(0)} N`,
     "Reaction at one rail seat": `${seat.toFixed(0)} N`,
     "Maximum beam shear stress": `${shearStress.toFixed(2)} MPa`,
     "Mean pressure on that seat": `${bearing.toFixed(2)} MPa`,
@@ -193,13 +192,14 @@ export function frameLoads(
 export const basis = [
   "The failure proxy is the first characteristic limit reached under increasing uniform payload, including upper frame self-weight. It cannot predict collapse of a particular bench.",
   "Assumed MGP10 limits are 17 MPa in bending, 2.6 MPa in beam shear and 10 MPa in bearing across grain. Rails are laterally restrained. Leg seats are fully supported.",
-  "Assumed dry JD5 timber with adequate nail spacing and penetration. After the end-grain adjustment, the assumed characteristic lateral resistance per joist end is about 565 N. This is a modelling assumption only.",
+  "Assumed dry JD5 timber with adequate connection detailing. After the end-grain adjustment, the assumed characteristic lateral resistance per joist end is about 565 N. This is a modelling assumption only.",
   "The provisional working estimate assumes sustained loading. It compares 1.2 times dead load plus 1.5 times payload against 0.70 times characteristic resistance times 0.57 for duration. These are screening assumptions, without a full standards check.",
   "Sources include the Dindas LVL 10 comparison table (MGP10 column), FWPA proposed procedure PN02.1908 Part 4 (2004), equation 4 and Table 1, and EWPAA Structural Plywood & LVL Design Guide v5, Table 6-2.",
 ]
 
+export const joistEndReference = 2 * 471 * 0.6
 export const checks = [
-  { name: "Joist end connection", key: "joint", limit: 2 * 471 * 0.6, unit: "N" },
+  { name: "Joist end connection", key: "joint", limit: joistEndReference, unit: "N" },
   { name: "Rail bending", key: "peakStress", limit: 17, unit: "MPa" },
   { name: "Joist bending", key: "joistStress", limit: 17, unit: "MPa" },
   { name: "Beam shear", key: "shearStress", limit: 2.6, unit: "MPa" },

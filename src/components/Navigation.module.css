@@ -1,5 +1,5 @@
 .navigation {
-  gap: clamp(16px, 2.4vw, 40px);
+  gap: clamp(16px, 1.45vw, 30px);
   overflow: auto;
   scrollbar-width: thin;
 }

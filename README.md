@@ -52,13 +52,13 @@ Choose STRUCTAflor General Purpose MR particleboard independently for the workto
 
 Material loss includes kerf and remaining offcuts before machining rebates, notches or angled ends. The app measures timber loss by length, sheet loss by area and overall loss by purchased volume. Timber length includes full brace blanks. Estimated mass accounts for material removed during machining.
 
-Use **Edit prices** to set AUD rates per linear metre for each timber section and per sheet for particleboard flooring. The estimate excludes end trimming, fasteners, finishes, labour and delivery.
+Use **Edit prices** to set AUD rates per linear metre for each timber section and per sheet for particleboard flooring. The estimate covers timber and sheets only, excluding end trimming, finishes, labour and delivery.
 
 ### Load calculator limits
 
 **The estimates do not establish a safe working load or predict collapse.** The calculator models a level, freestanding bench with a uniform vertical load on the worktop. Enter the additional payload only. The calculation includes the weight of the worktop and upper frame.
 
-The model treats the joists as simply supported and the upper rails as continuous across the actual, unrounded leg centres. It checks bending, shear, bearing at the leg rebates and joist end connections. Each joist end assumes two 90 × 2.8 mm framing nails sharing shear equally. A negative support reaction means the assumed contact at a rebate is invalid.
+The model treats the joists as simply supported and the upper rails as continuous across the actual, unrounded leg centres. It checks bending, shear, bearing at the leg rebates and joist end connections. Each joist end uses an assumed connection resistance and equal shear distribution. A negative support reaction means the assumed contact at a rebate is invalid.
 
 The calculator shows the assumptions behind the provisional working and failure estimates. Splitting, joint layout, leg buckling, sheet failure, sideways instability, creep and impact are outside the model. The separate **Original rail comparison** uses simply supported spans and an arbitrary 6 MPa reference stress. It does not affect either estimate.
 

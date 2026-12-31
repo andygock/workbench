@@ -11,6 +11,7 @@ export const pages = [
   "Cutting plan",
   "Cost estimate",
   "Load calculator",
+  "Fasteners",
 ] as const
 export type Page = (typeof pages)[number]
 export const renderStyles = {

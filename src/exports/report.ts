@@ -426,7 +426,7 @@ export function report(config: Configuration, url: string) {
     y += 9
   }
   pair("Estimated materials", result.total === null ? "Unavailable" : money(result.total))
-  paragraph("Excludes end trimming, fasteners, finishes, labour and delivery.")
+  paragraph("Timber and sheets only. Excludes end trimming, finishes, labour and delivery.")
   y += 5
   heading("Material loss")
   if (result.loss.overall !== null) {
