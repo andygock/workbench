@@ -3,8 +3,8 @@ import { useEffect, useState } from "react"
 import { type Configuration, canonicalBase, shareUrl } from "../app/config.ts"
 import type { estimate } from "../cutting/stock.ts"
 import { workbench } from "../design/workbench.ts"
-import { csv } from "../exports/csv.ts"
 import { solidcraft } from "../exports/solidcraft.ts"
+import { downloadSpreadsheet, type Spreadsheet } from "../exports/spreadsheet.ts"
 import shared from "../styles/shared.module.css"
 import s from "./Header.module.css"
 
@@ -24,6 +24,40 @@ export function Header({
 }) {
   const link = shareUrl(canonicalBase, config)
   const purchases = cost.rows.filter((row) => row.quantity > 0)
+
+  const spreadsheets: Spreadsheet[] = [
+    {
+      title: "Cutting list",
+      name: "workbench-cuts",
+      headers: [
+        "Part",
+        "Material",
+        "Qty",
+        "Length (mm)",
+        "Width (mm)",
+        "Thickness (mm)",
+        "Machining",
+      ],
+      rows: cutRows,
+    },
+    {
+      title: "Cost estimate",
+      name: "workbench-cost",
+      disabled: !!cost.error,
+      headers: ["Material", "Quantity", "AUD each", "Amount (AUD)"],
+      priceColumns: [2, 3],
+      rows: [
+        ...purchases.map((row) => [
+          row.name,
+          row.quantity,
+          row.cents / 100,
+          (row.quantity * row.cents) / 100,
+        ]),
+        ["Total", "", "", cost.total ?? ""],
+        ...(cost.joins ? [[joinWarning]] : []),
+      ],
+    },
+  ]
 
   const [status, setStatus] = useState<Status>({ kind: "idle" })
   const [menuOpen, setMenuOpen] = useState(false)
@@ -117,50 +151,18 @@ export function Header({
               SolidCraft · SC
             </button>
           )}
-          <button
-            type="button"
-            onClick={() =>
-              csv(
-                [
-                  [
-                    "Part",
-                    "Material",
-                    "Qty",
-                    "Length (mm)",
-                    "Width (mm)",
-                    "Thickness (mm)",
-                    "Machining",
-                  ],
-                  ...cutRows,
-                ],
-                "workbench-cuts",
-              )
-            }
-          >
-            Cutting list · CSV
-          </button>
-          <button
-            type="button"
-            disabled={!!cost.error}
-            onClick={() =>
-              csv(
-                [
-                  ["Material", "Quantity", "AUD each", "Amount (AUD)"],
-                  ...purchases.map((row) => [
-                    row.name,
-                    row.quantity,
-                    (row.cents / 100).toFixed(2),
-                    ((row.quantity * row.cents) / 100).toFixed(2),
-                  ]),
-                  ["Total", "", "", cost.total?.toFixed(2) ?? ""],
-                  ...(cost.joins ? [[joinWarning]] : []),
-                ],
-                "workbench-cost",
-              )
-            }
-          >
-            Cost estimate · CSV
-          </button>
+          {spreadsheets.flatMap((sheet) =>
+            (["CSV", "XLSX"] as const).map((format) => (
+              <button
+                key={sheet.name + format}
+                type="button"
+                disabled={sheet.disabled}
+                onClick={() => downloadSpreadsheet(sheet, format)}
+              >
+                {sheet.title} · {format}
+              </button>
+            )),
+          )}
         </div>
       </details>
     </header>
