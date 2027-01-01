@@ -1,6 +1,6 @@
-# workbench
+# Workbench
 
-[Open Garage Workbench](https://workbench.gock.net/?design=garage-workbench) to design a timber workbench in your browser. Set the dimensions to fit your space, inspect the frame in 3D and get a cutting list, stock layouts and an estimated materials cost in AUD. The model, workshop drawings and calculations all use the same settings.
+[Open Workbench](https://workbench.gock.net/) to design a timber workbench in your browser. Set the dimensions to fit your space, inspect the frame in 3D and get a cutting list, stock layouts and an estimated materials cost in AUD. The model, workshop drawings and calculations all use the same settings.
 
 ## Plan a bench
 
@@ -28,6 +28,8 @@ The live footer includes stock loss by purchased volume. Hover over a cutting li
 ## Save, share and export
 
 The URL records the design, stock lengths, kerf, payload, active tab and display options on load and updates as you edit. Select **Reset** to restore the current defaults and clear local price edits. Camera position and zoom stay local.
+
+Choose [Shelving](https://workbench.gock.net/?design=shelving) in the header to configure two to eight decks with optional front rails. Mark-out lists housing positions from the foot of each post. The cutting list includes rear straps. Mass and cost cover timber and panels only. Load and fastener calculations apply only to Workbench.
 
 **Copy link** always points to [workbench.gock.net](https://workbench.gock.net/), even when running locally. Links exclude prices and costs. Reopening a bookmark or shared link recalculates the estimate using the app's default prices.
 

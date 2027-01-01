@@ -1,21 +1,27 @@
-import { lazy, useEffect, useMemo, useState } from "react"
+import { lazy, useEffect, useMemo, useRef, useState } from "react"
 import { CostEstimate } from "../components/CostEstimate.tsx"
 import { CuttingList } from "../components/CuttingList.tsx"
 import { Footer } from "../components/Footer.tsx"
 import { Header } from "../components/Header.tsx"
 import { Navigation } from "../components/Navigation.tsx"
 import { Settings } from "../components/Settings.tsx"
+import { ShelfMarks, ShelfSettings } from "../components/ShelfSettings.tsx"
 import { StockControls } from "../components/StockControls.tsx"
 import { TabBoundary } from "../components/TabBoundary.tsx"
 import { estimate } from "../cutting/stock.ts"
 import { materials } from "../design/design.ts"
 import { fixingDefaults } from "../design/fasteners.ts"
 import { panelName } from "../design/panels.ts"
-import { workbench } from "../design/workbench.ts"
 import shared from "../styles/shared.module.css"
 import { money } from "../utils/money.ts"
 import s from "./App.module.css"
-import { type Configuration, canonicalBase, readConfiguration, shareUrl } from "./config.ts"
+import {
+  buildDesign,
+  type Configuration,
+  canonicalBase,
+  readConfiguration,
+  shareUrl,
+} from "./config.ts"
 
 const Fasteners = lazy(() => import("../components/Fasteners.tsx"))
 const Viewer = lazy(() => import("../components/Viewer.tsx"))
@@ -38,7 +44,27 @@ export function App() {
     if (location.href !== localUrl) history.replaceState(history.state, "", localUrl)
   }, [localUrl])
 
-  const model = useMemo(() => workbench.build(p), [p])
+  const design = useMemo(() => buildDesign(p), [p])
+  const { model } = design
+  const previous = useRef<Configuration | null>(null)
+  function changeDesign(id: string) {
+    const next = previous.current ?? readConfiguration(`${canonicalBase}?design=${id}`)
+    previous.current = config
+    select([])
+    setConfig({ ...next, prices, stock })
+  }
+  function resetCurrent() {
+    select([])
+    if (design.kind === "workbench") {
+      setFixings(fixingDefaults)
+      setLoadCase({ kg: 50, choice: "0" })
+    }
+    setConfig(readConfiguration(`${canonicalBase}?design=${design.kind}`))
+  }
+  function setParameters(p: Configuration["p"]) {
+    select([])
+    update({ p })
+  }
   const cost = useMemo(
     () => estimate(model.cuts, model.section, prices, stock),
     [model, prices, stock],
@@ -58,30 +84,38 @@ export function App() {
   const total = cost.total === null ? "Unavailable" : money(cost.total)
   return (
     <>
-      <Header config={config} cost={cost} cutRows={cutRows} joinWarning={joinWarning} />
+      <Header
+        key={design.kind}
+        changeDesign={changeDesign}
+        config={config}
+        cost={cost}
+        cutRows={cutRows}
+        joinWarning={joinWarning}
+      />
       <main className={s.main}>
-        <Settings
-          opening={model.opening}
-          p={p}
-          set={(p) => {
-            select([])
-            update({ p })
-          }}
-          reset={() => {
-            select([])
-            setFixings(fixingDefaults)
-            setLoadCase({ kg: 50, choice: "0" })
-            setConfig(readConfiguration(canonicalBase))
-          }}
-        />
+        {design.kind === "shelving" ? (
+          <ShelfSettings
+            p={design.p}
+            model={design.model}
+            set={setParameters}
+            reset={resetCurrent}
+          />
+        ) : (
+          <Settings
+            opening={design.model.opening}
+            p={design.p}
+            set={setParameters}
+            reset={resetCurrent}
+          />
+        )}
         <article className={s.workspace}>
-          <Navigation page={page} show={show} />
-          {model.braceClash && (
+          <Navigation p={p} page={page} show={show} />
+          {"braceClash" in model && model.braceClash && (
             <div role="alert" className={`${s.clash} ${shared.warning}`}>
               {model.braceWarning}
             </div>
           )}
-          <TabBoundary key={page} page={page}>
+          <TabBoundary key={design.kind + page} page={page}>
             {page === "3D view" ? (
               <Viewer
                 selection={selection}
@@ -110,7 +144,12 @@ export function App() {
                     <CuttingPlan result={cost} kerf={stock.kerf} />
                   </>
                 )}
-                {page === "Mark-out" && <MarkOutViews model={model} />}
+                {page === "Mark-out" &&
+                  (design.kind === "shelving" ? (
+                    <ShelfMarks model={design.model} />
+                  ) : (
+                    <MarkOutViews model={design.model} />
+                  ))}
                 {page === "Cutting list" && (
                   <>
                     {cost.joins && (
@@ -119,7 +158,11 @@ export function App() {
                       </p>
                     )}
 
-                    <CuttingList model={model} cutRows={cutRows} openFront={p.openFront} />
+                    <CuttingList
+                      model={model}
+                      cutRows={cutRows}
+                      openFront={"openFront" in p && p.openFront}
+                    />
                   </>
                 )}
                 {page === "Cost estimate" && (
@@ -132,15 +175,20 @@ export function App() {
                     setPrices={(prices) => update({ prices })}
                   />
                 )}
-                {page === "Fasteners" && (
-                  <Fasteners model={model} options={fixings} set={setFixings} payload={payload} />
+                {page === "Fasteners" && design.kind === "workbench" && (
+                  <Fasteners
+                    model={design.model}
+                    options={fixings}
+                    set={setFixings}
+                    payload={payload}
+                  />
                 )}
-                {page === "Load calculator" && (
+                {page === "Load calculator" && design.kind === "workbench" && (
                   <LoadCalculator
                     loadCase={loadCase}
                     setLoadCase={setLoadCase}
-                    parameters={p}
-                    model={model}
+                    parameters={design.p}
+                    model={design.model}
                     payload={payload}
                     load={(payload) => update({ payload })}
                     onMarkOut={() => show("Mark-out")}

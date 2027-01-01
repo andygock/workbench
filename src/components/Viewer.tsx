@@ -17,10 +17,10 @@ import {
   ScanLine,
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import type { DisplayModel as Model } from "../app/config.ts"
 import { renderStyles, type ViewSettings } from "../app/config.ts"
 import { materials } from "../design/design.ts"
 import { panelName } from "../design/panels.ts"
-import type { Model } from "../design/workbench.ts"
 import shared from "../styles/shared.module.css"
 import { mount, type View } from "../viewer/scene.ts"
 import s from "./Viewer.module.css"
@@ -50,6 +50,9 @@ export default function Viewer({
   const [spread, setSpread] = useState(100)
   const [measure, setMeasure] = useState(false)
   const [distance, setDistance] = useState<number | null>(null)
+  const sheets = new Set(
+    model.members.filter(({ cut }) => cut.material === "board").map(({ cut }) => cut.name),
+  )
   const names = [...new Set(model.members.map((m) => m.cut.name))]
   const member = model.members[selection[0]]
   const cut = member?.cut
@@ -92,7 +95,7 @@ export default function Viewer({
     <div className={s.stage} data-full={full}>
       <canvas
         ref={canvas}
-        aria-label="Workbench model. Drag to rotate, right drag to pan and scroll to zoom."
+        aria-label="3D model. Drag to rotate, right drag to pan and scroll to zoom."
       />
       <svg ref={overlay} aria-hidden="true" data-dims={dims && showSheets && !exploded} />
       {failed && (
@@ -123,7 +126,7 @@ export default function Viewer({
           type="button"
           title={showSheets ? "Hide sheets" : "Show sheets"}
           onClick={() => {
-            hide(hiddenNames.filter((n) => n !== "Worktop" && n !== "Shelf"))
+            hide(hiddenNames.filter((n) => !sheets.has(n)))
             update({ ...view, showSheets: !showSheets })
           }}
         >
@@ -216,7 +219,7 @@ export default function Viewer({
             ))}
           </select>
           {names.map((name) => {
-            const sheet = name === "Worktop" || name === "Shelf"
+            const sheet = sheets.has(name)
             return (
               <label key={name}>
                 <input
@@ -226,8 +229,8 @@ export default function Viewer({
                     if (sheet && !showSheets) {
                       update({ ...view, showSheets: true })
                       hide([
-                        ...hiddenNames.filter((n) => n !== "Shelf" && n !== "Worktop"),
-                        name === "Shelf" ? "Worktop" : "Shelf",
+                        ...hiddenNames.filter((n) => !sheets.has(n)),
+                        ...[...sheets].filter((n) => n !== name),
                       ])
                       return
                     }

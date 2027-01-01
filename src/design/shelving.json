@@ -1,0 +1,573 @@
+{
+  "appearances": {
+    "bodies": {
+      "Deck 1": { "color": [230, 199, 153], "name": "Custom", "opacity": 1.0 },
+      "Deck 2": { "color": [230, 199, 153], "name": "Custom", "opacity": 1.0 },
+      "Deck 3": { "color": [230, 199, 153], "name": "Custom", "opacity": 1.0 },
+      "Deck 4": { "color": [230, 199, 153], "name": "Custom", "opacity": 1.0 },
+      "Deck 5": { "color": [230, 199, 153], "name": "Custom", "opacity": 1.0 },
+      "Deck 6": { "color": [230, 199, 153], "name": "Custom", "opacity": 1.0 },
+      "Deck 7": { "color": [230, 199, 153], "name": "Custom", "opacity": 1.0 },
+      "Deck 8": { "color": [230, 199, 153], "name": "Custom", "opacity": 1.0 },
+      "Falling strap": { "color": [80, 103, 120], "name": "Custom", "opacity": 1.0 },
+      "Front rail 1": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Front rail 2": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Front rail 3": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Front rail 4": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Front rail 5": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Front rail 6": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Front rail 7": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Front rail 8": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Left bearer 1": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Left bearer 2": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Left bearer 3": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Left bearer 4": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Left bearer 5": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Left bearer 6": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Left bearer 7": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Left bearer 8": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Left front post": { "color": [188, 136, 88], "name": "Custom", "opacity": 1.0 },
+      "Left rear post": { "color": [188, 136, 88], "name": "Custom", "opacity": 1.0 },
+      "Rear rail 1": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Rear rail 2": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Rear rail 3": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Rear rail 4": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Rear rail 5": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Rear rail 6": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Rear rail 7": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Rear rail 8": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Right bearer 1": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Right bearer 2": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Right bearer 3": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Right bearer 4": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Right bearer 5": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Right bearer 6": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Right bearer 7": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Right bearer 8": { "color": [190, 135, 80], "name": "Custom", "opacity": 1.0 },
+      "Right front post": { "color": [188, 136, 88], "name": "Custom", "opacity": 1.0 },
+      "Right rear post": { "color": [188, 136, 88], "name": "Custom", "opacity": 1.0 },
+      "Rising strap": { "color": [80, 103, 120], "name": "Custom", "opacity": 1.0 }
+    }
+  },
+  "configs": {
+    "active": "Open front",
+    "columns": [{ "param": "FrontRails" }],
+    "row_identities": { "55": "13491087673714767871", "56": "15980383459560495498" },
+    "rows": [
+      { "cells": ["0"], "id": 55, "name": "Open front" },
+      { "cells": ["1"], "id": 56, "name": "Front rails" }
+    ],
+    "rules": [
+      {
+        "condition": { "type": "always" },
+        "effect": {
+          "expressions": ["0", "1"],
+          "parameter": "FrontRails",
+          "type": "allow_parameter_values"
+        },
+        "enabled": true,
+        "enforce_on_edit": true,
+        "id": "binary",
+        "length_unit": "mm",
+        "name": "Open or closed only"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "FrontRails",
+          "type": "parameter"
+        },
+        "effect": { "feature": 53, "type": "drive_suppression", "value": true },
+        "enabled": true,
+        "enforce_on_edit": true,
+        "id": "switch53v0",
+        "length_unit": "mm",
+        "name": "Omit first front rail"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "FrontRails",
+          "type": "parameter"
+        },
+        "effect": { "feature": 53, "type": "drive_suppression", "value": false },
+        "enabled": true,
+        "enforce_on_edit": true,
+        "id": "switch53v1",
+        "length_unit": "mm",
+        "name": "Fit first front rail"
+      },
+      {
+        "condition": {
+          "expression": "0",
+          "operator": "eq",
+          "parameter": "FrontRails",
+          "type": "parameter"
+        },
+        "effect": { "feature": 54, "type": "drive_suppression", "value": true },
+        "enabled": true,
+        "enforce_on_edit": true,
+        "id": "switch54v0",
+        "length_unit": "mm",
+        "name": "Omit remaining front rails"
+      },
+      {
+        "condition": {
+          "expression": "1",
+          "operator": "eq",
+          "parameter": "FrontRails",
+          "type": "parameter"
+        },
+        "effect": { "feature": 54, "type": "drive_suppression", "value": false },
+        "enabled": true,
+        "enforce_on_edit": true,
+        "id": "switch54v1",
+        "length_unit": "mm",
+        "name": "Fit remaining front rails"
+      }
+    ]
+  },
+  "features": [
+    {
+      "body_names": ["Left front post"],
+      "corner": [0.0, 0.0, 0.0],
+      "height": "Height",
+      "id": 33,
+      "length": "Stock",
+      "name": "Left front post",
+      "operation": "new_body",
+      "param_names": ["d1", "d2", "d3"],
+      "requested_body_names": ["Left front post"],
+      "suppressed": false,
+      "type": "box",
+      "width": "Face"
+    },
+    {
+      "body_names": ["Left rear post"],
+      "corner": [0.0, "Depth-Face", 0.0],
+      "height": "Height",
+      "id": 34,
+      "length": "Stock",
+      "name": "Left rear post",
+      "operation": "new_body",
+      "param_names": ["d4", "d5", "d6"],
+      "requested_body_names": ["Left rear post"],
+      "suppressed": false,
+      "type": "box",
+      "width": "Face"
+    },
+    {
+      "body_names": ["Right front post"],
+      "corner": ["Bay+Stock", 0.0, 0.0],
+      "height": "Height",
+      "id": 35,
+      "length": "Stock",
+      "name": "Right front post",
+      "operation": "new_body",
+      "param_names": ["d7", "d8", "d9"],
+      "requested_body_names": ["Right front post"],
+      "suppressed": false,
+      "type": "box",
+      "width": "Face"
+    },
+    {
+      "body_names": ["Right rear post"],
+      "corner": ["Bay+Stock", "Depth-Face", 0.0],
+      "height": "Height",
+      "id": 36,
+      "length": "Stock",
+      "name": "Right rear post",
+      "operation": "new_body",
+      "param_names": ["d10", "d11", "d12"],
+      "requested_body_names": ["Right rear post"],
+      "suppressed": false,
+      "type": "box",
+      "width": "Face"
+    },
+    {
+      "corner": ["Stock-Seat", 0.0, "Toe"],
+      "height": "Face",
+      "id": 37,
+      "length": "Stock",
+      "name": "Left housing",
+      "name_kept_by": [],
+      "operation": "cut",
+      "param_names": ["d13", "d14", "d15"],
+      "participants": ["Left front post", "Left rear post"],
+      "suppressed": false,
+      "type": "box",
+      "width": "Depth"
+    },
+    {
+      "blend_copies_together": true,
+      "features": [37],
+      "id": 38,
+      "name": "Left post seats",
+      "name_kept_by": [],
+      "param_names": ["d16", "d17"],
+      "pattern": {
+        "count1": "ShelfCount",
+        "dir1": [0.0, 0.0, 1.0],
+        "spacing1": "Pitch",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "corner": ["Bay+Seat", 0.0, "Toe"],
+      "height": "Face",
+      "id": 39,
+      "length": "Stock",
+      "name": "Right housing",
+      "name_kept_by": [],
+      "operation": "cut",
+      "param_names": ["d18", "d19", "d20"],
+      "participants": ["Right front post", "Right rear post"],
+      "suppressed": false,
+      "type": "box",
+      "width": "Depth"
+    },
+    {
+      "blend_copies_together": true,
+      "features": [39],
+      "id": 40,
+      "name": "Right post seats",
+      "name_kept_by": [],
+      "param_names": ["d21", "d22"],
+      "pattern": {
+        "count1": "ShelfCount",
+        "dir1": [0.0, 0.0, 1.0],
+        "spacing1": "Pitch",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "body_names": ["Left bearer 1"],
+      "corner": ["Stock-Seat", "Stock*FrontRails", "Toe"],
+      "height": "Face",
+      "id": 41,
+      "length": "Stock",
+      "name": "Left bearer 1",
+      "operation": "new_body",
+      "param_names": ["d23", "d24", "d25"],
+      "requested_body_names": ["Left bearer 1"],
+      "suppressed": false,
+      "type": "box",
+      "width": "Depth-Stock*(1+FrontRails)"
+    },
+    {
+      "body_names": ["Right bearer 1"],
+      "corner": ["Bay+Seat", "Stock*FrontRails", "Toe"],
+      "height": "Face",
+      "id": 42,
+      "length": "Stock",
+      "name": "Right bearer 1",
+      "operation": "new_body",
+      "param_names": ["d26", "d27", "d28"],
+      "requested_body_names": ["Right bearer 1"],
+      "suppressed": false,
+      "type": "box",
+      "width": "Depth-Stock*(1+FrontRails)"
+    },
+    {
+      "body_names": ["Rear rail 1"],
+      "corner": ["Stock-Seat", "Depth-Stock", "Toe"],
+      "height": "Face",
+      "id": 43,
+      "length": "Bay+2*Seat",
+      "name": "Rear rail 1",
+      "operation": "new_body",
+      "param_names": ["d29", "d30", "d31"],
+      "requested_body_names": ["Rear rail 1"],
+      "suppressed": false,
+      "type": "box",
+      "width": "Stock"
+    },
+    {
+      "body_names": ["Deck 1"],
+      "corner": ["Stock+Gap", 0.0, "Toe+Face"],
+      "height": "Board",
+      "id": 44,
+      "length": "Bay-2*Gap",
+      "name": "Deck 1",
+      "operation": "new_body",
+      "param_names": ["d32", "d33", "d34"],
+      "requested_body_names": ["Deck 1"],
+      "suppressed": false,
+      "type": "box",
+      "width": "Depth"
+    },
+    {
+      "blend_copies_together": true,
+      "bodies": ["Left bearer 1"],
+      "body_name_start": 2,
+      "body_name_template": "Left bearer {i}",
+      "body_names": [
+        "Left bearer 2",
+        "Left bearer 3",
+        "Left bearer 4",
+        "Left bearer 5",
+        "Left bearer 6",
+        "Left bearer 7",
+        "Left bearer 8"
+      ],
+      "features": [],
+      "id": 45,
+      "name": "Left bearer levels",
+      "name_kept_by": [],
+      "param_names": ["d35", "d36"],
+      "pattern": {
+        "count1": "ShelfCount",
+        "dir1": [0.0, 0.0, 1.0],
+        "spacing1": "Pitch",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "blend_copies_together": true,
+      "bodies": ["Right bearer 1"],
+      "body_name_start": 2,
+      "body_name_template": "Right bearer {i}",
+      "body_names": [
+        "Right bearer 2",
+        "Right bearer 3",
+        "Right bearer 4",
+        "Right bearer 5",
+        "Right bearer 6",
+        "Right bearer 7",
+        "Right bearer 8"
+      ],
+      "features": [],
+      "id": 46,
+      "name": "Right bearer levels",
+      "name_kept_by": [],
+      "param_names": ["d37", "d38"],
+      "pattern": {
+        "count1": "ShelfCount",
+        "dir1": [0.0, 0.0, 1.0],
+        "spacing1": "Pitch",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "blend_copies_together": true,
+      "bodies": ["Rear rail 1"],
+      "body_name_start": 2,
+      "body_name_template": "Rear rail {i}",
+      "body_names": [
+        "Rear rail 2",
+        "Rear rail 3",
+        "Rear rail 4",
+        "Rear rail 5",
+        "Rear rail 6",
+        "Rear rail 7",
+        "Rear rail 8"
+      ],
+      "features": [],
+      "id": 47,
+      "name": "Rear rail levels",
+      "name_kept_by": [],
+      "param_names": ["d39", "d40"],
+      "pattern": {
+        "count1": "ShelfCount",
+        "dir1": [0.0, 0.0, 1.0],
+        "spacing1": "Pitch",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "blend_copies_together": true,
+      "bodies": ["Deck 1"],
+      "body_name_start": 2,
+      "body_name_template": "Deck {i}",
+      "body_names": ["Deck 2", "Deck 3", "Deck 4", "Deck 5", "Deck 6", "Deck 7", "Deck 8"],
+      "features": [],
+      "id": 48,
+      "name": "Deck levels",
+      "name_kept_by": [],
+      "param_names": ["d41", "d42"],
+      "pattern": {
+        "count1": "ShelfCount",
+        "dir1": [0.0, 0.0, 1.0],
+        "spacing1": "Pitch",
+        "type": "rectangular"
+      },
+      "suppressed": false,
+      "type": "pattern"
+    },
+    {
+      "body_names": ["Rising strap"],
+      "corner": [-12.0, "Depth+0", -12.5],
+      "height": "25",
+      "id": 49,
+      "length": "sqrt(Run*Run+Lift*Lift)+24",
+      "name": "Rising strap",
+      "operation": "new_body",
+      "param_names": ["d43", "d44", "d45"],
+      "requested_body_names": ["Rising strap"],
+      "suppressed": false,
+      "type": "box",
+      "width": "1"
+    },
+    {
+      "angle": "atan(Lift/Run)",
+      "bodies": ["Rising strap"],
+      "id": 50,
+      "name": "Align Rising strap",
+      "origin": [0.0, 0.0, 0.0],
+      "param_names": ["d46", "d47", "d48", "d49"],
+      "rotate_axis": [0.0, -1.0, 0.0],
+      "suppressed": false,
+      "translate": ["Stock/2", "0", "165"],
+      "type": "move"
+    },
+    {
+      "body_names": ["Falling strap"],
+      "corner": [-12.0, "Depth+1", -12.5],
+      "height": "25",
+      "id": 51,
+      "length": "sqrt(Run*Run+Lift*Lift)+24",
+      "name": "Falling strap",
+      "operation": "new_body",
+      "param_names": ["d50", "d51", "d52"],
+      "requested_body_names": ["Falling strap"],
+      "suppressed": false,
+      "type": "box",
+      "width": "1"
+    },
+    {
+      "angle": "atan(Lift/Run)",
+      "bodies": ["Falling strap"],
+      "id": 52,
+      "name": "Align Falling strap",
+      "origin": [0.0, 0.0, 0.0],
+      "param_names": ["d53", "d54", "d55", "d56"],
+      "rotate_axis": [0.0, 1.0, 0.0],
+      "suppressed": false,
+      "translate": ["Stock/2", "0", "Height-165"],
+      "type": "move"
+    },
+    {
+      "body_names": ["Front rail 1"],
+      "corner": ["Stock-Seat", 0.0, "Toe"],
+      "height": "Face",
+      "id": 53,
+      "length": "Bay+2*Seat",
+      "name": "Front rail 1",
+      "operation": "new_body",
+      "param_names": ["d57", "d58", "d59"],
+      "requested_body_names": ["Front rail 1"],
+      "suppressed": true,
+      "type": "box",
+      "width": "Stock"
+    },
+    {
+      "blend_copies_together": true,
+      "bodies": ["Front rail 1"],
+      "body_name_start": 2,
+      "body_name_template": "Front rail {i}",
+      "body_names": [
+        "Front rail 2",
+        "Front rail 3",
+        "Front rail 4",
+        "Front rail 5",
+        "Front rail 6",
+        "Front rail 7",
+        "Front rail 8"
+      ],
+      "features": [],
+      "id": 54,
+      "name": "Front rail levels",
+      "name_kept_by": [],
+      "param_names": ["d60", "d61"],
+      "pattern": {
+        "count1": "ShelfCount",
+        "dir1": [0.0, 0.0, 1.0],
+        "spacing1": "Pitch",
+        "type": "rectangular"
+      },
+      "suppressed": true,
+      "type": "pattern"
+    }
+  ],
+  "format": "solidcraft/107",
+  "name": "AdjustableShelves",
+  "next_component_color_index": 0,
+  "next_id": 57,
+  "params": [
+    {
+      "comment": "Whole number of decks including top and bottom, minimum 2. Check clearance.",
+      "expr": "5",
+      "model": false,
+      "name": "ShelfCount",
+      "unit": ""
+    },
+    {
+      "comment": "0 open or 1 fitted",
+      "expr": "0",
+      "model": false,
+      "name": "FrontRails",
+      "unit": ""
+    },
+    {
+      "comment": "Clear width between posts",
+      "expr": "1170",
+      "model": false,
+      "name": "Bay",
+      "unit": "mm"
+    },
+    { "comment": "Shelf depth", "expr": "380", "model": false, "name": "Depth", "unit": "mm" },
+    { "comment": "Overall height", "expr": "2000", "model": false, "name": "Height", "unit": "mm" },
+    { "comment": "Pine thickness", "expr": "35", "model": false, "name": "Stock", "unit": "mm" },
+    { "comment": "Pine face", "expr": "70", "model": false, "name": "Face", "unit": "mm" },
+    { "comment": "Housing depth", "expr": "10", "model": false, "name": "Seat", "unit": "mm" },
+    {
+      "comment": "Single sheet thickness",
+      "expr": "19",
+      "model": false,
+      "name": "Board",
+      "unit": "mm"
+    },
+    { "comment": "Clearance each end", "expr": "2", "model": false, "name": "Gap", "unit": "mm" },
+    {
+      "comment": "Floor to underside of first bearer",
+      "expr": "26",
+      "model": false,
+      "name": "Toe",
+      "unit": "mm"
+    },
+    {
+      "comment": "Calculated spacing between decks",
+      "expr": "(Height-Toe-Face-Board)/(ShelfCount-1)",
+      "model": false,
+      "name": "Pitch",
+      "unit": "mm"
+    },
+    { "comment": "Brace run", "expr": "Bay+Stock", "model": false, "name": "Run", "unit": "mm" },
+    { "comment": "Brace rise", "expr": "Height-330", "model": false, "name": "Lift", "unit": "mm" }
+  ],
+  "units": "mm",
+  "user_materials": [
+    {
+      "appearance": { "color": [217, 164, 103], "name": "H2 MGP10 pine", "opacity": 1.0 },
+      "density": 0.48,
+      "name": "H2 MGP10 pine"
+    },
+    {
+      "appearance": { "color": [183, 139, 85], "name": "STRUCTAflor YELLOWtongue", "opacity": 1.0 },
+      "density": 0.68,
+      "name": "STRUCTAflor YELLOWtongue"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { ChartPie, CodeXml, Layers, Ruler, Wallet, Weight } from "lucide-react"
+import type { DisplayModel as Model } from "../app/config.ts"
 import { repositoryUrl } from "../app/config.ts"
-import type { Model } from "../design/workbench.ts"
 import s from "./Footer.module.css"
 /** Summarise the current design across all tabs. */
 export function Footer({
@@ -36,7 +36,7 @@ export function Footer({
         href={repositoryUrl}
         target="_blank"
         rel="noreferrer"
-        title="View workbench on GitHub"
+        title="View Workbench on GitHub"
       >
         <CodeXml />
         <span>GitHub</span>

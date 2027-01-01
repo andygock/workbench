@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import type { Model } from "../design/workbench.ts"
+import type { DisplayModel as Model } from "../app/config.ts"
 import { mount } from "../viewer/scene.ts"
 
 /** Reuse the camera and geometry across selections so highlighting only changes materials. */

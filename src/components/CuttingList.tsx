@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react"
-import type { Model } from "../design/workbench.ts"
+import type { DisplayModel as Model } from "../app/config.ts"
 import s from "./CuttingList.module.css"
 
 const Preview = lazy(() => import("./PartPreview.tsx"))
@@ -97,12 +97,16 @@ export function CuttingList({
           </table>
         </div>
       </div>
-      <p>
-        {openFront ? "Rear leg" : "Leg"} centres {model.pitch.toFixed(1)} mm apart. Maximum joist
-        spacing on top {model.topPitch.toFixed(1)} mm
-        {model.shelfPitch && `, shelf ${model.shelfPitch.toFixed(1)} mm`}. The last joist sits
-        inside the end leg.
-      </p>
+      {"levels" in model ? (
+        <p>Deck pitch {+model.pitch.toFixed(2)} mm. See Mark-out for housing positions.</p>
+      ) : (
+        <p>
+          {openFront ? "Rear leg" : "Leg"} centres {model.pitch.toFixed(1)} mm apart. Maximum joist
+          spacing on top {model.topPitch.toFixed(1)} mm
+          {model.shelfPitch && `, shelf ${model.shelfPitch.toFixed(1)} mm`}. The last joist sits
+          inside the end leg.
+        </p>
+      )}
     </>
   )
 }

@@ -45,18 +45,7 @@ export function Settings({
   }
   return (
     <aside className={s.settings}>
-      <div className={`${shared.bar} ${s.heading}`}>
-        <SlidersHorizontal size={18} />
-        Parameters
-        <button
-          type="button"
-          title="Reset all settings and prices to current defaults"
-          onClick={reset}
-        >
-          <RotateCcw size={16} />
-          Reset
-        </button>
-      </div>
+      <ParameterHeading reset={reset} />
       <section>
         <h3>Dimensions</h3>
         {field("length", "Length", 1200, 4800)}
@@ -190,5 +179,23 @@ export function Settings({
         {p.shelf && field("shelfSpacing", "Shelf maximum", 150, 900)}
       </details>
     </aside>
+  )
+}
+
+/** Shared reset action for the active design. */
+export function ParameterHeading({ reset }: { reset: () => void }) {
+  return (
+    <div className={`${shared.bar} ${s.heading}`}>
+      <SlidersHorizontal size={18} />
+      Parameters
+      <button
+        type="button"
+        title="Reset all settings and prices to current defaults"
+        onClick={reset}
+      >
+        <RotateCcw size={16} />
+        Reset
+      </button>
+    </div>
   )
 }

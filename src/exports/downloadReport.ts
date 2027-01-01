@@ -1,5 +1,5 @@
 import type { Configuration } from "../app/config.ts"
-import { workbench } from "../design/workbench.ts"
+import { currentDesign } from "../app/config.ts"
 
 /** Keep each export isolated to the configuration captured when the user clicked. */
 async function generate(config: Configuration, link: string) {
@@ -21,7 +21,7 @@ async function generate(config: Configuration, link: string) {
 
 /** Retain local PDF export when the browser blocks workers or cannot load the worker bundle. */
 export async function downloadReport(config: Configuration, link: string) {
-  const name = `${workbench.id}.pdf`
+  const name = `${currentDesign(config.p).id}.pdf`
   let pdf: ArrayBuffer
   try {
     pdf = await generate(config, link)

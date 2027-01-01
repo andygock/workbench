@@ -12,10 +12,17 @@
 .header img {
   width: 32px;
 }
-.header b {
-  height: 24px;
-  border-left: 1px solid #d6d8da;
-  margin: 0 10px;
+.header h1 {
+  display: flex;
+  font: inherit;
+}
+.header select {
+  font: inherit;
+  letter-spacing: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
 }
 .share {
   margin-left: auto;
@@ -58,11 +65,6 @@
   }
   .header img {
     width: 27px;
-  }
-}
-@media (max-width: 550px) {
-  .header b {
-    display: none;
   }
 }
 @media (max-width: 650px) {

@@ -5,11 +5,17 @@ import { report } from "../exports/report.ts"
 import {
   type Configuration,
   canonicalBase,
-  readConfiguration,
+  readConfiguration as readAnyConfiguration,
   repositoryUrl,
   shareUrl,
 } from "./config.ts"
 
+function readConfiguration(url: string) {
+  const config = readAnyConfiguration(url)
+  const { p } = config
+  assert.ok("length" in p)
+  return { ...config, p }
+}
 const defaults = readConfiguration(canonicalBase)
 const custom: Configuration = {
   p: {

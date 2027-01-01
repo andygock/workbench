@@ -5,7 +5,7 @@ export function DesignUnavailable() {
   return (
     <div className={shared.report}>
       <h1>Design unavailable</h1>
-      <p>This version of workbench cannot open that design.</p>
+      <p>This version of Workbench cannot open that design.</p>
       <a href={`?design=${workbench.id}`}>Open {workbench.name}</a>
     </div>
   )

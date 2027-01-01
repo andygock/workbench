@@ -1,4 +1,4 @@
-import type { Assembly, Cut, Design, Part, XYZ } from "./design.ts"
+import { type Assembly, type Cut, type Design, type Part, rectangle, type XYZ } from "./design.ts"
 
 import { type Panel, panels } from "./panels.ts"
 export const sections = {
@@ -51,15 +51,6 @@ export function setShelf(p: Parameters, shelf: boolean) {
 const pine = 480 / 1e9,
   board = 680 / 1e9
 type Point = [number, number]
-function rectangle(x: number, y: number, a: number, b: number): Point[] {
-  return [
-    [x, y],
-    [x + a, y],
-    [x + a, y + b],
-    [x, y + b],
-  ]
-}
-
 /** Reproduce the Garage Workbench joinery timeline, including pattern end exceptions. */
 function build(p: Parameters) {
   const shelfDeck = panels[p.shelfPanel].thickness
@@ -356,8 +347,8 @@ function build(p: Parameters) {
 }
 export const workbench: Design<Parameters, Model> = {
   defaults,
-  id: "garage-workbench",
-  name: "Garage Workbench",
+  id: "workbench",
+  name: "Workbench",
   build,
 }
 export const referenceStress = 6

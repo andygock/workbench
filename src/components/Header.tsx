@@ -1,7 +1,8 @@
 import { ChevronDown, Download, Link2 } from "lucide-react"
 import { useEffect, useState } from "react"
-import { type Configuration, canonicalBase, shareUrl } from "../app/config.ts"
+import { type Configuration, canonicalBase, currentDesign, shareUrl } from "../app/config.ts"
 import type { estimate } from "../cutting/stock.ts"
+import { shelving } from "../design/shelving.ts"
 import { workbench } from "../design/workbench.ts"
 import { downloadReport } from "../exports/downloadReport.ts"
 import type { Spreadsheet } from "../exports/spreadsheet.ts"
@@ -12,23 +13,29 @@ type Status = { kind: "idle" } | { kind: "creating" } | { kind: "notice"; messag
 
 /** Export the current configuration and keep PDF progress visible during clipboard writes. */
 export function Header({
+  changeDesign,
   config,
   cost,
   cutRows,
   joinWarning,
 }: {
+  changeDesign: (id: string) => void
   config: Configuration
   cost: ReturnType<typeof estimate>
   cutRows: (string | number)[][]
   joinWarning: string
 }) {
+  const design = currentDesign(config.p)
+  useEffect(() => {
+    document.title = design.name
+  }, [design])
   const link = shareUrl(canonicalBase, config)
   const purchases = cost.rows.filter((row) => row.quantity > 0)
 
   const spreadsheets: Spreadsheet[] = [
     {
       title: "Cutting list",
-      name: "workbench-cuts",
+      name: `${design.id}-cuts`,
       headers: [
         "Part",
         "Material",
@@ -42,7 +49,7 @@ export function Header({
     },
     {
       title: "Cost estimate",
-      name: "workbench-cost",
+      name: `${design.id}-cost`,
       disabled: !!cost.error,
       headers: ["Material", "Quantity", "AUD each", "Amount (AUD)"],
       priceColumns: [2, 3],
@@ -138,9 +145,19 @@ export function Header({
   return (
     <header className={s.header}>
       <img src="/mark.svg" alt="" />
-      workbench
-      <b />
-      <h1>{workbench.name}</h1>
+      <h1>
+        <select
+          aria-label="Design"
+          value={design.id}
+          onChange={(e) => changeDesign(e.target.value)}
+        >
+          {[workbench, shelving].map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </select>
+      </h1>
       <button type="button" className={s.share} title="Copy link" onClick={copyLink}>
         <Link2 />
         <span>Copy link</span>
@@ -169,7 +186,7 @@ export function Header({
             Full report · PDF
           </button>
           {modelUrl ? (
-            <a href={modelUrl} download={`${workbench.id}.sc`}>
+            <a href={modelUrl} download={`${design.id}.sc`}>
               SolidCraft · SC
             </a>
           ) : (

@@ -1,8 +1,7 @@
 import * as T from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
-import type { ViewSettings } from "../app/config.ts"
+import type { DisplayModel as Model, ViewSettings } from "../app/config.ts"
 import type { XYZ } from "../design/design.ts"
-import type { Model } from "../design/workbench.ts"
 import { dimensionOffset } from "./dimensionOffset.ts"
 import { geometry } from "./geometry.ts"
 
@@ -216,7 +215,9 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
               polygonOffsetFactor: 1,
               polygonOffsetUnits: 1,
             })
-          : new T.MeshStandardMaterial({ map: texture(part.material), roughness: 0.92 }),
+          : part.material === "strap"
+            ? new T.MeshStandardMaterial({ color: 0x62666a })
+            : new T.MeshStandardMaterial({ map: texture(part.material), roughness: 0.92 }),
       )
       mesh.userData.index = index
       const member = model.members[index]
@@ -339,7 +340,7 @@ export function mount(canvas: HTMLCanvasElement, overlay?: SVGSVGElement) {
         svg += dim(
           project(-opening.left * 0.75, y, opening.top - opening.height),
           project(-opening.left * 0.75, y, opening.top),
-          opening.height,
+          +opening.height.toFixed(2),
           axes[0].clone().negate(),
           outwardY,
         )

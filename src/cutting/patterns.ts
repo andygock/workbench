@@ -1,5 +1,9 @@
 import type { Layout, Rect } from "./stock.ts"
 export const colours: Record<string, string> = {
+  Post: "#a9d7f7",
+  Bearer: "#f7ce88",
+  Rail: "#a5decb",
+  Deck: "#a9d7f7",
   Leg: "#a9d7f7",
   "Top rail": "#a5decb",
   "Shelf rail": "#c2e6a0",

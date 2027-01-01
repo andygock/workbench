@@ -1,6 +1,7 @@
 import { Scissors } from "lucide-react"
 import type { Configuration } from "../app/config.ts"
 import type { estimate } from "../cutting/stock.ts"
+import { shelvingNote } from "../design/shelving.ts"
 import { supplyNote } from "../design/workbench.ts"
 import shared from "../styles/shared.module.css"
 import { money } from "../utils/money.ts"
@@ -62,7 +63,7 @@ export function CostEstimate({
       </div>
       <p>
         Timber and sheets only. Includes {stock.kerf} mm saw kerf. Excludes end trimming, finishes,
-        labour and delivery. {supplyNote(p)}
+        labour and delivery. {"bay" in p ? shelvingNote : supplyNote(p)}
       </p>
       <button className={shared.planLink} type="button" onClick={onPlan}>
         <Scissors />
